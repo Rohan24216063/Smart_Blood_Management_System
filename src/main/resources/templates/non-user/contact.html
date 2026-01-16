@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Life Saver BD</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: #f8f9fa;
+            overflow-x: hidden;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 100px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: bottom;
+        }
+        
+        .section-padding {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: #dc2626;
+            border-radius: 2px;
+        }
+        
+        .contact-info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: 100%;
+        }
+        
+        .contact-info-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(220, 38, 38, 0.2);
+        }
+        
+        .contact-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .contact-form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .contact-form-section {
+                padding: 30px 20px;
+            }
+        }
+        
+        .form-label {
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.1);
+            outline: none;
+        }
+        
+        .form-control.is-valid {
+            border-color: #10b981;
+        }
+        
+        .form-control.is-invalid {
+            border-color: #ef4444;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.3);
+            color: white;
+        }
+        
+        .map-container {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 450px;
+            border: none;
+        }
+        
+        .quick-link-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .quick-link-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.15);
+        }
+        
+        .quick-link-card h5 {
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quick-link-card p {
+            flex-grow: 1;
+        }
+        
+        .social-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .social-icon:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .facebook { background: #1877f2; }
+        .instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .twitter { background: #1DA1F2; }
+        .youtube { background: #FF0000; }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-animate.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .success-message.show {
+            display: flex;
+            align-items: center;
+            animation: slideDown 0.5s ease;
+        }
+        
+        .success-message i {
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Header Fragment -->
+    <div th:replace="~{fragments/header :: header}"></div>
+    
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-3 fw-bold mb-4">Get In Touch</h1>
+            <p class="lead mb-4">We're here to help and answer any question you might have. We look forward to hearing from you.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="#contact-form" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                </a>
+                <a href="#map-section" class="btn btn-outline-light btn-lg px-4">
+                    <i class="fas fa-map-marker-alt me-2"></i>Find Us
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Info Cards -->
+    <section class="section-padding bg-light">
+        <div class="container">
+            <div class="text-center mb-5 scroll-animate">
+                <h2 class="section-title">Contact Information</h2>
+                <p class="text-muted mt-4">Reach out to us through any of these channels</p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Phone Card -->
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="contact-info-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Phone</h4>
+                        <p class="text-muted mb-2">Monday - Friday</p>
+                        <p class="text-muted mb-2">9:00 AM - 8:00 PM</p>
+                        <a href="tel:+8801712345678" class="text-danger fw-semibold text-decoration-none">
+                            +880 1712-345678
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Email Card -->
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="contact-info-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Email</h4>
+                        <p class="text-muted mb-2">Anytime</p>
+                        <p class="text-muted mb-2">24/7 Support</p>
+                        <a href="mailto:info@lifesaverbd.com" class="text-danger fw-semibold text-decoration-none">
+                            info@lifesaverbd.com
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Address Card -->
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="contact-info-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Address</h4>
+                        <p class="text-muted mb-2">Head Office</p>
+                        <p class="text-dark fw-semibold">
+                            123, Mohammadpur<br>
+                            Dhaka-1207<br>
+                            Bangladesh
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Website Card -->
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="contact-info-card">
+                        <div class="contact-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Website</h4>
+                        <p class="text-muted mb-2">Online Service</p>
+                        <p class="text-muted mb-2">24/7 Access</p>
+                        <a href="https://lifesaverbd.com" class="text-danger fw-semibold text-decoration-none" target="_blank">
+                            www.lifesaverbd.com
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Form Section -->
+    <section class="section-padding" id="contact-form">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 scroll-animate">
+                    <div class="contact-form-section">
+                        <div class="text-center mb-5">
+                            <h2 class="section-title">Send Us a Message</h2>
+                            <p class="text-muted mt-4">Have a question or feedback? We'd love to hear from you</p>
+                        </div>
+                        
+                        <div class="success-message" id="successMessage">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Your message has been sent successfully! We'll get back to you soon.</span>
+                        </div>
+                        
+                        <form id="contactForm">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label for="name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="name" name="name" required placeholder="Enter your full name">
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" name="email" required placeholder="example@email.com">
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" required placeholder="+880 1712-345678">
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="subject" class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="subject" name="subject" required>
+                                        <option value="">Select a subject</option>
+                                        <option value="blood-request">Blood Request</option>
+                                        <option value="donor-registration">Become a Donor</option>
+                                        <option value="hospital-registration">Hospital Registration</option>
+                                        <option value="technical-support">Technical Support</option>
+                                        <option value="feedback">Feedback</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="message" class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="message" name="message" rows="6" required placeholder="Write your message here..."></textarea>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="attachment" class="form-label fw-semibold">Attach File (Optional)</label>
+                                    <input type="file" class="form-control" id="attachment" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    <small class="text-muted">Maximum file size: 5MB</small>
+                                </div>
+                                
+                                <div class="col-12 text-center mt-4">
+                                    <button type="submit" class="btn btn-submit">
+                                        <i class="fas fa-paper-plane me-2"></i>Send Message
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Map Section -->
+    <section class="section-padding bg-light" id="map-section">
+        <div class="container">
+            <div class="text-center mb-5 scroll-animate">
+                <h2 class="section-title">Our Location</h2>
+                <p class="text-muted mt-4">Visit us at our office</p>
+            </div>
+            
+            <div class="row scroll-animate">
+                <div class="col-12">
+                    <div class="map-container">
+                        <!-- Google Maps Embed - Mohammadpur, Dhaka -->
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.898890647556!2d90.35686931543426!3d23.750891894623157!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755bf4a0d1a4661%3A0x1c0a6c5d7e4a5b6c!2sMohammadpur%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1635678901234!5m2!1sen!2sbd" 
+                            allowfullscreen="" 
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Quick Links & FAQs Section -->
+    <section class="section-padding">
+        <div class="container">
+            <div class="text-center mb-5 scroll-animate">
+                <h2 class="section-title">Quick Links</h2>
+                <p class="text-muted mt-4">Frequently Asked Questions</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="quick-link-card">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">How to Donate Blood?</h5>
+                        <p class="text-muted">Learn about the blood donation process and eligibility criteria.</p>
+                        <a href="/login" class="text-danger fw-semibold text-decoration-none">Learn More <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="quick-link-card">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Need Blood Urgently?</h5>
+                        <p class="text-muted">Quickly request blood for emergency situations.</p>
+                        <a href="/login" class="text-danger fw-semibold text-decoration-none">Request Now <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="quick-link-card">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Hospital Registration</h5>
+                        <p class="text-muted">Register your hospital with us to manage blood inventory.</p>
+                        <a href="/login" class="text-danger fw-semibold text-decoration-none">Register Now <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3 scroll-animate">
+                    <div class="quick-link-card">
+                        <div class="contact-icon mb-3">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">General FAQs</h5>
+                        <p class="text-muted">Get detailed information about our services and policies.</p>
+                        <a href="/about" class="text-danger fw-semibold text-decoration-none">Learn More <i class="fas fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Social Media Section -->
+    <section class="section-padding bg-light">
+        <div class="container">
+            <div class="text-center scroll-animate">
+                <h2 class="section-title">Connect With Us</h2>
+                <p class="text-muted mt-4 mb-5">Follow us on social media to stay updated</p>
+                
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <a href="https://facebook.com/lifesaverbd" target="_blank" class="social-icon facebook" aria-label="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://instagram.com/lifesaverbd" target="_blank" class="social-icon instagram" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="https://twitter.com/lifesaverbd" target="_blank" class="social-icon twitter" aria-label="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="https://youtube.com/@lifesaverbd" target="_blank" class="social-icon youtube" aria-label="YouTube">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+                
+                <p class="text-muted mt-4">
+                    <i class="fas fa-share-alt me-2"></i>Join our mission and share with others
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Include Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Scroll Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.scroll-animate').forEach(element => {
+            observer.observe(element);
+        });
+        
+        // Contact Form Submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            // Simulate form submission (In production, this should send data to backend)
+            setTimeout(() => {
+                // Show success message
+                document.getElementById('successMessage').classList.add('show');
+                
+                // Reset form
+                this.reset();
+                
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    document.getElementById('successMessage').classList.remove('show');
+                }, 5000);
+                
+                // Scroll to success message
+                document.getElementById('successMessage').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+            }, 1000);
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Form validation enhancement
+        const form = document.getElementById('contactForm');
+        const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
+        
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                if (!this.value.trim()) {
+                    this.classList.add('is-invalid');
+                } else {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                }
+            });
+            
+            input.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                }
+            });
+        });
+        
+        // Email validation
+        const emailInput = document.getElementById('email');
+        emailInput.addEventListener('blur', function() {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(this.value)) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+        
+        // Phone validation (Bangladesh format)
+        const phoneInput = document.getElementById('phone');
+        phoneInput.addEventListener('blur', function() {
+            const phonePattern = /^(\+88)?01[3-9]\d{8}$/;
+            if (!phonePattern.test(this.value.replace(/[\s-]/g, ''))) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+        
+        // File size validation
+        const fileInput = document.getElementById('attachment');
+        fileInput.addEventListener('change', function() {
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            if (this.files[0] && this.files[0].size > maxSize) {
+                alert('File size cannot exceed 5MB!');
+                this.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
+        
+        body {
+            background: #f8f9fa;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 50px;
+        }
+        
+        .contact-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .contact-icon {
+            font-size: 3rem;
+            color: #dc2626;
+            margin-bottom: 20px;
+        }
+        
+        .contact-form {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Include Header Fragment -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- Page Header -->
+    <div class="page-header text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">📞 Contact Us</h1>
+            <p class="lead">আমাদের সাথে যোগাযোগ করুন</p>
+        </div>
+    </div>
+
+    <!-- Contact Content -->
+    <div class="container mb-5">
+        <div class="row">
+            <!-- Contact Information -->
+            <div class="col-md-4 mb-4">
+                <div class="contact-card">
+                    <div class="contact-icon">📧</div>
+                    <h5 class="fw-bold mb-3">Email</h5>
+                    <p class="text-muted">info@lifesaverbd.com</p>
+                    <p class="text-muted">support@lifesaverbd.com</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="contact-card">
+                    <div class="contact-icon">📱</div>
+                    <h5 class="fw-bold mb-3">Phone</h5>
+                    <p class="text-muted">+880 1XXX-XXXXXX</p>
+                    <p class="text-muted">+880 1XXX-XXXXXX</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="contact-card">
+                    <div class="contact-icon">📍</div>
+                    <h5 class="fw-bold mb-3">Location</h5>
+                    <p class="text-muted">Dhaka, Bangladesh</p>
+                    <p class="text-muted">Available 24/7</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Form -->
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="contact-form">
+                    <h3 class="text-danger mb-4 text-center">Send Us a Message</h3>
+                    <form>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="name" placeholder="Enter your name">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" placeholder="Enter your phone">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" rows="5" placeholder="Your message here..."></textarea>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-danger btn-lg px-5 rounded-pill">
+                                <i class="fas fa-paper-plane me-2"></i> Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Include Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

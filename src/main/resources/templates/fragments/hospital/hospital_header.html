@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <!-- Hospital Header Styles Fragment -->
+    <th:block th:fragment="hospital_header_styles">
+        <div class="header-container">
+            <!-- Left: Search Bar (20%) -->
+            <div class="header-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search donors, blood groups, hospitals..." />
+            </div>
+
+            <!-- Center: Navigation Links (55%) -->
+            <div class="header-nav">
+                <a href="/hospital/newsfeed" th:classappend="${currentPage == 'newsfeed' or currentPage == 'dashboard' ? 'active' : ''}">
+                    <i class="material-icons">feed</i>
+                    <span>Newsfeed</span>
+                </a>
+                <a href="/hospital/find-blood" th:classappend="${currentPage == 'find-blood' ? 'active' : ''}">
+                    <i class="material-icons">bloodtype</i>
+                    <span>Find Blood</span>
+                </a>
+                <a href="/hospital/blood-requests" th:classappend="${currentPage == 'blood-requests' ? 'active' : ''}">
+                    <i class="material-icons">volunteer_activism</i>
+                    <span>Blood Request</span>
+                </a>
+                <a href="/hospital/donors" th:classappend="${currentPage == 'donors' ? 'active' : ''}">
+                    <i class="material-icons">groups</i>
+                    <span>Donor List</span>
+                </a>
+                <a href="/hospital/donor-leaderboard" th:classappend="${currentPage == 'donor-leaderboard' ? 'active' : ''}">
+                    <i class="material-icons">emoji_events</i>
+                    <span>Donor Leaderboard</span>
+                </a>
+            </div>
+
+            <!-- Right: Icons & Profile (25%) -->
+            <div class="header-actions">
+                <a href="/hospital/notifications" class="action-icon notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" th:if="${notificationCount > 0}" th:text="${notificationCount}">3</span>
+                </a>
+                <a href="/hospital/messenger" class="action-icon messenger-icon">
+                    <i class="fas fa-comment-dots"></i>
+                    <span class="message-badge">5</span>
+                </a>
+                <div class="user-menu">
+                    <div class="user-info" onclick="toggleUserDropdown()">
+                        <div class="user-avatar" th:text="${session.user?.name != null ? #strings.substring(session.user.name, 0, 1).toUpperCase() : 'H'}">H</div>
+                        <i class="material-icons dropdown-arrow">expand_more</i>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar" th:text="${session.user?.name != null ? #strings.substring(session.user.name, 0, 1).toUpperCase() : 'H'}">H</div>
+                            <div class="dropdown-info">
+                                <div class="dropdown-name" th:text="${session.user?.name ?: 'Hospital Name'}">Hospital Name</div>
+                                <div class="dropdown-email" th:text="${session.user?.email ?: 'hospital@example.com'}">hospital@example.com</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="/hospital/profile" class="dropdown-item">
+                            <i class="material-icons">person</i>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="/hospital/settings" class="dropdown-item">
+                            <i class="material-icons">settings</i>
+                            <span>Settings</span>
+                        </a>
+                        <a href="/hospital/help" class="dropdown-item">
+                            <i class="material-icons">help</i>
+                            <span>Help & Support</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout-item">
+                            <i class="material-icons">logout</i>
+                            <span>Log Out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <div class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </div>
+    </th:block>
+</head>
+<body>
+    <!-- Hospital Header Fragment -->
+    <div th:fragment="hospital_header" class="hospital-header">
+        <div class="header-container">
+            <!-- Left: Search Bar (20%) -->
+            <div class="header-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search donors, blood groups, hospitals..." />
+            </div>
+
+            <!-- Center: Navigation Links (55%) -->
+            <div class="header-nav">
+                <a href="/hospital/newsfeed" th:classappend="${currentPage == 'newsfeed' or currentPage == 'dashboard' ? 'active' : ''}">
+                    <i class="material-icons">feed</i>
+                    <span>Newsfeed</span>
+                </a>
+                <a href="/hospital/find-blood" th:classappend="${currentPage == 'find-blood' ? 'active' : ''}">
+                    <i class="material-icons">bloodtype</i>
+                    <span>Find Blood</span>
+                </a>
+                <a href="/hospital/blood-requests" th:classappend="${currentPage == 'blood-requests' ? 'active' : ''}">
+                    <i class="material-icons">volunteer_activism</i>
+                    <span>Blood Request</span>
+                </a>
+                <a href="/hospital/donors" th:classappend="${currentPage == 'donors' ? 'active' : ''}">
+                    <i class="material-icons">groups</i>
+                    <span>Donor List</span>
+                </a>
+                <a href="/hospital/donor-leaderboard" th:classappend="${currentPage == 'donor-leaderboard' ? 'active' : ''}">
+                    <i class="material-icons">emoji_events</i>
+                    <span>Donor Leaderboard</span>
+                </a>
+            </div>
+
+            <!-- Right: Icons & Profile (25%) -->
+            <div class="header-actions">
+                <a href="/hospital/notifications" class="action-icon notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" th:if="${notificationCount > 0}" th:text="${notificationCount}">3</span>
+                </a>
+                <a href="/hospital/messenger" class="action-icon messenger-icon">
+                    <i class="fas fa-comment-dots"></i>
+                    <span class="message-badge">5</span>
+                </a>
+                <div class="user-menu">
+                    <div class="user-info" onclick="toggleUserDropdown()">
+                        <div class="user-avatar" th:text="${session.user?.name != null ? #strings.substring(session.user.name, 0, 1).toUpperCase() : 'H'}">H</div>
+                        <i class="material-icons dropdown-arrow">expand_more</i>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar" th:text="${session.user?.name != null ? #strings.substring(session.user.name, 0, 1).toUpperCase() : 'H'}">H</div>
+                            <div class="dropdown-info">
+                                <div class="dropdown-name" th:text="${session.user?.name ?: 'Hospital Name'}">Hospital Name</div>
+                                <div class="dropdown-email" th:text="${session.user?.email ?: 'hospital@example.com'}">hospital@example.com</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="/hospital/profile" class="dropdown-item">
+                            <i class="material-icons">person</i>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="/hospital/settings" class="dropdown-item">
+                            <i class="material-icons">settings</i>
+                            <span>Settings</span>
+                        </a>
+                        <a href="/hospital/help" class="dropdown-item">
+                            <i class="material-icons">help</i>
+                            <span>Help & Support</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout-item">
+                            <i class="material-icons">logout</i>
+                            <span>Log Out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <div class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .hospital-header {
+            background: white;
+            color: #1f2937;
+            padding: 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 12px 30px;
+            display: grid;
+            grid-template-columns: 20% 55% 25%;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* Left: Search Bar (20%) */
+        .header-search {
+            display: flex;
+            align-items: center;
+            background: #f3f4f6;
+            border-radius: 25px;
+            padding: 10px 18px;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .header-search:focus-within {
+            background: white;
+            border-color: #dc2626;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.15);
+        }
+
+        .header-search i {
+            color: #9ca3af;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .header-search:focus-within i {
+            color: #dc2626;
+        }
+
+        .header-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            color: #1f2937;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .header-search input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Center: Navigation (55%) */
+        .header-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .header-nav a {
+            color: #6b7280;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .header-nav a i {
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+
+        .header-nav a span {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .header-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 40%;
+            height: 3px;
+            background: linear-gradient(to right, #dc2626, #991b1b);
+            border-radius: 10px 10px 0 0;
+            transition: transform 0.3s ease;
+        }
+
+        .header-nav a:hover {
+            color: #dc2626;
+            background: #fee2e2;
+            transform: translateY(-2px);
+        }
+
+        .header-nav a:hover i {
+            transform: scale(1.15);
+        }
+
+        .header-nav a.active {
+            color: #dc2626;
+            background: linear-gradient(to bottom, #fee2e2, #fef2f2);
+        }
+
+        .header-nav a.active::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .header-nav a.active i {
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Right: Actions (25%) */
+        .header-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .action-icon {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            color: #6b7280;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .action-icon:hover {
+            background: #fee2e2;
+            color: #dc2626;
+            transform: scale(1.08);
+        }
+
+        .action-icon i {
+            font-size: 20px;
+        }
+
+        .notification-badge, .message-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border-radius: 50%;
+            min-width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            border: 2px solid white;
+            animation: pulse-badge 2s infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* User Menu */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 25px;
+            background: #f3f4f6;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .user-info:hover {
+            background: #fee2e2;
+            border-color: #fecaca;
+            transform: scale(1.02);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: white;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        .dropdown-arrow {
+            color: #6b7280;
+            font-size: 20px;
+            margin-right: 4px;
+            transition: transform 0.3s;
+        }
+
+        .user-info:hover .dropdown-arrow {
+            color: #dc2626;
+        }
+
+        .user-dropdown.show .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Dropdown Menu */
+        .user-dropdown {
+            position: absolute;
+            top: 58px;
+            right: 0;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            min-width: 280px;
+            display: none;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .user-dropdown.show {
+            display: block;
+            animation: dropdownSlideIn 0.3s ease;
+        }
+
+        @keyframes dropdownSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .dropdown-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
+            border-bottom: 1px solid #fecaca;
+        }
+
+        .dropdown-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .dropdown-info {
+            flex: 1;
+        }
+
+        .dropdown-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        .dropdown-email {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: #4b5563;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background: #f9fafb;
+            color: #dc2626;
+            padding-left: 24px;
+        }
+
+        .dropdown-item i {
+            width: 24px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .logout-item {
+            color: #dc2626;
+            border-top: 1px solid #f3f4f6;
+            font-weight: 600;
+        }
+
+        .logout-item:hover {
+            background: #fee2e2;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 8px 0;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #1f2937;
+        }
+
+        @media (max-width: 1200px) {
+            .header-container {
+                grid-template-columns: 25% 50% 25%;
+            }
+            
+            .header-nav a span {
+                display: none;
+            }
+            
+            .header-nav a {
+                padding: 10px 14px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                grid-template-columns: 1fr auto;
+                gap: 10px;
+            }
+
+            .header-search {
+                grid-column: 1;
+            }
+
+            .header-nav {
+                display: none;
+            }
+
+            .header-actions {
+                grid-column: 2;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+
+    <script>
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function toggleMobileMenu() {
+            alert('Mobile menu will be implemented!');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.querySelector('.user-menu');
+            const dropdown = document.getElementById('userDropdown');
+            
+            if (dropdown && !userMenu.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

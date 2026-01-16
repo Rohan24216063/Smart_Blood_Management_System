@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Blood Request - Hospital Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/hospital-layout.css}">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f9fafb;
+            overflow-x: hidden;
+        }
+
+        /* Override main-container and main-content layout */
+        .main-container {
+            display: block !important;
+            grid-template-columns: none !important;
+            position: relative !important;
+        }
+
+        .left-sidebar-container {
+            position: fixed !important;
+            left: 0 !important;
+            top: 80px !important;
+            width: 250px !important;
+            height: calc(100vh - 80px) !important;
+            overflow-y: auto !important;
+            z-index: 100 !important;
+        }
+
+        .main-content {
+            margin-left: 250px !important;
+            padding: 30px !important;
+            width: calc(100% - 250px) !important;
+            min-height: calc(100vh - 80px) !important;
+            display: block !important;
+        }
+
+        @media (max-width: 992px) {
+            .left-sidebar-container {
+                width: 80px !important;
+            }
+            
+            .main-content {
+                margin-left: 80px !important;
+                width: calc(100% - 80px) !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .left-sidebar-container {
+                transform: translateX(-100%) !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 15px !important;
+            }
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse-bg 6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-bg {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.5; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+        }
+
+        .page-header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-header h1 i {
+            font-size: 40px;
+            background: rgba(255,255,255,0.2);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .page-header p {
+            font-size: 15px;
+            opacity: 0.95;
+            margin-left: 75px;
+        }
+
+        /* Request Form Card */
+        .request-form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section-title i {
+            color: #dc2626;
+            font-size: 22px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-label .required {
+            color: #dc2626;
+            margin-left: 3px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Blood Group Selector */
+        .blood-group-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .blood-group-btn {
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+            color: #6b7280;
+        }
+
+        .blood-group-btn:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+        }
+
+        .blood-group-btn.selected {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3);
+        }
+
+        /* Urgency Toggle */
+        .urgency-toggle {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .urgency-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .urgency-btn:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .urgency-btn.selected {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+        }
+
+        .urgency-btn i {
+            font-size: 18px;
+        }
+
+        /* Privacy Selector */
+        .privacy-selector {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .privacy-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .privacy-btn:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .privacy-btn.selected {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+        }
+
+        .privacy-btn i {
+            font-size: 18px;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn i {
+            font-size: 20px;
+        }
+
+        /* Alert Messages */
+        .alert-custom {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 9999;
+            display: none;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-custom.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .alert-custom.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .info-box i {
+            color: #d97706;
+            font-size: 24px;
+            margin-top: 2px;
+        }
+
+        .info-box-content h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 6px;
+        }
+
+        .info-box-content p {
+            font-size: 13px;
+            color: #78350f;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .blood-group-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .request-form-card {
+                padding: 25px;
+            }
+
+            .page-header {
+                padding: 25px;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Hospital Header -->
+    <div th:replace="~{fragments/hospital/hospital_header :: hospital_header}"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="left-sidebar-container">
+            <div th:replace="~{fragments/hospital/hospital_sidebar :: hospital_sidebar}"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h1>
+                        <i class="fas fa-hand-holding-medical"></i>
+                        Make Blood Request
+                    </h1>
+                    <p>Create a new blood request for patients in need of urgent blood transfusion</p>
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <div class="info-box-content">
+                    <h4>Important Information</h4>
+                    <p>This request will be visible to all registered blood donors in the system. Please provide accurate information to help donors respond quickly. For urgent requests, mark the urgency flag appropriately.</p>
+                </div>
+            </div>
+
+            <!-- Blood Request Form -->
+            <div class="request-form-card">
+                <form id="bloodRequestForm">
+                    <!-- Patient Information Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-user-injured"></i>
+                        Patient Information
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Patient Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="patientName" name="patientName" 
+                                   placeholder="Enter patient's full name" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Age <span class="required">*</span></label>
+                            <input type="number" class="form-control" id="patientAge" name="patientAge" 
+                                   placeholder="Age" min="1" max="120" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Gender <span class="required">*</span></label>
+                            <select class="form-select" id="patientGender" name="patientGender" required>
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-phone"></i>
+                        Contact Information
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contact Number <span class="required">*</span></label>
+                            <input type="tel" class="form-control" id="contactNumber" name="contactNumber" 
+                                   placeholder="+880 1XXX-XXXXXX" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="email@example.com">
+                        </div>
+                    </div>
+
+                    <!-- Blood Requirement Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-tint"></i>
+                        Blood Requirement Details
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Blood Group Required <span class="required">*</span></label>
+                        <div class="blood-group-selector">
+                            <div class="blood-group-btn" onclick="selectBloodGroup('A+')">A+</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('A-')">A-</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('B+')">B+</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('B-')">B-</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('AB+')">AB+</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('AB-')">AB-</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('O+')">O+</div>
+                            <div class="blood-group-btn" onclick="selectBloodGroup('O-')">O-</div>
+                        </div>
+                        <input type="hidden" id="bloodGroup" name="bloodGroup" required>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Units Required (Bags) <span class="required">*</span></label>
+                            <input type="number" class="form-control" id="unitsRequired" name="unitsRequired" 
+                                   placeholder="Number of blood bags needed" min="1" max="10" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Request Urgency <span class="required">*</span></label>
+                            <div class="urgency-toggle">
+                                <div class="urgency-btn" onclick="selectUrgency(false)">
+                                    <i class="fas fa-clock"></i>
+                                    Normal
+                                </div>
+                                <div class="urgency-btn selected" onclick="selectUrgency(true)">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Urgent
+                                </div>
+                            </div>
+                            <input type="hidden" id="isUrgent" name="isUrgent" value="true">
+                        </div>
+                    </div>
+
+                    <!-- Date and Time Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        Date & Time Requirements
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Required By Date <span class="required">*</span></label>
+                            <input type="date" class="form-control" id="requiredDate" name="requiredDate" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Needed Date <span class="required">*</span></label>
+                            <input type="date" class="form-control" id="neededDate" name="neededDate" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Preferred Time</label>
+                            <input type="time" class="form-control" id="requiredTime" name="requiredTime">
+                        </div>
+                    </div>
+
+                    <!-- Hospital and Location Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-hospital"></i>
+                        Hospital & Location Details
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Hospital Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="hospitalName" name="hospitalName" 
+                                   th:value="${hospital.hospitalName}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Hospital Address <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="hospitalAddress" name="hospitalAddress" 
+                                   th:value="${hospital.fullAddress}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">City <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="city" name="city" 
+                                   placeholder="e.g., Dhaka" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Area <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="area" name="area" 
+                                   placeholder="e.g., Dhanmondi" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Full Location <span class="required">*</span></label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   th:value="${hospital.location}" placeholder="e.g., Dhaka, Dhanmondi" required>
+                        </div>
+                    </div>
+
+                    <!-- Reason Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-notes-medical"></i>
+                        Medical Reason
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Reason for Blood Requirement <span class="required">*</span></label>
+                        <textarea class="form-control" id="reason" name="reason" 
+                                  placeholder="Please describe the medical condition and reason for blood requirement..." required></textarea>
+                    </div>
+
+                    <!-- Privacy Settings Section -->
+                    <div class="form-section-title">
+                        <i class="fas fa-shield-alt"></i>
+                        Privacy Settings
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Request Visibility <span class="required">*</span></label>
+                        <div class="privacy-selector">
+                            <div class="privacy-btn selected" onclick="selectPrivacy('PUBLIC')">
+                                <i class="fas fa-globe"></i>
+                                Public (Visible to all donors)
+                            </div>
+                            <div class="privacy-btn" onclick="selectPrivacy('PRIVATE')">
+                                <i class="fas fa-lock"></i>
+                                Private (Only visible to connections)
+                            </div>
+                        </div>
+                        <input type="hidden" id="privacy" name="privacy" value="PUBLIC">
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Blood Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedBloodGroup = null;
+        let isUrgent = true;
+        let privacySetting = 'PUBLIC';
+
+        // Set minimum dates
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('requiredDate').min = today;
+        document.getElementById('neededDate').min = today;
+
+        // Auto-fill location based on city and area
+        document.getElementById('city').addEventListener('input', updateLocation);
+        document.getElementById('area').addEventListener('input', updateLocation);
+
+        function updateLocation() {
+            const city = document.getElementById('city').value;
+            const area = document.getElementById('area').value;
+            if (city || area) {
+                document.getElementById('location').value = `${city}${city && area ? ', ' : ''}${area}`;
+            }
+        }
+
+        // Blood Group Selection
+        function selectBloodGroup(group) {
+            selectedBloodGroup = group;
+            document.getElementById('bloodGroup').value = group;
+            
+            // Update UI
+            document.querySelectorAll('.blood-group-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        // Urgency Selection
+        function selectUrgency(urgent) {
+            isUrgent = urgent;
+            document.getElementById('isUrgent').value = urgent;
+            
+            // Update UI
+            document.querySelectorAll('.urgency-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        // Privacy Selection
+        function selectPrivacy(privacy) {
+            privacySetting = privacy;
+            document.getElementById('privacy').value = privacy;
+            
+            // Update UI
+            document.querySelectorAll('.privacy-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        // Show Alert
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert-custom ${type}`;
+            alertDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}" style="font-size: 24px;"></i>
+                    <div>
+                        <strong>${type === 'success' ? 'Success!' : 'Error!'}</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 13px;">${message}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('alertContainer').appendChild(alertDiv);
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 4000);
+        }
+
+        // Form Submission
+        document.getElementById('bloodRequestForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Validate blood group selection
+            if (!selectedBloodGroup) {
+                showAlert('Please select a blood group', 'error');
+                return;
+            }
+
+            // Collect form data
+            const formData = {
+                patientName: document.getElementById('patientName').value,
+                patientAge: document.getElementById('patientAge').value,
+                patientGender: document.getElementById('patientGender').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                email: document.getElementById('email').value || '',
+                bloodGroup: selectedBloodGroup,
+                unitsRequired: document.getElementById('unitsRequired').value,
+                isUrgent: isUrgent,
+                requiredDate: document.getElementById('requiredDate').value,
+                neededDate: document.getElementById('neededDate').value,
+                requiredTime: document.getElementById('requiredTime').value || '',
+                hospitalName: document.getElementById('hospitalName').value,
+                hospitalAddress: document.getElementById('hospitalAddress').value,
+                city: document.getElementById('city').value,
+                area: document.getElementById('area').value,
+                location: document.getElementById('location').value,
+                reason: document.getElementById('reason').value,
+                privacy: privacySetting
+            };
+
+            // Validate dates
+            if (new Date(formData.neededDate) < new Date(formData.requiredDate)) {
+                showAlert('Needed date cannot be earlier than required date', 'error');
+                return;
+            }
+
+            try {
+                // Disable submit button
+                const submitBtn = document.querySelector('.submit-btn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+                // Send request
+                const response = await fetch('/hospital/api/blood-request/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Blood request created successfully! Donors will be notified.', 'success');
+                    
+                    // Reset form after 2 seconds
+                    setTimeout(() => {
+                        document.getElementById('bloodRequestForm').reset();
+                        selectedBloodGroup = null;
+                        document.querySelectorAll('.blood-group-btn').forEach(btn => {
+                            btn.classList.remove('selected');
+                        });
+                        // Reset urgency to urgent (default)
+                        document.querySelectorAll('.urgency-btn')[1].classList.add('selected');
+                        document.querySelectorAll('.urgency-btn')[0].classList.remove('selected');
+                        // Reset privacy to public (default)
+                        document.querySelectorAll('.privacy-btn')[0].classList.add('selected');
+                        document.querySelectorAll('.privacy-btn')[1].classList.remove('selected');
+                        
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Blood Request';
+                    }, 2000);
+                } else {
+                    showAlert(result.message || 'Failed to create blood request', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Blood Request';
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Blood Request';
+            }
+        });
+    </script>
+</body>
+</html>

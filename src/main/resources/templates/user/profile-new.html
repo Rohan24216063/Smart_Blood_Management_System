@@ -1,0 +1,4096 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - LifeSaver BD</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
+        
+        /* Main Layout */
+        .main-content-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            margin: 80px auto 0;
+            padding: 0 20px;
+            overflow-x: hidden;
+        }
+        
+        /* Profile Content - 100% */
+        .profile-content-section {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        
+        .container { 
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        /* Profile Cover */
+        .profile-cover {
+            background: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        
+        .cover-photo {
+            height: 350px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 50%, #7f1d1d 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cover-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        .cover-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+        }
+        
+        .cover-btn:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .profile-header-bottom {
+            padding: 16px 32px 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        
+        .profile-info-left {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            margin-top: -70px;
+        }
+        
+        .profile-picture {
+            width: 168px;
+            height: 168px;
+            border-radius: 50%;
+            border: 5px solid white;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        
+        .profile-picture .material-icons {
+            font-size: 100px;
+            color: #dc2626;
+        }
+        
+        .edit-picture {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(220, 38, 38, 0.4);
+        }
+        
+        .edit-picture:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(220, 38, 38, 0.6);
+        }
+        
+        .profile-name-section h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .profile-stats-inline {
+            color: #65676b;
+            font-size: 15px;
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .badge-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .badge.blood { background: #fee2e2; color: #dc2626; }
+        .badge.lives { background: #ffedd5; color: #ea580c; }
+        .badge.top { background: #fef3c7; color: #d97706; }
+        
+        .profile-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .btn {
+            padding: 9px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-primary { 
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-secondary { 
+            background: #fee2e2;
+            color: #dc2626;
+            border: 2px solid #fecaca;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: #fecaca;
+            border-color: #fca5a5;
+        }
+        
+        /* Tabs */
+        .profile-tabs {
+            background: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            padding: 0 16px;
+        }
+        
+        .tabs-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        
+        .tab-item {
+            padding: 16px;
+            color: #65676b;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .tab-item:hover {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        .tab-item.active {
+            color: #dc2626;
+            border-bottom-color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        /* Content Grid */
+        .profile-content {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        
+        /* Left Column - Sticky (No Scroll) */
+        .left-column {
+            position: sticky;
+            top: 90px;
+            height: fit-content;
+            max-height: calc(100vh - 110px);
+            overflow: visible;
+            align-self: flex-start;
+        }
+        
+        /* Right Column - Scrollable */
+        .right-column {
+            flex: 1;
+            min-height: auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        
+        .info-item:last-child { border-bottom: none; }
+        
+        .info-item .material-icons {
+            color: #65676b;
+            font-size: 20px;
+        }
+        
+        .info-content { flex: 1; }
+        .info-label { color: #65676b; font-size: 13px; }
+        .info-value { color: #050505; font-size: 15px; font-weight: 500; }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .stat-card {
+            background: #f0f2f5;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 28px;
+            color: #1877f2;
+            margin-bottom: 4px;
+        }
+        
+        .stat-card p {
+            color: #65676b;
+            font-size: 14px;
+        }
+        
+        /* Posts */
+        .create-post {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        
+        .create-post-input {
+            width: 100%;
+            padding: 10px 16px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 20px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        
+        .post {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        
+        .post-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+            position: relative;
+        }
+        
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .post-info {
+            flex: 1;
+        }
+        
+        .post-info h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .post-time {
+            font-size: 13px;
+            color: #65676b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .post-content {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        /* Post Menu (3 dots) */
+        .post-menu {
+            position: relative;
+        }
+        
+        .post-menu-btn {
+            background: transparent;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #65676b;
+            transition: all 0.2s;
+        }
+        
+        .post-menu-btn:hover {
+            background: #f0f2f5;
+        }
+        
+        .post-menu-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .post-menu-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+            min-width: 220px;
+            z-index: 1000;
+            overflow: hidden;
+            animation: menuFadeIn 0.15s ease-out;
+        }
+        
+        @keyframes menuFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .menu-item {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 15px;
+            font-weight: 500;
+            color: #050505;
+            user-select: none;
+        }
+        
+        .menu-item:hover {
+            background: #f0f2f5;
+        }
+        
+        .menu-item:active {
+            background: #e4e6eb;
+        }
+        
+        .menu-item.danger {
+            color: #dc2626;
+        }
+        
+        .menu-item.danger:hover {
+            background: #fee2e2;
+        }
+        
+        .menu-item.danger:active {
+            background: #fecaca;
+        }
+        
+        .menu-item .material-icons {
+            font-size: 20px;
+            color: inherit;
+        }
+        
+        /* Post Stats */
+        .post-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e4e6eb;
+            font-size: 14px;
+            color: #65676b;
+        }
+        
+        .post-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .post-stat-item:hover {
+            color: #1877f2;
+            text-decoration: underline;
+        }
+        
+        .like-icon {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .post-stat-right {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .post-stat-right span {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .post-stat-right span:hover {
+            color: #1877f2;
+            text-decoration: underline;
+        }
+        
+        /* Post Actions */
+        .post-actions {
+            display: flex;
+            gap: 4px;
+            padding: 4px 0;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #65676b;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        
+        .action-btn.active {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+        
+        .action-btn.active .material-icons {
+            color: #dc2626;
+        }
+        
+        .action-btn .material-icons {
+            font-size: 20px;
+        }
+        
+        /* Comments Section */
+        .comments-section {
+            padding-top: 12px;
+        }
+        
+        .comments-list {
+            margin-bottom: 12px;
+        }
+        
+        .comment-item {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .comment-avatar .material-icons {
+            font-size: 24px;
+            color: #65676b;
+        }
+        
+        .comment-content {
+            flex: 1;
+        }
+        
+        .comment-bubble {
+            background: #f0f2f5;
+            padding: 8px 12px;
+            border-radius: 18px;
+            display: inline-block;
+        }
+        
+        .comment-author {
+            font-size: 13px;
+            font-weight: 600;
+            color: #050505;
+            margin-bottom: 2px;
+        }
+        
+        .comment-text {
+            font-size: 15px;
+            color: #050505;
+        }
+        
+        .comment-actions {
+            display: flex;
+            gap: 12px;
+            padding: 4px 12px;
+            font-size: 12px;
+            color: #65676b;
+        }
+        
+        .comment-action {
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .comment-action:hover {
+            text-decoration: underline;
+        }
+        
+        .comment-input-box {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .user-avatar.small {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .user-avatar.small .material-icons {
+            font-size: 24px;
+            color: #65676b;
+        }
+        
+        .comment-input {
+            flex: 1;
+            padding: 8px 12px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 18px;
+            font-size: 15px;
+            outline: none;
+        }
+        
+        .comment-input:focus {
+            background: #e4e6eb;
+        }
+        
+        .comment-send-btn {
+            background: transparent;
+            border: none;
+            color: #1877f2;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .comment-send-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .comment-send-btn .material-icons {
+            font-size: 24px;
+        }
+        
+        .loading { text-align: center; padding: 50px; color: #65676b; }
+        
+        /* Friends Grid */
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        
+        .friend-card {
+            background: white;
+            border: 1px solid #e4e6eb;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+            cursor: pointer;
+        }
+        
+        .friend-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .friend-avatar {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .friend-avatar .material-icons {
+            font-size: 80px;
+            color: white;
+        }
+        
+        .friend-info {
+            padding: 12px;
+        }
+        
+        .friend-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #050505;
+            margin-bottom: 4px;
+        }
+        
+        .friend-meta {
+            font-size: 13px;
+            color: #65676b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        
+        .friend-meta .material-icons {
+            font-size: 16px;
+        }
+        
+        .friend-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e4e6eb;
+        }
+        
+        .friend-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .friend-btn-primary {
+            background: #1877f2;
+            color: white;
+        }
+        
+        .friend-btn-primary:hover {
+            background: #166fe5;
+        }
+        
+        .friend-btn-secondary {
+            background: #e4e6eb;
+            color: #050505;
+        }
+        
+        .friend-btn-secondary:hover {
+            background: #d8dadf;
+        }
+        
+        .friend-btn .material-icons {
+            font-size: 18px;
+        }
+        
+        /* Edit Profile Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 0;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e4e6eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .close-btn {
+            background: #f0f2f5;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            background: #e4e6eb;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1c1e21;
+            margin-bottom: 6px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd0d5;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #1877f2;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd0d5;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+        }
+        
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #e4e6eb;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        
+        .btn-cancel {
+            background: #e4e6eb;
+            color: #050505;
+        }
+        
+        .btn-cancel:hover {
+            background: #d8dadf;
+        }
+        
+        .btn-save {
+            background: #1877f2;
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background: #166fe5;
+        }
+        
+        /* Quick Action Buttons */
+        .quick-action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #65676b;
+        }
+        
+        .quick-action-btn:hover {
+            background: #f2f3f5;
+        }
+        
+        /* Create Post Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .modal-close {
+            background: #f3f4f6;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            background: #e5e7eb;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .post-textarea {
+            width: 100%;
+            min-height: 150px;
+            border: none;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 20px;
+        }
+        
+        .post-textarea:focus {
+            outline: none;
+        }
+        
+        .post-privacy {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f3f4f6;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .privacy-select {
+            flex: 1;
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .media-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .media-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .media-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .media-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .post-submit-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .post-submit-btn:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .post-submit-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .post-cancel-btn {
+            padding: 10px 24px;
+            background: #f3f4f6;
+            color: #374151;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .post-cancel-btn:hover {
+            background: #e5e7eb;
+        }
+        
+        /* Post Type Selector */
+        .post-type-selector {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 10px;
+        }
+        
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        
+        .type-btn:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .type-btn.active {
+            background: #fecaca;
+            border-color: #dc2626;
+            color: #dc2626;
+            font-weight: 600;
+        }
+        
+        .type-btn .material-icons {
+            font-size: 1.3rem;
+        }
+        
+        /* Blood Request Form */
+        .blood-request-form {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-group label .material-icons {
+            font-size: 1.1rem;
+            color: #dc2626;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-label:hover {
+            background: #fee2e2;
+        }
+        
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .urgent-icon {
+            color: #dc2626;
+            font-size: 1.2rem;
+        }
+        
+        /* Tag Section */
+        .tag-section {
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+        
+        .tag-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        
+        .tag-btn:hover {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        .tagged-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .tagged-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #dbeafe;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+        
+        .tagged-item .material-icons {
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        /* Attachment Options */
+        .attachment-options {
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .attachment-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        
+        .attachment-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .attachment-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .attachment-btn:hover {
+            background: #f3f4f6;
+            transform: translateY(-2px);
+        }
+        
+        .attachment-btn .material-icons {
+            font-size: 1.5rem;
+        }
+        
+        .photo-icon { color: #10b981; }
+        .video-icon { color: #ef4444; }
+        .document-icon { color: #3b82f6; }
+        .location-icon { color: #f59e0b; }
+        .feeling-icon { color: #ec4899; }
+        
+        .post-content-section {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1877f2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-content-wrapper {
+                flex-direction: column;
+                padding: 0 15px;
+            }
+            
+            .profile-content-section {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .profile-content { 
+                grid-template-columns: 1fr; 
+            }
+            
+            .main-content-wrapper {
+                padding: 0 10px;
+                margin-top: 70px;
+            }
+        }
+        
+        /* Mobile View - Hide Left Column, Show Only Profile + Timeline */
+        @media (max-width: 768px) {
+            .main-content-wrapper {
+                padding: 0;
+                margin-top: 70px;
+            }
+            
+            .profile-content {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            
+            /* Hide left column (Stats, Info) on mobile */
+            .left-column {
+                display: none !important;
+            }
+            
+            /* Right column takes full width */
+            .right-column {
+                width: 100%;
+                grid-column: 1 / -1;
+            }
+            
+            /* Profile header adjustments */
+            .profile-header {
+                padding: 0;
+            }
+            
+            .profile-info {
+                padding: 0;
+                background: linear-gradient(180deg, #2c2c2c 0%, #1a1a1a 100%);
+            }
+            
+            /* Profile layout - centered like Facebook */
+            .profile-header-bottom {
+                flex-direction: column;
+                align-items: center;
+                padding: 0 !important;
+                border-bottom: none !important;
+            }
+            
+            .profile-info-left {
+                flex-direction: column;
+                align-items: center;
+                margin-top: -60px !important;
+                gap: 12px !important;
+                width: 100%;
+                padding: 0 15px 15px;
+            }
+            
+            /* Profile picture smaller on mobile */
+            .profile-picture {
+                width: 120px !important;
+                height: 120px !important;
+                border-width: 4px !important;
+            }
+            
+            .profile-picture .material-icons {
+                font-size: 70px !important;
+            }
+            
+            .edit-picture {
+                width: 36px !important;
+                height: 36px !important;
+                bottom: 5px !important;
+                right: 5px !important;
+                background: white !important;
+                color: #050505 !important;
+                border: 1px solid #d0d0d0 !important;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.2) !important;
+            }
+            
+            .edit-picture:hover {
+                background: #f5f5f5 !important;
+                transform: scale(1.05) !important;
+            }
+            
+            .edit-picture .material-icons {
+                font-size: 20px !important;
+            }
+            
+            .profile-info-left {
+                margin-top: -50px !important;
+                gap: 15px !important;
+            }
+            
+            /* Profile name and stats */
+            .profile-name-section {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .profile-name-section h1 {
+                font-size: 24px !important;
+                color: white !important;
+                margin-bottom: 4px !important;
+            }
+            
+            .profile-stats-inline {
+                font-size: 14px !important;
+                color: #b0b3b8 !important;
+                justify-content: center;
+                margin-bottom: 0 !important;
+            }
+            
+            /* Hide badges on mobile */
+            .badge-container {
+                display: none !important;
+            }
+            
+            /* Badges smaller */
+            .badge {
+                font-size: 12px !important;
+                padding: 3px 10px !important;
+            }
+            
+            .badge .material-icons {
+                font-size: 16px !important;
+            }
+            
+            /* Action buttons compact layout - Facebook style */
+            .profile-actions {
+                flex-direction: row;
+                gap: 8px;
+                flex-wrap: nowrap;
+                justify-content: center;
+                width: 100%;
+                padding: 0 15px 15px;
+                margin-bottom: 0 !important;
+            }
+            
+            .profile-actions button {
+                flex: 1;
+                justify-content: center;
+                padding: 9px 16px !important;
+                font-size: 15px !important;
+                font-weight: 600 !important;
+                white-space: nowrap;
+                border-radius: 6px !important;
+                border: none !important;
+            }
+            
+            /* Settings button - Blue like "Add to story" */
+            .profile-actions .btn-settings {
+                order: 1;
+                background: #0866ff !important;
+                color: white !important;
+                flex: 1;
+            }
+            
+            .profile-actions .btn-settings:hover {
+                background: #0757d4 !important;
+            }
+            
+            .profile-actions .btn-settings span:not(.material-icons) {
+                display: inline !important;
+            }
+            
+            /* Edit Profile button - Dark gray */
+            .profile-actions .btn-primary {
+                order: 2;
+                background: #3a3b3c !important;
+                color: white !important;
+                flex: 1;
+            }
+            
+            .profile-actions .btn-primary:hover {
+                background: #4e4f50 !important;
+            }
+            
+            /* Hide secondary button */
+            .profile-actions .btn-secondary {
+                display: none !important;
+            }
+            
+            .profile-actions .material-icons {
+                font-size: 18px !important;
+                margin-right: 4px;
+            }
+            
+            /* Cover photo height */
+            .cover-photo {
+                height: 200px;
+            }
+            
+            /* Edit cover button smaller */
+            .edit-cover-btn {
+                padding: 8px 16px !important;
+                font-size: 14px !important;
+            }
+            
+            /* Cards spacing */
+            .card {
+                border-radius: 0;
+                margin-bottom: 8px;
+            }
+            
+            /* Create post box */
+            .create-post {
+                border-radius: 0;
+            }
+        }
+        
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            /* Profile picture even smaller */
+            .profile-picture {
+                width: 100px !important;
+                height: 100px !important;
+                border-width: 3px !important;
+            }
+            
+            .profile-picture .material-icons {
+                font-size: 60px !important;
+            }
+            
+            .edit-picture {
+                width: 32px !important;
+                height: 32px !important;
+                bottom: 3px !important;
+                right: 3px !important;
+            }
+            
+            .edit-picture .material-icons {
+                font-size: 18px !important;
+            }
+            
+            .profile-info-left {
+                margin-top: -40px !important;
+                gap: 12px !important;
+            }
+            
+            .profile-name-section h1 {
+                font-size: 20px !important;
+            }
+            
+            .profile-stats-inline {
+                font-size: 13px !important;
+            }
+            
+            .cover-photo {
+                height: 150px;
+            }
+            
+            .profile-info {
+                padding: 10px;
+            }
+            
+            .btn {
+                font-size: 14px !important;
+                padding: 8px 14px !important;
+            }
+        }
+        
+        /* ===== REACTIONS MODAL ===== */
+        .reactions-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .reactions-modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .reactions-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .reactions-modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1c1e21;
+            margin: 0;
+        }
+        
+        .reactions-modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .reactions-modal-close:hover {
+            background: #e5e7eb;
+            color: #1c1e21;
+            transform: scale(1.1);
+        }
+        
+        .reactions-modal-body {
+            padding: 16px 24px;
+            overflow-y: auto;
+            max-height: calc(70vh - 80px);
+        }
+        
+        .reaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        
+        .reaction-item:hover {
+            background: #f9fafb;
+        }
+        
+        .reaction-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .reaction-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .reaction-username {
+            font-weight: 600;
+            color: #1c1e21;
+            font-size: 0.95rem;
+        }
+        
+        .reaction-emoji {
+            font-size: 1.8rem;
+            animation: bounce 0.5s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .no-reactions {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
+        }
+        
+        .no-reactions .material-icons {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 12px;
+        }
+        
+        .no-reactions p {
+            font-size: 1rem;
+            color: #6b7280;
+        }
+    </style>
+```</head>
+<body>
+    <!-- User Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <!-- Main Content Wrapper -->
+    <div class="main-content-wrapper">
+        <!-- Profile Content - 100% -->
+        <div class="profile-content-section">
+            <div id="loading" class="loading">Loading profile...</div>
+    
+            <div id="content" class="container" style="display: none;">
+        <!-- Cover Section -->
+        <div class="profile-cover">
+            <div class="cover-photo" id="coverPhoto" style="background-image: url('');">
+                <div class="cover-overlay">
+                    <button class="cover-btn" id="editCoverBtn" onclick="document.getElementById('coverInput').click()">
+                        <span class="material-icons" style="font-size: 20px;">photo_camera</span>
+                        Edit Cover Photo
+                    </button>
+                    <input type="file" id="coverInput" accept="image/*" style="display: none;" onchange="uploadCoverPhoto(event)">
+                </div>
+            </div>
+            
+            <div class="profile-header-bottom">
+                <div class="profile-info-left">
+                    <div class="profile-picture" id="profilePicture">
+                        <img id="profileImg" src="" alt="Profile" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        <span class="material-icons" id="defaultProfileIcon">account_circle</span>
+                        <div class="edit-picture" onclick="document.getElementById('profileInput').click()">
+                            <span class="material-icons" style="font-size: 20px;">photo_camera</span>
+                        </div>
+                        <input type="file" id="profileInput" accept="image/*" style="display: none;" onchange="uploadProfilePhoto(event)">
+                    </div>
+                    
+                    <div class="profile-name-section">
+                        <h1 id="userName">Loading...</h1>
+                        <div class="profile-stats-inline">
+                            <span id="donationText">0 donations</span>
+                            <span>•</span>
+                            <span id="friendText">0 friends</span>
+                        </div>
+                        <div class="badge-container">
+                            <span class="badge blood">
+                                <span class="material-icons" style="font-size: 16px;">bloodtype</span>
+                                <span id="bloodBadge">O+</span>
+                            </span>
+                            <span class="badge lives">
+                                <span class="material-icons" style="font-size: 16px;">favorite</span>
+                                <span id="livesBadge">0</span> Lives Saved
+                            </span>
+                            <span class="badge top" id="topBadge" style="display: none;">
+                                <span class="material-icons" style="font-size: 16px;">star</span>
+                                Top Donor
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-actions" id="profileActions">
+                    <!-- Buttons will be dynamically added based on profile ownership -->
+                    <button class="btn btn-primary" id="editProfileBtn">
+                        <span class="material-icons" style="font-size: 20px;">edit</span>
+                        Edit Profile
+                    </button>
+                    <button class="btn btn-secondary" id="settingsBtn">
+                        <span class="material-icons" style="font-size: 20px;">settings</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="profile-tabs">
+            <nav class="tabs-nav">
+                <a href="#timeline" class="tab-item active" data-tab="timeline">
+                    <span class="material-icons">article</span>
+                    Timeline
+                </a>
+                <a href="#about" class="tab-item" data-tab="about">
+                    <span class="material-icons">info</span>
+                    About
+                </a>
+                <a href="#friends" class="tab-item" data-tab="friends">
+                    <span class="material-icons">group</span>
+                    Friends
+                </a>
+                <a href="#donations" class="tab-item" data-tab="donations">
+                    <span class="material-icons">volunteer_activism</span>
+                    Donations
+                </a>
+                <a href="#achievements" class="tab-item" data-tab="achievements">
+                    <span class="material-icons">emoji_events</span>
+                    Achievements
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Content -->
+        <div class="profile-content">
+            <!-- Left Column -->
+            <div class="left-column">
+                <div class="card">
+                    <h2 class="card-title">About</h2>
+                    <div class="info-item">
+                        <span class="material-icons">email</span>
+                        <div class="info-content">
+                            <div class="info-label">Email</div>
+                            <div class="info-value" id="userEmail">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="material-icons">bloodtype</span>
+                        <div class="info-content">
+                            <div class="info-label">Blood Group</div>
+                            <div class="info-value" id="userBlood">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="material-icons">location_on</span>
+                        <div class="info-content">
+                            <div class="info-label">Location</div>
+                            <div class="info-value" id="userLocation">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="material-icons">phone</span>
+                        <div class="info-content">
+                            <div class="info-label">Phone</div>
+                            <div class="info-value" id="userPhone">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="material-icons">wc</span>
+                        <div class="info-content">
+                            <div class="info-label">Gender</div>
+                            <div class="info-value" id="userGender">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">Stats</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="statDonations">0</h3>
+                            <p>Donations</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="statFriends">0</h3>
+                            <p>Friends</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="statLives">0</h3>
+                            <p>Lives Saved</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="statAchievements">0</h3>
+                            <p>Achievements</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Timeline Tab Content -->
+                <div id="tab-timeline" class="tab-content">
+                    <div class="create-post" id="createPostBox">
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 15px;">
+                            <div class="user-avatar" id="createPostAvatar">
+                                <span class="material-icons">account_circle</span>
+                            </div>
+                            <input type="text" class="create-post-input" placeholder="What's on your mind?" readonly onclick="openCreatePostModal()" style="cursor: pointer; flex: 1;">
+                        </div>
+                        <div style="display: flex; justify-content: space-around; padding: 10px 15px; border-top: 1px solid #e4e6eb;">
+                            <button class="quick-action-btn" onclick="openCreatePostModal('photo')">
+                                <span class="material-icons" style="color: #45bd62;">photo_library</span>
+                                <span>Photo</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="openCreatePostModal('video')">
+                                <span class="material-icons" style="color: #f3425f;">videocam</span>
+                                <span>Video</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="openCreatePostModal('blood')">
+                                <span class="material-icons" style="color: #dc2626;">bloodtype</span>
+                                <span>Blood Request</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="postsContainer">
+                        <p style="text-align: center; color: #65676b; padding: 40px;">Loading posts...</p>
+                    </div>
+                </div>
+                
+                <!-- About Tab Content -->
+                <div id="tab-about" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <h2 class="card-title">Personal Information</h2>
+                        <div class="info-item">
+                            <span class="material-icons">person</span>
+                            <div class="info-content">
+                                <div class="info-label">Full Name</div>
+                                <div class="info-value" id="aboutName">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons">email</span>
+                            <div class="info-content">
+                                <div class="info-label">Email Address</div>
+                                <div class="info-value" id="aboutEmail">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons">phone</span>
+                            <div class="info-content">
+                                <div class="info-label">Phone Number</div>
+                                <div class="info-value" id="aboutPhone">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons">bloodtype</span>
+                            <div class="info-content">
+                                <div class="info-label">Blood Group</div>
+                                <div class="info-value" id="aboutBlood">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons">wc</span>
+                            <div class="info-content">
+                                <div class="info-label">Gender</div>
+                                <div class="info-value" id="aboutGender">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons">location_on</span>
+                            <div class="info-content">
+                                <div class="info-label">Location</div>
+                                <div class="info-value" id="aboutLocation">Loading...</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons">calendar_today</span>
+                            <div class="info-content">
+                                <div class="info-label">Last Donation Date</div>
+                                <div class="info-value" id="aboutLastDonation">No donations yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Friends Tab Content -->
+                <div id="tab-friends" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <h2 class="card-title">Friends (<span id="friendsCount">0</span>)</h2>
+                        <div id="friendsGrid" class="friends-grid">
+                            <p style="color: #65676b; text-align: center; padding: 40px;">Loading friends...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Donations Tab Content -->
+                <div id="tab-donations" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <h2 class="card-title">Donation History</h2>
+                        <p style="color: #65676b; text-align: center; padding: 40px;">No donation records found.</p>
+                    </div>
+                </div>
+                
+                <!-- Achievements Tab Content -->
+                <div id="tab-achievements" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <h2 class="card-title">Achievements & Badges</h2>
+                        <div class="info-item">
+                            <span class="material-icons" style="color: #ffc107; font-size: 40px;">emoji_events</span>
+                            <div class="info-content">
+                                <div class="info-value">First Donation</div>
+                                <div class="info-label">Completed your first blood donation</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <span class="material-icons" style="color: #4caf50; font-size: 40px;">volunteer_activism</span>
+                            <div class="info-content">
+                                <div class="info-value">Life Saver</div>
+                                <div class="info-label">Saved multiple lives through donations</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ============== HELPER FUNCTIONS (Defined First) ==============
+        
+        // Helper function to calculate time ago
+        function getTimeAgo(dateString) {
+            if (!dateString) return 'Just now';
+            
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' minutes ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' hours ago';
+            if (seconds < 604800) return Math.floor(seconds / 86400) + ' days ago';
+            return date.toLocaleDateString();
+        }
+        
+        // Load comments
+        function loadComments(postId) {
+            fetch(`/api/posts/${postId}/comments`)
+                .then(res => res.json())
+                .then(data => {
+                    const commentsList = document.getElementById('commentsList' + postId);
+                    
+                    if (data.comments && data.comments.length > 0) {
+                        commentsList.innerHTML = '';
+                        data.comments.forEach(comment => {
+                            // Build avatar HTML - use photo if available, otherwise use icon
+                            const commentAvatarHtml = comment.authorPhotoUrl 
+                                ? `<img src="${comment.authorPhotoUrl}" alt="${comment.authorName}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">` 
+                                : `<span class="material-icons">account_circle</span>`;
+                            
+                            const commentHtml = `
+                                <div class="comment-item">
+                                    <div class="comment-avatar">
+                                        ${commentAvatarHtml}
+                                    </div>
+                                    <div class="comment-content">
+                                        <div class="comment-bubble">
+                                            <div class="comment-author">${comment.authorName}</div>
+                                            <div class="comment-text">${comment.content}</div>
+                                        </div>
+                                        <div class="comment-actions">
+                                            <span class="comment-action">Like</span>
+                                            <span class="comment-action">Reply</span>
+                                            <span>${getTimeAgo(comment.createdAt)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            commentsList.innerHTML += commentHtml;
+                        });
+                    } else {
+                        commentsList.innerHTML = '<p style="color: #65676b; text-align: center; padding: 20px; font-size: 14px;">No comments yet. Be the first to comment!</p>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Error loading comments:', err);
+                });
+        }
+        
+        // Toggle post menu (3 dots) - MUST BE GLOBAL
+        function togglePostMenu(postId) {
+            event.stopPropagation(); // Prevent event bubbling
+            
+            const menu = document.getElementById('postMenu' + postId);
+            
+            if (!menu) {
+                console.error('Menu not found for post ID:', postId);
+                return;
+            }
+            
+            const allMenus = document.querySelectorAll('.post-menu-dropdown');
+            
+            // Close all other menus
+            allMenus.forEach(m => {
+                if (m.id !== 'postMenu' + postId) {
+                    m.style.display = 'none';
+                }
+            });
+            
+            // Toggle current menu
+            if (menu.style.display === 'none' || menu.style.display === '') {
+                menu.style.display = 'block';
+            } else {
+                menu.style.display = 'none';
+            }
+        }
+        
+        // Make it globally accessible
+        window.togglePostMenu = togglePostMenu;
+        
+        // ============== TAB SWITCHING & PAGE INITIALIZATION ==============
+        
+        // Tab switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-item');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all tab contents
+                    tabContents.forEach(content => content.style.display = 'none');
+                    
+                    // Show selected tab content
+                    const tabName = this.getAttribute('data-tab');
+                    const targetContent = document.getElementById('tab-' + tabName);
+                    if (targetContent) {
+                        targetContent.style.display = 'block';
+                    }
+                    
+                    // Load content based on tab
+                    if (tabName === 'timeline') {
+                        loadPosts();
+                    }
+                    
+                    // Load friends when Friends tab is clicked
+                    if (tabName === 'friends') {
+                        loadFriends();
+                    }
+                });
+            });
+        });
+        
+        // Load friends function
+        let friendsLoaded = false;
+        function loadFriends() {
+            if (friendsLoaded) return; // Don't load again if already loaded
+            
+            const viewingUserId = getUserIdFromUrl();
+            const friendsApiUrl = viewingUserId ? `/api/profile/friends/${viewingUserId}` : '/api/profile/friends';
+            
+            fetch(friendsApiUrl)
+                .then(res => res.json())
+                .then(data => {
+                    const friendsGrid = document.getElementById('friendsGrid');
+                    const friendsCount = document.getElementById('friendsCount');
+                    
+                    friendsCount.textContent = data.count || 0;
+                    
+                    if (data.friends && data.friends.length > 0) {
+                        friendsGrid.innerHTML = '';
+                        
+                        data.friends.forEach(friend => {
+                            // Build friend avatar - use photo if available
+                            const friendAvatarHtml = friend.profilePhotoUrl 
+                                ? `<img src="${friend.profilePhotoUrl}" alt="${friend.name}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">` 
+                                : `<span class="material-icons">account_circle</span>`;
+                            
+                            const friendCard = `
+                                <div class="friend-card">
+                                    <div class="friend-avatar">
+                                        ${friendAvatarHtml}
+                                    </div>
+                                    <div class="friend-info">
+                                        <div class="friend-name">${friend.name}</div>
+                                        <div class="friend-meta">
+                                            <span class="material-icons">bloodtype</span>
+                                            ${friend.bloodGroup || 'N/A'}
+                                        </div>
+                                        ${friend.address ? `<div class="friend-meta">
+                                            <span class="material-icons">location_on</span>
+                                            ${friend.address}
+                                        </div>` : ''}
+                                        <div class="friend-actions">
+                                            <button class="friend-btn friend-btn-primary" onclick="viewProfile(${friend.id})">
+                                                <span class="material-icons">person</span>
+                                                View Profile
+                                            </button>
+                                            <button class="friend-btn friend-btn-secondary" onclick="sendMessage(${friend.id})">
+                                                <span class="material-icons">chat</span>
+                                                Message
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            friendsGrid.innerHTML += friendCard;
+                        });
+                        
+                        friendsLoaded = true;
+                    } else {
+                        friendsGrid.innerHTML = '<p style="color: #65676b; text-align: center; padding: 40px; grid-column: 1/-1;">No friends yet. Start connecting with blood donors!</p>';
+                        friendsLoaded = true;
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('friendsGrid').innerHTML = '<p style="color: #e74c3c; text-align: center; padding: 40px;">Error loading friends: ' + err.message + '</p>';
+                });
+        }
+        
+        // View friend profile function
+        function viewProfile(friendId) {
+            // Redirect to friend's profile page
+            window.location.href = '/user/profile/' + friendId;
+        }
+        
+        // Send message function
+        function sendMessage(friendId) {
+            // Redirect to messages page with friend selected
+            window.location.href = '/user/messages?userId=' + friendId;
+        }
+        
+        // Add friend function
+        function addFriend(friendId) {
+            if (confirm('Send friend request?')) {
+                fetch('/api/friends/send-request', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ friendId: friendId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Friend request sent successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.message || 'Could not send request'));
+                    }
+                })
+                .catch(err => {
+                    alert('Error sending friend request: ' + err.message);
+                });
+            }
+        }
+        
+        // Check friendship status and show appropriate buttons
+        function checkFriendshipStatus(userId) {
+            const profileActions = document.getElementById('profileActions');
+            
+            fetch(`/api/friends/status/${userId}`)
+                .then(res => res.json())
+                .then(data => {
+                    let buttonsHtml = '';
+                    
+                    if (data.isFriend) {
+                        // Already friends - show Friends button and Message
+                        buttonsHtml = `
+                            <button class="btn btn-success" style="cursor: default;">
+                                <span class="material-icons" style="font-size: 20px;">check_circle</span>
+                                Friends
+                            </button>
+                            <button class="btn btn-secondary" onclick="sendMessage(${userId})">
+                                <span class="material-icons" style="font-size: 20px;">chat</span>
+                                Message
+                            </button>
+                        `;
+                    } else if (data.requestSent) {
+                        // Request already sent - show Pending
+                        buttonsHtml = `
+                            <button class="btn btn-secondary" style="cursor: default;">
+                                <span class="material-icons" style="font-size: 20px;">schedule</span>
+                                Request Sent
+                            </button>
+                            <button class="btn btn-secondary" onclick="sendMessage(${userId})">
+                                <span class="material-icons" style="font-size: 20px;">chat</span>
+                                Message
+                            </button>
+                        `;
+                    } else if (data.requestReceived) {
+                        // Request received - show Accept/Reject
+                        buttonsHtml = `
+                            <button class="btn btn-primary" onclick="acceptFriendRequest(${userId})">
+                                <span class="material-icons" style="font-size: 20px;">check</span>
+                                Accept Request
+                            </button>
+                            <button class="btn btn-danger" onclick="rejectFriendRequest(${userId})">
+                                <span class="material-icons" style="font-size: 20px;">close</span>
+                                Reject
+                            </button>
+                        `;
+                    } else {
+                        // Not friends - show Add Friend
+                        buttonsHtml = `
+                            <button class="btn btn-primary" onclick="addFriend(${userId})">
+                                <span class="material-icons" style="font-size: 20px;">person_add</span>
+                                Add Friend
+                            </button>
+                            <button class="btn btn-secondary" onclick="sendMessage(${userId})">
+                                <span class="material-icons" style="font-size: 20px;">chat</span>
+                                Message
+                            </button>
+                        `;
+                    }
+                    
+                    profileActions.innerHTML = buttonsHtml;
+                })
+                .catch(err => {
+                    console.error('Error checking friendship status:', err);
+                    // Fallback to Add Friend button
+                    profileActions.innerHTML = `
+                        <button class="btn btn-primary" onclick="addFriend(${userId})">
+                            <span class="material-icons" style="font-size: 20px;">person_add</span>
+                            Add Friend
+                        </button>
+                        <button class="btn btn-secondary" onclick="sendMessage(${userId})">
+                            <span class="material-icons" style="font-size: 20px;">chat</span>
+                            Message
+                        </button>
+                    `;
+                });
+        }
+        
+        // Accept friend request
+        function acceptFriendRequest(friendId) {
+            fetch(`/api/friends/accept/${friendId}`, {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Friend request accepted!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Could not accept request'));
+                }
+            })
+            .catch(err => {
+                alert('Error accepting friend request: ' + err.message);
+            });
+        }
+        
+        // Reject friend request
+        function rejectFriendRequest(friendId) {
+            if (confirm('Reject this friend request?')) {
+                fetch(`/api/friends/decline/${friendId}`, {
+                    method: 'POST'
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Friend request rejected.');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.message || 'Could not reject request'));
+                    }
+                })
+                .catch(err => {
+                    alert('Error rejecting friend request: ' + err.message);
+                });
+            }
+        }
+        
+        // Get user ID from URL if viewing someone else's profile
+        function getUserIdFromUrl() {
+            const pathParts = window.location.pathname.split('/');
+            // URL format: /user/profile/{id} or /user/profile
+            if (pathParts.length >= 4 && pathParts[3]) {
+                return pathParts[3];
+            }
+            return null; // viewing own profile
+        }
+        
+        // Load posts function
+        let postsLoaded = false;
+        let loggedInUserPhotoUrl = null; // Store logged-in user's photo URL
+        function loadPosts() {
+            if (postsLoaded) return;
+            
+            const viewingUserId = getUserIdFromUrl();
+            const postsApiUrl = viewingUserId ? `/api/profile/posts/${viewingUserId}` : '/api/profile/posts';
+            
+            fetch(postsApiUrl)
+                .then(res => res.json())
+                .then(data => {
+                    const postsContainer = document.getElementById('postsContainer');
+                    
+                    if (data.posts && data.posts.length > 0) {
+                        postsContainer.innerHTML = '';
+                        
+                        data.posts.forEach(post => {
+                            // Debug: Log post data to see media URLs
+                            console.log('Post ID:', post.id, 'ImageUrls:', post.imageUrls, 'VideoUrl:', post.videoUrl);
+                            console.log('Is own post:', data.isOwnProfile);
+                            console.log('Post author ID:', post.authorId);
+                            
+                            const timeAgo = getTimeAgo(post.createdAt);
+                            const isOwnPost = data.isOwnProfile; // Check if viewing own profile
+                            
+                            console.log('Will show menu for post', post.id, ':', isOwnPost);
+                            
+                            // Build avatar HTML - use photo if available, otherwise use icon
+                            const avatarHtml = post.authorPhotoUrl 
+                                ? `<img src="${post.authorPhotoUrl}" alt="${post.authorName}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">` 
+                                : `<span class="material-icons" style="font-size: 40px; color: #65676b;">account_circle</span>`;
+                            
+                            // Build comment input avatar HTML - use logged-in user's photo if available
+                            const commentInputAvatarHtml = loggedInUserPhotoUrl 
+                                ? `<img src="${loggedInUserPhotoUrl}" alt="You" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">` 
+                                : `<span class="material-icons" style="font-size: 32px; color: #65676b;">account_circle</span>`;
+                            
+                            const postHtml = `
+                                <div class="post" data-post-id="${post.id}">
+                                    <div class="post-header">
+                                        <div class="post-avatar">
+                                            ${avatarHtml}
+                                        </div>
+                                        <div class="post-info">
+                                            <h3>${post.authorName || (post.author ? post.author.name : 'Unknown')}</h3>
+                                            <div class="post-time">
+                                                <span class="material-icons" style="font-size: 14px;">public</span>
+                                                ${timeAgo}
+                                            </div>
+                                        </div>
+                                        ${isOwnPost ? `
+                                        <div class="post-menu">
+                                            <button class="post-menu-btn" onclick="togglePostMenu(${post.id})">
+                                                <span class="material-icons">more_horiz</span>
+                                            </button>
+                                            <div class="post-menu-dropdown" id="postMenu${post.id}" style="display: none;">
+                                                <div class="menu-item" onclick="editPost(${post.id})">
+                                                    <span class="material-icons">edit</span>
+                                                    <span>Edit Post</span>
+                                                </div>
+                                                <div class="menu-item" onclick="editAudience(${post.id})">
+                                                    <span class="material-icons">people</span>
+                                                    <span>Edit Audience</span>
+                                                </div>
+                                                <div class="menu-item danger" onclick="deletePost(${post.id})">
+                                                    <span class="material-icons">delete</span>
+                                                    <span>Delete Post</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                    <div class="post-content">
+                                        ${post.content}
+                                    </div>
+                                    
+                                    <!-- Post Media (Images/Videos) -->
+                                    ${post.imageUrls && post.imageUrls.length > 0 ? `
+                                        <div class="post-media">
+                                            ${post.imageUrls.map(url => `
+                                                <img src="${url}" alt="Post image" style="width: 100%; max-height: 500px; object-fit: cover; border-radius: 8px; margin-top: 10px;">
+                                            `).join('')}
+                                        </div>
+                                    ` : ''}
+                                    
+                                    ${post.videoUrl ? `
+                                        <div class="post-media">
+                                            <video src="${post.videoUrl}" controls style="width: 100%; max-height: 500px; border-radius: 8px; margin-top: 10px;"></video>
+                                        </div>
+                                    ` : ''}
+                                    
+                                    <!-- Post Actions -->
+                                    <div class="post-stats">
+                                        <span class="post-stat-item" id="likesCount${post.id}" onclick="showReactions(${post.id})" title="See who reacted">
+                                            <span class="like-icon">❤️</span> ${post.likes || 0}
+                                        </span>
+                                        <span class="post-stat-right">
+                                            <span id="commentsCount${post.id}" onclick="toggleComments(${post.id})" title="View comments">${post.comments || 0} comments</span>
+                                            <span id="sharesCount${post.id}">${post.shares || 0} shares</span>
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="post-actions">
+                                        <button class="action-btn ${post.isLiked ? 'active' : ''}" onclick="toggleLike(${post.id}, this)">
+                                            <span class="material-icons">${post.isLiked ? 'favorite' : 'favorite_border'}</span>
+                                            <span>${post.isLiked ? 'Love' : 'Love'}</span>
+                                        </button>
+                                        <button class="action-btn" onclick="toggleComments(${post.id})">
+                                            <span class="material-icons">chat_bubble_outline</span>
+                                            <span>Comment</span>
+                                        </button>
+                                        <button class="action-btn" onclick="sharePost(${post.id})">
+                                            <span class="material-icons">share</span>
+                                            <span>Share</span>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Comments Section -->
+                                    <div class="comments-section" id="comments${post.id}" style="display: none;">
+                                        <div class="comments-list" id="commentsList${post.id}">
+                                            <!-- Comments will be loaded here -->
+                                        </div>
+                                        <div class="comment-input-box">
+                                            <div class="user-avatar small">
+                                                ${commentInputAvatarHtml}
+                                            </div>
+                                            <input type="text" 
+                                                   class="comment-input" 
+                                                   id="commentInput${post.id}"
+                                                   placeholder="Write a comment..." 
+                                                   onkeypress="handleCommentKeypress(event, ${post.id})">
+                                            <button class="comment-send-btn" onclick="postComment(${post.id})">
+                                                <span class="material-icons">send</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            postsContainer.innerHTML += postHtml;
+                        });
+                        
+                        // After rendering posts, load comments for each post that has comments
+                        data.posts.forEach(post => {
+                            if (post.comments && post.comments > 0) {
+                                // Auto-open comments section and load comments
+                                const commentsSection = document.getElementById('comments' + post.id);
+                                if (commentsSection) {
+                                    commentsSection.style.display = 'block';
+                                    loadComments(post.id);
+                                }
+                            }
+                        });
+                        
+                        postsLoaded = true;
+                    } else {
+                        postsContainer.innerHTML = '<p style="color: #65676b; text-align: center; padding: 40px;">No posts yet.</p>';
+                        postsLoaded = true;
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('postsContainer').innerHTML = '<p style="color: #e74c3c; text-align: center; padding: 40px;">Error loading posts: ' + err.message + '</p>';
+                });
+        }
+        
+        // Load profile data
+        const viewingUserId = getUserIdFromUrl();
+        const apiUrl = viewingUserId ? `/api/profile/data/${viewingUserId}` : '/api/profile/data';
+        
+        fetch(apiUrl)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                
+                // Check if viewing own profile
+                const isOwnProfile = data.isOwnProfile !== false; // default true for own profile
+                
+                // Update profile actions based on ownership
+                const profileActions = document.getElementById('profileActions');
+                const editProfileBtn = document.getElementById('editProfileBtn');
+                const settingsBtn = document.getElementById('settingsBtn');
+                
+                if (isOwnProfile) {
+                    // Show edit and settings buttons for own profile
+                    editProfileBtn.style.display = 'flex';
+                    settingsBtn.style.display = 'flex';
+                    // Show create post box
+                    document.getElementById('createPostBox').style.display = 'block';
+                } else {
+                    // Hide edit and settings for other users' profiles
+                    editProfileBtn.style.display = 'none';
+                    settingsBtn.style.display = 'none';
+                    // Hide create post box for others' profiles
+                    document.getElementById('createPostBox').style.display = 'none';
+                    
+                    // Check friendship status before showing buttons
+                    checkFriendshipStatus(data.user.id);
+                }
+                
+                // Load posts for timeline (default tab)
+                loadPosts();
+                
+                // Store logged-in user's photo URL for comment input boxes
+                loggedInUserPhotoUrl = data.user.profilePhotoUrl;
+                
+                // Update create post box avatar
+                const createPostAvatar = document.getElementById('createPostAvatar');
+                if (createPostAvatar && data.user.profilePhotoUrl) {
+                    createPostAvatar.innerHTML = `<img src="${data.user.profilePhotoUrl}" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">`;
+                }
+                
+                // Load profile photo if exists
+                if (data.user.profilePhotoUrl) {
+                    const profileImg = document.getElementById('profileImg');
+                    const defaultIcon = document.getElementById('defaultProfileIcon');
+                    profileImg.src = data.user.profilePhotoUrl;
+                    profileImg.style.display = 'block';
+                    defaultIcon.style.display = 'none';
+                }
+                
+                // Load cover photo if exists
+                if (data.user.coverPhotoUrl) {
+                    const coverPhoto = document.getElementById('coverPhoto');
+                    coverPhoto.style.backgroundImage = `url('${data.user.coverPhotoUrl}')`;
+                }
+                
+                // Populate data
+                document.getElementById('userName').textContent = data.user.name;
+                document.getElementById('userEmail').textContent = data.user.email;
+                document.getElementById('userBlood').textContent = data.user.bloodGroup || 'N/A';
+                document.getElementById('userLocation').textContent = data.user.district || 'N/A';
+                document.getElementById('userPhone').textContent = data.user.phone || 'N/A';
+                document.getElementById('userGender').textContent = data.user.gender || 'N/A';
+                
+                // About tab
+                document.getElementById('aboutName').textContent = data.user.name;
+                document.getElementById('aboutEmail').textContent = data.user.email;
+                document.getElementById('aboutPhone').textContent = data.user.phone || 'N/A';
+                document.getElementById('aboutBlood').textContent = data.user.bloodGroup || 'N/A';
+                document.getElementById('aboutGender').textContent = data.user.gender || 'N/A';
+                document.getElementById('aboutLocation').textContent = data.user.district || 'N/A';
+                
+                // Last donation date
+                if (data.user.lastDonationDate) {
+                    document.getElementById('aboutLastDonation').textContent = data.user.lastDonationDate;
+                } else {
+                    document.getElementById('aboutLastDonation').textContent = 'No donations yet';
+                }
+                
+                document.getElementById('bloodBadge').textContent = data.user.bloodGroup || 'O+';
+                document.getElementById('livesBadge').textContent = data.stats.livesSaved || 0;
+                document.getElementById('donationText').textContent = (data.stats.totalDonations || 0) + ' donations';
+                document.getElementById('friendText').textContent = (data.stats.totalFriends || 0) + ' friends';
+                
+                document.getElementById('statDonations').textContent = data.stats.totalDonations || 0;
+                document.getElementById('statFriends').textContent = data.stats.totalFriends || 0;
+                document.getElementById('statLives').textContent = data.stats.livesSaved || 0;
+                document.getElementById('statAchievements').textContent = data.stats.achievementCount || 0;
+                
+                document.getElementById('postAuthor').textContent = data.user.name;
+                
+                // Show top donor badge if donations > 5
+                if (data.stats.totalDonations > 5) {
+                    document.getElementById('topBadge').style.display = 'flex';
+                }
+            })
+            .catch(err => {
+                document.getElementById('loading').textContent = 'Error loading profile: ' + err.message;
+            });
+    </script>
+    
+    <script>
+        // ============== POST INTERACTION FUNCTIONS ==============
+        // (togglePostMenu already defined in first script tag)
+        
+        // Close menus when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.post-menu')) {
+                document.querySelectorAll('.post-menu-dropdown').forEach(menu => {
+                    menu.style.display = 'none';
+                });
+            }
+        });
+        
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? '#10b981' : '#dc2626';
+            const icon = type === 'success' ? 'check_circle' : 'error';
+            
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: ${bgColor};
+                color: white;
+                padding: 16px 24px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease-out;
+                font-weight: 500;
+            `;
+            
+            toast.innerHTML = `
+                <span class="material-icons">${icon}</span>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Add animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Edit post
+        function editPost(postId) {
+            const post = document.querySelector(`[data-post-id="${postId}"]`);
+            const contentElement = post.querySelector('.post-content');
+            
+            // Get only text content, excluding media elements
+            let currentContent = '';
+            contentElement.childNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    currentContent += node.textContent;
+                }
+            });
+            currentContent = currentContent.trim();
+            
+            // Create edit modal
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;';
+            modal.innerHTML = `
+                <div style="background: white; padding: 24px; border-radius: 12px; max-width: 600px; width: 90%;">
+                    <h3 style="margin: 0 0 16px; font-size: 20px; font-weight: 600;">Edit Post</h3>
+                    <textarea id="editPostContent" style="width: 100%; min-height: 150px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 15px; resize: vertical;">${currentContent}</textarea>
+                    <div style="display: flex; gap: 12px; margin-top: 16px; justify-content: flex-end;">
+                        <button onclick="this.closest('div').parentElement.parentElement.remove()" style="padding: 10px 20px; border: 1px solid #e5e7eb; background: white; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+                        <button onclick="saveEditedPost(${postId}, this)" style="padding: 10px 20px; background: #dc2626; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Save Changes</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('editPostContent').focus();
+        }
+        
+        function saveEditedPost(postId, btn) {
+            const newContent = document.getElementById('editPostContent').value.trim();
+            if (!newContent) {
+                alert('Post content cannot be empty');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            
+            fetch(`/api/posts/${postId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ content: newContent })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Close menu and modal
+                const menu = document.getElementById('postMenu' + postId);
+                if (menu) menu.style.display = 'none';
+                btn.closest('div').parentElement.parentElement.remove();
+                
+                if (data.id || data.content) {
+                    // Update post content
+                    const post = document.querySelector(`[data-post-id="${postId}"]`);
+                    const contentElement = post.querySelector('.post-content');
+                    const textNode = Array.from(contentElement.childNodes).find(n => n.nodeType === Node.TEXT_NODE);
+                    if (textNode) {
+                        textNode.textContent = newContent;
+                    } else {
+                        contentElement.insertAdjacentText('afterbegin', newContent);
+                    }
+                    showToast('Post updated successfully!', 'success');
+                } else if (data.error) {
+                    showToast('Error: ' + data.error, 'error');
+                } else {
+                    showToast('Error updating post', 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Error updating post:', err);
+                showToast('Error updating post: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Save Changes';
+            });
+        }
+        
+        // Edit audience
+        function editAudience(postId) {
+            // Create audience modal
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;';
+            modal.innerHTML = `
+                <div style="background: white; padding: 24px; border-radius: 12px; max-width: 500px; width: 90%;">
+                    <h3 style="margin: 0 0 16px; font-size: 20px; font-weight: 600;">Edit Post Audience</h3>
+                    <p style="color: #6b7280; margin-bottom: 20px;">Choose who can see this post</p>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; cursor: pointer;" onclick="this.querySelector('input').checked = true">
+                            <input type="radio" name="privacy" value="public" style="margin-right: 12px; width: 18px; height: 18px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">🌍 Public</div>
+                                <div style="font-size: 13px; color: #6b7280;">Anyone can see this post</div>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; cursor: pointer;" onclick="this.querySelector('input').checked = true">
+                            <input type="radio" name="privacy" value="friends" style="margin-right: 12px; width: 18px; height: 18px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">👥 Friends Only</div>
+                                <div style="font-size: 13px; color: #6b7280;">Only your friends can see</div>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; cursor: pointer;" onclick="this.querySelector('input').checked = true">
+                            <input type="radio" name="privacy" value="organization" style="margin-right: 12px; width: 18px; height: 18px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">🏢 Organization Members</div>
+                                <div style="font-size: 13px; color: #6b7280;">Only organization members can see</div>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; cursor: pointer;" onclick="this.querySelector('input').checked = true">
+                            <input type="radio" name="privacy" value="private" style="margin-right: 12px; width: 18px; height: 18px;">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: 4px;">🔒 Private (Only Me)</div>
+                                <div style="font-size: 13px; color: #6b7280;">Only you can see this post</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end;">
+                        <button onclick="this.closest('div').parentElement.parentElement.remove()" style="padding: 10px 20px; border: 1px solid #e5e7eb; background: white; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+                        <button onclick="saveAudienceChange(${postId}, this)" style="padding: 10px 20px; background: #dc2626; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Save</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function saveAudienceChange(postId, btn) {
+            const selectedPrivacy = document.querySelector('input[name="privacy"]:checked');
+            if (!selectedPrivacy) {
+                alert('Please select an audience');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            
+            fetch(`/api/posts/${postId}/privacy`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ privacy: selectedPrivacy.value })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Close menu and modal
+                const menu = document.getElementById('postMenu' + postId);
+                if (menu) menu.style.display = 'none';
+                btn.closest('div').parentElement.parentElement.remove();
+                
+                if (data.id || data.privacy) {
+                    showToast('Audience updated successfully!', 'success');
+                } else if (data.error) {
+                    showToast('Error: ' + data.error, 'error');
+                } else {
+                    showToast('Error updating audience', 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Error updating audience:', err);
+                showToast('Error: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Save';
+            });
+        }
+        
+        // Delete post
+        function deletePost(postId) {
+            // Create delete confirmation modal
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;';
+            modal.innerHTML = `
+                <div style="background: white; padding: 24px; border-radius: 12px; max-width: 450px; width: 90%;">
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <span class="material-icons" style="font-size: 48px; color: #dc2626;">delete_outline</span>
+                    </div>
+                    <h3 style="margin: 0 0 12px; font-size: 20px; font-weight: 600; text-align: center;">Delete Post?</h3>
+                    <p style="color: #6b7280; margin-bottom: 24px; text-align: center;">Are you sure you want to delete this post? This action cannot be undone.</p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <button onclick="this.closest('div').parentElement.parentElement.remove()" style="padding: 10px 24px; border: 1px solid #e5e7eb; background: white; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+                        <button onclick="confirmDeletePost(${postId}, this)" style="padding: 10px 24px; background: #dc2626; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Delete</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function confirmDeletePost(postId, btn) {
+            btn.disabled = true;
+            btn.textContent = 'Deleting...';
+            
+            fetch(`/api/posts/${postId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Close menu and modal
+                const menu = document.getElementById('postMenu' + postId);
+                if (menu) menu.style.display = 'none';
+                btn.closest('div').parentElement.parentElement.remove();
+                
+                if (data.success === true || data.message) {
+                    const post = document.querySelector(`[data-post-id="${postId}"]`);
+                    if (post) {
+                        // Fade out animation
+                        post.style.transition = 'opacity 0.3s ease-out, transform 0.3s ease-out';
+                        post.style.opacity = '0';
+                        post.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            post.remove();
+                            showToast('Post deleted successfully!', 'success');
+                        }, 300);
+                    }
+                } else if (data.error) {
+                    showToast('Error: ' + data.error, 'error');
+                } else {
+                    showToast('Error deleting post', 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Error deleting post:', err);
+                showToast('Error: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Delete';
+            });
+        }
+        
+        // Make all post menu functions globally accessible
+        window.editPost = editPost;
+        window.saveEditedPost = saveEditedPost;
+        window.editAudience = editAudience;
+        window.saveAudienceChange = saveAudienceChange;
+        window.deletePost = deletePost;
+        window.confirmDeletePost = confirmDeletePost;
+        
+        // Toggle like (Love reaction)
+        function toggleLike(postId, button) {
+            const isLiked = button.classList.contains('active');
+            
+            fetch(`/api/posts/${postId}/like`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success !== false) {
+                    // Toggle button state
+                    button.classList.toggle('active');
+                    const icon = button.querySelector('.material-icons');
+                    const text = button.querySelector('span:last-child');
+                    
+                    if (button.classList.contains('active')) {
+                        icon.textContent = 'favorite';
+                        text.textContent = 'Love';
+                    } else {
+                        icon.textContent = 'favorite_border';
+                        text.textContent = 'Love';
+                    }
+                    
+                    // Update like count from server response
+                    const likesCount = document.getElementById('likesCount' + postId);
+                    if (likesCount && data.likesCount !== undefined) {
+                        likesCount.innerHTML = `<span class="like-icon">❤️</span> ${data.likesCount}`;
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Could not react to post'));
+                }
+            })
+            .catch(err => {
+                console.error('Error toggling like:', err);
+                alert('Error reacting to post. Please try again.');
+            });
+        }
+        
+        // Toggle comments section
+        function toggleComments(postId) {
+            const commentsSection = document.getElementById('comments' + postId);
+            
+            if (commentsSection.style.display === 'none') {
+                commentsSection.style.display = 'block';
+                loadComments(postId);
+                document.getElementById('commentInput' + postId).focus();
+            } else {
+                commentsSection.style.display = 'none';
+            }
+        }
+        
+        // Post comment
+        function postComment(postId) {
+            const input = document.getElementById('commentInput' + postId);
+            const content = input.value.trim();
+            
+            if (!content) {
+                alert('Please write a comment!');
+                return;
+            }
+            
+            fetch(`/api/posts/${postId}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ content: content })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success !== false) {
+                    input.value = '';
+                    loadComments(postId);
+                    
+                    // Update comment count
+                    const commentsCountElem = document.getElementById('commentsCount' + postId);
+                    if (commentsCountElem && data.commentsCount !== undefined) {
+                        commentsCountElem.textContent = `${data.commentsCount} comments`;
+                    }
+                } else {
+                    alert('Error posting comment: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(err => {
+                console.error('Error posting comment:', err);
+                alert('Error posting comment. Please try again.');
+            });
+        }
+        
+        // Handle Enter key in comment input
+        function handleCommentKeypress(event, postId) {
+            if (event.key === 'Enter') {
+                postComment(postId);
+            }
+        }
+        
+        // Share post
+        function sharePost(postId) {
+            if (confirm('Share this post to your timeline?')) {
+                fetch(`/api/posts/${postId}/share`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success !== false) {
+                        alert('Post shared to your timeline successfully!');
+                        
+                        // Update share count
+                        const sharesCountElem = document.getElementById('sharesCount' + postId);
+                        if (sharesCountElem && data.sharesCount !== undefined) {
+                            sharesCountElem.textContent = `${data.sharesCount} shares`;
+                        }
+                        
+                        // Reload posts to show the shared post
+                        postsLoaded = false;
+                        loadPosts();
+                    } else {
+                        alert('Error sharing post: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(err => {
+                    console.error('Error sharing post:', err);
+                    alert('Error sharing post. Please try again.');
+                });
+            }
+        }
+        
+        // Show who reacted to the post
+        function showReactions(postId) {
+            fetch(`/api/posts/${postId}/reactions`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.reactions && data.reactions.length > 0) {
+                        // Show reactions in a beautiful modal instead of alert
+                        showReactionsModal(data.reactions, data.totalCount);
+                    } else {
+                        // Show empty state message
+                        showReactionsModal([], 0);
+                    }
+                })
+                .catch(err => {
+                    console.error('Error loading reactions:', err);
+                    alert('Could not load reactions.');
+                });
+        }
+        
+        // Show reactions modal
+        function showReactionsModal(reactions, totalCount) {
+            // Create modal HTML
+            const modalHtml = `
+                <div id="reactionsModal" class="reactions-modal-overlay">
+                    <div class="reactions-modal-content">
+                        <div class="reactions-modal-header">
+                            <h3>Reactions (${totalCount})</h3>
+                            <button class="reactions-modal-close" onclick="closeReactionsModal()">
+                                <span class="material-icons">close</span>
+                            </button>
+                        </div>
+                        <div class="reactions-modal-body">
+                            ${reactions.length > 0 ? reactions.map(r => `
+                                <div class="reaction-item">
+                                    <div class="reaction-user-info">
+                                        <div class="reaction-avatar">${r.userName.charAt(0).toUpperCase()}</div>
+                                        <span class="reaction-username">${r.userName}</span>
+                                    </div>
+                                    <div class="reaction-emoji">${getReactionEmoji(r.reactionType)}</div>
+                                </div>
+                            `).join('') : `
+                                <div class="no-reactions">
+                                    <span class="material-icons">sentiment_satisfied_alt</span>
+                                    <p>No reactions yet. Be the first to react!</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('reactionsModal');
+            if (existingModal) existingModal.remove();
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Add event listener to close on overlay click
+            document.getElementById('reactionsModal').addEventListener('click', function(e) {
+                if (e.target.classList.contains('reactions-modal-overlay')) {
+                    closeReactionsModal();
+                }
+            });
+        }
+        
+        // Close reactions modal
+        function closeReactionsModal() {
+            const modal = document.getElementById('reactionsModal');
+            if (modal) modal.remove();
+        }
+        
+        // Get reaction emoji
+        function getReactionEmoji(type) {
+            const emojis = {
+                'LIKE': '👍',
+                'LOVE': '❤️',
+                'HAHA': '😄',
+                'WOW': '😮',
+                'SAD': '😢',
+                'ANGRY': '😠',
+                'CARE': '🤗'
+            };
+            return emojis[type] || '👍';
+        }
+        
+        // Upload Profile Photo
+        function uploadProfilePhoto(event) {
+            const file = event.target.files[0];
+            console.log('=== Profile Photo Upload Started ===');
+            console.log('File selected:', file);
+            
+            if (!file) {
+                console.log('No file selected');
+                return;
+            }
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file!');
+                console.log('Invalid file type:', file.type);
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size should be less than 5MB!');
+                console.log('File too large:', file.size);
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('profilePhoto', file);
+            console.log('FormData created, sending request...');
+            
+            // Show loading
+            const profilePicture = document.getElementById('profilePicture');
+            const originalContent = profilePicture.innerHTML;
+            profilePicture.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%;"><div class="spinner"></div></div>';
+            
+            fetch('/api/profile/upload-photo', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => {
+                console.log('Response status:', res.status);
+                return res.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success && data.photoUrl) {
+                    console.log('Upload successful! Photo URL:', data.photoUrl);
+                    
+                    // Restore the original content first
+                    profilePicture.innerHTML = originalContent;
+                    
+                    // Now update the image
+                    const profileImg = document.getElementById('profileImg');
+                    const defaultIcon = document.getElementById('defaultProfileIcon');
+                    
+                    if (profileImg && defaultIcon) {
+                        console.log('Updating image src to:', data.photoUrl);
+                        // Add timestamp to prevent caching
+                        profileImg.src = data.photoUrl + '?t=' + new Date().getTime();
+                        profileImg.style.display = 'block';
+                        profileImg.onload = function() {
+                            console.log('Image loaded successfully');
+                        };
+                        profileImg.onerror = function() {
+                            console.error('Failed to load image:', data.photoUrl);
+                        };
+                        defaultIcon.style.display = 'none';
+                        
+                        console.log('Profile picture updated successfully');
+                        alert('Profile photo updated successfully!');
+                    } else {
+                        console.error('Could not find profile image elements');
+                        alert('Error: Could not update profile picture display');
+                    }
+                } else {
+                    alert('Error: ' + (data.error || 'Could not upload photo'));
+                    profilePicture.innerHTML = originalContent;
+                }
+            })
+            .catch(err => {
+                console.error('Error uploading photo:', err);
+                alert('Error uploading photo. Please try again.');
+                profilePicture.innerHTML = originalContent;
+            });
+        }
+        
+        // Upload Cover Photo
+        function uploadCoverPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file!');
+                return;
+            }
+            
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Image size should be less than 10MB!');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('coverPhoto', file);
+            
+            // Show loading overlay
+            const coverPhoto = document.getElementById('coverPhoto');
+            const editBtn = document.getElementById('editCoverBtn');
+            editBtn.disabled = true;
+            editBtn.innerHTML = '<span class="material-icons" style="font-size: 20px;">hourglass_empty</span> Uploading...';
+            
+            fetch('/api/profile/upload-cover', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.coverUrl) {
+                    // Update cover photo
+                    coverPhoto.style.backgroundImage = `url('${data.coverUrl}')`;
+                    alert('Cover photo updated successfully!');
+                } else {
+                    alert('Error: ' + (data.error || 'Could not upload cover photo'));
+                }
+                
+                // Reset button
+                editBtn.disabled = false;
+                editBtn.innerHTML = '<span class="material-icons" style="font-size: 20px;">photo_camera</span> Edit Cover Photo';
+            })
+            .catch(err => {
+                console.error('Error uploading cover:', err);
+                alert('Error uploading cover photo. Please try again.');
+                
+                // Reset button
+                editBtn.disabled = false;
+                editBtn.innerHTML = '<span class="material-icons" style="font-size: 20px;">photo_camera</span> Edit Cover Photo';
+            });
+        }
+    </script>
+
+    <!-- Edit Profile Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <form id="editProfileForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="editName" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="editEmail" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" id="editPhone" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Blood Group</label>
+                        <select id="editBloodGroup" class="form-select" required>
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <select id="editGender" class="form-select" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" id="editDateOfBirth" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <textarea id="editAddress" class="form-input" rows="3" required></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        
+        // Edit Profile Modal Functions
+        const modal = document.getElementById('editModal');
+        const editBtn = document.getElementById('editProfileBtn');
+        const closeBtn = document.querySelector('.close-btn');
+        const cancelBtn = document.querySelector('.btn-cancel');
+        
+        editBtn.onclick = function() {
+            // Populate form with current data
+            fetch('/api/profile/data')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('editName').value = data.user.name || '';
+                    document.getElementById('editEmail').value = data.user.email || '';
+                    document.getElementById('editPhone').value = data.user.phone || '';
+                    document.getElementById('editBloodGroup').value = data.user.bloodGroup || '';
+                    document.getElementById('editGender').value = data.user.gender || '';
+                    document.getElementById('editAddress').value = data.user.district || '';
+                    document.getElementById('editDateOfBirth').value = data.user.dateOfBirth || '';
+                    modal.style.display = 'block';
+                });
+        }
+        
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+        
+        cancelBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+        
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Save Profile Function
+        document.getElementById('editProfileForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('editName').value,
+                email: document.getElementById('editEmail').value,
+                phone: document.getElementById('editPhone').value,
+                bloodGroup: document.getElementById('editBloodGroup').value,
+                gender: document.getElementById('editGender').value,
+                address: document.getElementById('editAddress').value,
+                dateOfBirth: document.getElementById('editDateOfBirth').value
+            };
+            
+            fetch('/api/profile/data', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                    modal.style.display = 'none';
+                    location.reload(); // Reload to show updated data
+                } else {
+                    alert('Error updating profile: ' + data.message);
+                }
+            })
+            .catch(err => {
+                alert('Error updating profile: ' + err.message);
+            });
+        }
+        
+        // ============== CREATE POST MODAL FUNCTIONS ==============
+        
+        // Open create post modal
+        function openCreatePostModal(type = null) {
+            const modal = document.getElementById('createPostModal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            
+            // If specific type is passed, select it
+            if (type === 'blood') {
+                selectPostType('blood');
+            } else if (type === 'photo' || type === 'video') {
+                selectPostType('normal');
+                // Optionally trigger file upload immediately
+                if (type === 'photo') {
+                    setTimeout(() => triggerFileUpload('photo'), 300);
+                } else if (type === 'video') {
+                    setTimeout(() => triggerFileUpload('video'), 300);
+                }
+            } else {
+                selectPostType('normal');
+            }
+        }
+        
+        // Close create post modal
+        function closeCreatePostModal() {
+            const modal = document.getElementById('createPostModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            
+            // Reset form
+            document.getElementById('modalPostContent').value = '';
+            document.getElementById('postPrivacy').value = 'public';
+            selectPostType('normal');
+            
+            // Clear blood request form
+            document.getElementById('bloodGroup').value = '';
+            document.getElementById('bloodUnits').value = '';
+            document.getElementById('bloodLocation').value = '';
+            document.getElementById('bloodContact').value = '';
+            document.getElementById('requiredDate').value = '';
+            document.getElementById('isUrgent').checked = false;
+        }
+        
+        // Select post type (normal or blood)
+        function selectPostType(type) {
+            const normalBtn = document.querySelector('.type-btn[data-type="normal"]');
+            const bloodBtn = document.querySelector('.type-btn[data-type="blood"]');
+            const normalContent = document.getElementById('normalPostContent');
+            const bloodForm = document.getElementById('bloodRequestForm');
+            
+            if (type === 'normal') {
+                normalBtn.classList.add('active');
+                bloodBtn.classList.remove('active');
+                normalContent.style.display = 'block';
+                bloodForm.style.display = 'none';
+            } else {
+                bloodBtn.classList.add('active');
+                normalBtn.classList.remove('active');
+                normalContent.style.display = 'none';
+                bloodForm.style.display = 'block';
+            }
+        }
+        
+        // Submit new post
+        let selectedFiles = {
+            photos: [],
+            video: null
+        };
+        
+        async function submitNewPost() {
+            const content = document.getElementById('modalPostContent').value.trim();
+            const privacy = document.getElementById('postPrivacy').value;
+            
+            // Check if it's a blood request
+            const bloodBtn = document.querySelector('.type-btn[data-type="blood"]');
+            const isBloodRequest = bloodBtn && bloodBtn.classList.contains('active');
+            
+            if (!content && !isBloodRequest && selectedFiles.photos.length === 0 && !selectedFiles.video) {
+                alert('Please write something or add media before posting!');
+                return;
+            }
+            
+            // Show loading
+            const submitBtn = document.querySelector('.post-submit-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="material-icons rotating">hourglass_empty</span><span>Posting...</span>';
+            
+            try {
+                // First, upload media files if any
+                const imageUrls = [];
+                let videoUrl = null;
+                
+                // Upload photos
+                for (const photo of selectedFiles.photos) {
+                    const uploadedUrl = await uploadMedia(photo, 'photo');
+                    if (uploadedUrl) {
+                        imageUrls.push(uploadedUrl);
+                    }
+                }
+                
+                // Upload video
+                if (selectedFiles.video) {
+                    videoUrl = await uploadMedia(selectedFiles.video, 'video');
+                }
+                
+                // Build post data
+                const postData = {
+                    content: content || (isBloodRequest ? 'Blood Request' : ''),
+                    privacy: privacy,
+                    postType: isBloodRequest ? 'BLOOD_REQUEST' : 'NORMAL'
+                };
+                
+                // Add media URLs
+                if (imageUrls.length > 0) {
+                    postData.imageUrls = imageUrls;
+                    console.log('=== Adding Image URLs to Post ===');
+                    console.log('Image URLs:', imageUrls);
+                }
+                if (videoUrl) {
+                    postData.videoUrl = videoUrl;
+                    console.log('=== Adding Video URL to Post ===');
+                    console.log('Video URL:', videoUrl);
+                }
+                
+                console.log('=== Final Post Data ===');
+                console.log(postData);
+                
+                // If it's a blood request, add blood request fields
+                if (isBloodRequest) {
+                    const bloodGroup = document.getElementById('bloodGroup').value;
+                    const units = document.getElementById('bloodUnits').value;
+                    const location = document.getElementById('bloodLocation').value;
+                    const contact = document.getElementById('bloodContact').value;
+                    const requiredDate = document.getElementById('requiredDate').value;
+                    const isUrgent = document.getElementById('isUrgent').checked;
+                    
+                    // Validate blood request fields
+                    if (!bloodGroup) {
+                        alert('Please select blood group!');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
+                        return;
+                    }
+                    
+                    if (!location) {
+                        alert('Please enter location!');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
+                        return;
+                    }
+                    
+                    if (!contact) {
+                        alert('Please enter contact number!');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
+                        return;
+                    }
+                    
+                    // Add blood request data
+                    postData.bloodGroup = bloodGroup;
+                    postData.unitsNeeded = units || null;
+                    postData.location = location;
+                    postData.contactNumber = contact;
+                    postData.requiredDate = requiredDate || null;
+                    postData.isUrgent = isUrgent;
+                }
+                
+                const userId = getUserIdFromUrl();
+                const endpoint = userId ? `/api/profile/posts/${userId}` : '/api/posts';
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(postData)
+                });
+                
+                if (response.ok) {
+                    closeCreatePostModal();
+                    postsLoaded = false; // Reset flag to reload posts
+                    await loadPosts();
+                    alert('Post created successfully!');
+                    
+                    // Reset selected files
+                    selectedFiles = {
+                        photos: [],
+                        video: null
+                    };
+                } else {
+                    const errorText = await response.text();
+                    alert('Failed to create post: ' + errorText);
+                }
+            } catch (error) {
+                console.error('Error creating post:', error);
+                alert('Failed to create post. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
+        }
+        
+        // Upload media file to server
+        async function uploadMedia(file, type) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', type);
+            
+            try {
+                const response = await fetch('/api/posts/upload-media', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.url;
+                } else {
+                    console.error('Failed to upload', type, ':', await response.text());
+                    return null;
+                }
+            } catch (error) {
+                console.error('Error uploading', type, ':', error);
+                return null;
+            }
+        }
+        
+        // Trigger file upload
+        function triggerFileUpload(type) {
+            const input = document.getElementById(type + 'Input');
+            if (input) {
+                input.click();
+            }
+        }
+        
+        // Handle file selection
+        function handleFileSelect(event, type) {
+            const files = event.target.files;
+            if (files.length === 0) return;
+            
+            const mediaPreview = document.getElementById('mediaPreview');
+            
+            if (type === 'photo') {
+                // Handle multiple photos
+                selectedFiles.photos = Array.from(files);
+                
+                // Show preview
+                mediaPreview.innerHTML = '<div class="media-preview-title">Selected Photos:</div>';
+                selectedFiles.photos.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const preview = document.createElement('div');
+                        preview.className = 'media-preview-item';
+                        preview.innerHTML = `
+                            <img src="${e.target.result}" alt="Photo ${index + 1}">
+                            <button class="remove-media-btn" onclick="removePhoto(${index})">
+                                <span class="material-icons">close</span>
+                            </button>
+                        `;
+                        mediaPreview.appendChild(preview);
+                    };
+                    reader.readAsDataURL(file);
+                });
+                
+            } else if (type === 'video') {
+                // Handle single video
+                selectedFiles.video = files[0];
+                
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    mediaPreview.innerHTML = `
+                        <div class="media-preview-title">Selected Video:</div>
+                        <div class="media-preview-item">
+                            <video src="${e.target.result}" controls style="max-width: 100%; max-height: 300px;"></video>
+                            <button class="remove-media-btn" onclick="removeVideo()">
+                                <span class="material-icons">close</span>
+                            </button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(selectedFiles.video);
+            }
+        }
+        
+        // Remove photo from selection
+        function removePhoto(index) {
+            selectedFiles.photos.splice(index, 1);
+            
+            // Re-render preview
+            const mediaPreview = document.getElementById('mediaPreview');
+            if (selectedFiles.photos.length > 0) {
+                mediaPreview.innerHTML = '<div class="media-preview-title">Selected Photos:</div>';
+                selectedFiles.photos.forEach((file, idx) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const preview = document.createElement('div');
+                        preview.className = 'media-preview-item';
+                        preview.innerHTML = `
+                            <img src="${e.target.result}" alt="Photo ${idx + 1}">
+                            <button class="remove-media-btn" onclick="removePhoto(${idx})">
+                                <span class="material-icons">close</span>
+                            </button>
+                        `;
+                        mediaPreview.appendChild(preview);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                mediaPreview.innerHTML = '';
+            }
+        }
+        
+        // Remove video from selection
+        function removeVideo() {
+            selectedFiles.video = null;
+            document.getElementById('mediaPreview').innerHTML = '';
+        }
+        
+        // Add location
+        function addLocation() {
+            const location = prompt('Enter location:');
+            if (location) {
+                console.log('Location:', location);
+                // TODO: Show location chip in modal
+                alert(`Location added: ${location}`);
+            }
+        }
+        
+        // Add feeling/activity
+        function addFeeling() {
+            const feeling = prompt('Enter feeling or activity:');
+            if (feeling) {
+                console.log('Feeling:', feeling);
+                // TODO: Show feeling chip in modal
+                alert(`Feeling added: ${feeling}`);
+            }
+        }
+        
+        // Open tag friends modal
+        function openTagFriends() {
+            alert('Tag friends functionality will be implemented soon!');
+            // TODO: Show modal with friend list
+        }
+        
+        // Close modal on overlay click
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('createPostModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeCreatePostModal();
+                    }
+                });
+            }
+        });
+    </script>
+    
+    <!-- Create Post Modal -->
+    <div class="modal-overlay" id="createPostModal">
+        <div class="modal-content" style="max-width: 600px; animation: modalSlideUp 0.3s ease;">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Post</h3>
+                <button class="modal-close" onclick="closeCreatePostModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Author Info & Privacy -->
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                    <div class="user-avatar" th:text="${userName != null ? userName.substring(0,1).toUpperCase() : 'U'}">U</div>
+                    <div style="flex: 1;">
+                        <h4 style="margin: 0; font-size: 0.95rem;" th:text="${userName}">User Name</h4>
+                        <div class="post-privacy">
+                            <span class="material-icons" style="font-size: 1.2rem;">public</span>
+                            <select class="privacy-select" id="postPrivacy">
+                                <option value="public">Everyone</option>
+                                <option value="friends">Friends Only</option>
+                                <option value="organization">Organization Members</option>
+                                <option value="private">Only Me</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Post Type Selection -->
+                <div class="post-type-selector" style="margin-bottom: 15px;">
+                    <button class="type-btn active" data-type="normal" onclick="selectPostType('normal')">
+                        <span class="material-icons">description</span>
+                        <span>Regular Post</span>
+                    </button>
+                    <button class="type-btn" data-type="blood" onclick="selectPostType('blood')">
+                        <span class="material-icons">bloodtype</span>
+                        <span>Blood Request</span>
+                    </button>
+                </div>
+                
+                <!-- Regular Post Content -->
+                <div class="post-content-section" id="normalPostContent">
+                    <textarea class="post-textarea" id="modalPostContent" placeholder="What's on your mind?..."></textarea>
+                    
+                    <!-- Tag Section -->
+                    <div class="tag-section" style="margin-bottom: 15px;">
+                        <button class="tag-btn" onclick="openTagFriends()">
+                            <span class="material-icons">person_add</span>
+                            <span>Tag Friends/Organizations</span>
+                        </button>
+                        <div class="tagged-list" id="taggedList"></div>
+                    </div>
+                    
+                    <!-- Media Preview -->
+                    <div class="media-preview" id="mediaPreview"></div>
+                </div>
+                
+                <!-- Blood Request Form -->
+                <div class="blood-request-form" id="bloodRequestForm" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><span class="material-icons">bloodtype</span> Blood Group *</label>
+                            <select id="bloodGroup">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><span class="material-icons">water_drop</span> Units Needed</label>
+                            <input type="number" id="bloodUnits" min="1" placeholder="e.g., 2">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><span class="material-icons">location_on</span> Location *</label>
+                        <input type="text" id="bloodLocation" placeholder="Hospital name, area, district" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><span class="material-icons">phone</span> Contact Number *</label>
+                        <input type="tel" id="bloodContact" placeholder="+880 1XXX-XXXXXX" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><span class="material-icons">schedule</span> Required Date</label>
+                        <input type="datetime-local" id="requiredDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isUrgent">
+                            <span class="material-icons urgent-icon">emergency</span>
+                            <span>Mark as Urgent Request</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Attachment Options -->
+                <div class="attachment-options">
+                    <div class="attachment-title">Add to your post</div>
+                    <div class="attachment-buttons">
+                        <button class="attachment-btn" onclick="triggerFileUpload('photo')" title="Add Photos">
+                            <span class="material-icons photo-icon">photo_library</span>
+                            <input type="file" id="photoInput" accept="image/*" multiple style="display: none;" onchange="handleFileSelect(event, 'photo')">
+                        </button>
+                        <button class="attachment-btn" onclick="triggerFileUpload('video')" title="Add Video">
+                            <span class="material-icons video-icon">videocam</span>
+                            <input type="file" id="videoInput" accept="video/*" style="display: none;" onchange="handleFileSelect(event, 'video')">
+                        </button>
+                        <button class="attachment-btn" onclick="triggerFileUpload('document')" title="Add Document">
+                            <span class="material-icons document-icon">description</span>
+                            <input type="file" id="documentInput" accept=".pdf,.doc,.docx,.txt" style="display: none;" onchange="handleFileSelect(event, 'document')">
+                        </button>
+                        <button class="attachment-btn" onclick="addLocation()" title="Add Location">
+                            <span class="material-icons location-icon">add_location</span>
+                        </button>
+                        <button class="attachment-btn" onclick="addFeeling()" title="Feeling/Activity">
+                            <span class="material-icons feeling-icon">mood</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="post-cancel-btn" onclick="closeCreatePostModal()">Cancel</button>
+                <button class="post-submit-btn" onclick="submitNewPost()">
+                    <span class="material-icons">send</span>
+                    <span>Post</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Close profile-content-section -->
+    </div>
+    
+    <!-- Close main-content-wrapper -->
+    </div>
+</body>
+</html>

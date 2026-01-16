@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Life Saver BD</title>
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .notification-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .notification-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .notification-card.unread {
+            background: #fef3f2;
+            border-left-color: #dc2626;
+        }
+        
+        .notification-card.urgent {
+            border-left-color: #dc2626;
+            background: linear-gradient(to right, #fef2f2, white);
+        }
+        
+        .notification-card.high {
+            border-left-color: #f59e0b;
+        }
+        
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        
+        .icon-blood {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+        }
+        
+        .icon-friend {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        }
+        
+        .icon-hospital {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        }
+        
+        .icon-message {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+        }
+        
+        .icon-ai {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-urgent {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .badge-high {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .badge-ai {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .search-box .material-icons {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 80px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+        
+        .mark-read-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .mark-read-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
+            
+            .stat-card {
+                padding: 12px;
+            }
+            
+            .stat-card p.text-2xl {
+                font-size: 20px;
+            }
+            
+            .stat-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+            
+            .filter-btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            
+            .notification-card {
+                padding: 12px;
+                margin-bottom: 8px;
+            }
+            
+            .notification-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .search-box {
+                width: 100% !important;
+            }
+            
+            .mark-read-btn {
+                padding: 8px 12px;
+                font-size: 13px;
+                width: 100%;
+                margin-top: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .notification-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+            
+            .notification-card {
+                padding: 10px;
+            }
+            
+            .stat-card {
+                padding: 10px;
+            }
+            
+            .badge {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <!-- Include Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div style="padding-top: 70px;">
+        <!-- Main Content -->
+        <div style="width: 100%; padding: 12px; md:padding: 24px; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); min-height: calc(100vh - 70px);">
+            <div style="max-width: 1200px; margin: 0 auto;" class="px-2 md:px-0">
+                
+                <!-- Header Section -->
+                <div class="bg-white rounded-xl p-6 mb-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 flex items-center">
+                                <span class="material-icons text-3xl md:text-4xl text-red-600 mr-2 md:mr-3">notifications</span>
+                                Notifications
+                            </h1>
+                            <p class="text-sm md:text-base text-gray-600 mt-2">Stay updated with all important alerts and activities</p>
+                        </div>
+                        <button class="mark-read-btn" onclick="markAllAsRead()">
+                            <span class="material-icons" style="vertical-align: middle; font-size: 18px;">done_all</span>
+                            <span class="hidden md:inline">Mark All as Read</span>
+                            <span class="md:hidden">Mark All</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Stats Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mt-6">
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase">Unread</p>
+                                    <p class="text-2xl font-bold text-red-600" id="stat-unread">0</p>
+                                </div>
+                                <div class="stat-icon" style="background: #fee2e2; color: #dc2626;">
+                                    <span class="material-icons">mark_email_unread</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase">Blood</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="stat-blood">0</p>
+                                </div>
+                                <div class="stat-icon" style="background: #fee2e2; color: #dc2626;">🩸</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase">Friends</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="stat-friends">0</p>
+                                </div>
+                                <div class="stat-icon" style="background: #dbeafe; color: #2563eb;">👥</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase">Hospital</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="stat-hospital">0</p>
+                                </div>
+                                <div class="stat-icon" style="background: #d1fae5; color: #059669;">🏥</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase">Messages</p>
+                                    <p class="text-2xl font-bold text-gray-800" id="stat-messages">0</p>
+                                </div>
+                                <div class="stat-icon" style="background: #fce7f3; color: #db2777;">💬</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filters & Search -->
+                <div class="bg-white rounded-xl p-4 mb-6 shadow">
+                    <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-between gap-4">
+                        <div class="flex flex-wrap gap-2 overflow-x-auto pb-2">
+                            <button class="filter-btn active whitespace-nowrap" data-filter="ALL" onclick="filterNotifications('ALL')">
+                                All
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" data-filter="BLOOD_REQUEST" onclick="filterNotifications('BLOOD_REQUEST')">
+                                <span class="hidden md:inline">🩸 Blood Requests</span>
+                                <span class="md:hidden">🩸 Blood</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" data-filter="FRIEND_ACTIVITY" onclick="filterNotifications('FRIEND_ACTIVITY')">
+                                <span class="hidden md:inline">👥 Friends</span>
+                                <span class="md:hidden">👥</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" data-filter="HOSPITAL_UPDATE" onclick="filterNotifications('HOSPITAL_UPDATE')">
+                                <span class="hidden md:inline">🏥 Hospital</span>
+                                <span class="md:hidden">🏥</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" data-filter="MESSAGE" onclick="filterNotifications('MESSAGE')">
+                                <span class="hidden md:inline">💬 Messages</span>
+                                <span class="md:hidden">💬</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" data-filter="AI_SUGGESTION" onclick="filterNotifications('AI_SUGGESTION')">
+                                <span class="hidden md:inline">🧠 AI Tips</span>
+                                <span class="md:hidden">🧠</span>
+                            </button>
+                        </div>
+                        
+                        <div class="search-box w-full md:w-auto" style="min-width: 200px; max-width: 100%;">
+                            <span class="material-icons">search</span>
+                            <input type="text" id="searchInput" placeholder="Search notifications..." onkeyup="searchNotifications()">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notifications List -->
+                <div id="notificationsList">
+                    <!-- Notifications will be loaded here -->
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allNotifications = [];
+        let currentFilter = 'ALL';
+        
+        // Load notifications on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications();
+            loadStats();
+        });
+        
+        // Load all notifications
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/user/api/notifications/all');
+                const result = await response.json();
+                
+                if (result.success && result.notifications) {
+                    allNotifications = result.notifications;
+                    displayNotifications(allNotifications);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                showEmptyState();
+            }
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/user/api/notifications/stats');
+                const result = await response.json();
+                
+                if (result.success && result.stats) {
+                    document.getElementById('stat-unread').textContent = result.stats.totalUnread || 0;
+                    document.getElementById('stat-blood').textContent = result.stats.bloodRequests || 0;
+                    document.getElementById('stat-friends').textContent = result.stats.friendActivity || 0;
+                    document.getElementById('stat-hospital').textContent = result.stats.hospitalUpdates || 0;
+                    document.getElementById('stat-messages').textContent = result.stats.messages || 0;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Display notifications
+        function displayNotifications(notifications) {
+            const container = document.getElementById('notificationsList');
+            
+            if (notifications.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            container.innerHTML = notifications.map(function(notif) {
+                const unreadClass = notif.isRead ? '' : 'unread';
+                const priorityClass = notif.priority ? notif.priority.toLowerCase() : '';
+                const iconClass = getIconClass(notif.type);
+                const badgeHtml = getBadgeHtml(notif);
+                const distanceHtml = notif.distance ? '<span class="text-sm text-gray-500 ml-2">📍 ' + notif.distance.toFixed(1) + 'km away</span>' : '';
+                
+                return '<div class="notification-card ' + unreadClass + ' ' + priorityClass + '" onclick="openNotification(' + notif.id + ', \'' + escapeHtml(notif.actionUrl || '') + '\')">' +
+                    '<div class="flex items-start">' +
+                        '<div class="notification-icon ' + iconClass + '">' +
+                            (notif.icon || '🔔') +
+                        '</div>' +
+                        '<div class="flex-1 ml-4">' +
+                            '<div class="flex items-center justify-between mb-1">' +
+                                '<h3 class="font-semibold text-gray-800">' + escapeHtml(notif.title) + '</h3>' +
+                                '<span class="text-sm text-gray-500">' + notif.timeAgo + '</span>' +
+                            '</div>' +
+                            '<p class="text-gray-600 text-sm mb-2">' + escapeHtml(notif.message) + distanceHtml + '</p>' +
+                            '<div class="flex items-center gap-2">' +
+                                badgeHtml +
+                                (notif.bloodGroup ? '<span class="badge" style="background: #fee2e2; color: #991b1b;">' + notif.bloodGroup + '</span>' : '') +
+                                (notif.isRead ? '' : '<span class="badge" style="background: #dbeafe; color: #1e40af;">New</span>') +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+        
+        // Get icon class based on notification type
+        function getIconClass(type) {
+            switch (type) {
+                case 'BLOOD_REQUEST': return 'icon-blood';
+                case 'FRIEND_ACTIVITY': return 'icon-friend';
+                case 'HOSPITAL_UPDATE': return 'icon-hospital';
+                case 'MESSAGE': return 'icon-message';
+                case 'AI_SUGGESTION': return 'icon-ai';
+                default: return 'icon-blood';
+            }
+        }
+        
+        // Get badge HTML based on notification properties
+        function getBadgeHtml(notif) {
+            let badges = [];
+            
+            if (notif.priority === 'URGENT') {
+                badges.push('<span class="badge badge-urgent">⚡ Urgent</span>');
+            } else if (notif.priority === 'HIGH') {
+                badges.push('<span class="badge badge-high">⭐ High</span>');
+            }
+            
+            if (notif.isAiGenerated) {
+                badges.push('<span class="badge badge-ai">🧠 AI</span>');
+            }
+            
+            return badges.join('');
+        }
+        
+        // Filter notifications by type
+        async function filterNotifications(type) {
+            currentFilter = type;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (type === 'ALL') {
+                displayNotifications(allNotifications);
+            } else {
+                try {
+                    const response = await fetch('/user/api/notifications/type/' + type);
+                    const result = await response.json();
+                    
+                    if (result.success && result.notifications) {
+                        displayNotifications(result.notifications);
+                    }
+                } catch (error) {
+                    console.error('Error filtering notifications:', error);
+                }
+            }
+        }
+        
+        // Search notifications
+        async function searchNotifications() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            
+            if (keyword === '') {
+                if (currentFilter === 'ALL') {
+                    displayNotifications(allNotifications);
+                } else {
+                    filterNotifications(currentFilter);
+                }
+                return;
+            }
+            
+            try {
+                const response = await fetch('/user/api/notifications/search?keyword=' + encodeURIComponent(keyword));
+                const result = await response.json();
+                
+                if (result.success && result.notifications) {
+                    displayNotifications(result.notifications);
+                }
+            } catch (error) {
+                console.error('Error searching notifications:', error);
+            }
+        }
+        
+        // Open notification
+        async function openNotification(id, actionUrl) {
+            // Mark as read
+            try {
+                await fetch('/user/api/notifications/mark-read/' + id, {
+                    method: 'POST'
+                });
+                
+                // Reload notifications and stats
+                loadNotifications();
+                loadStats();
+                
+                // Redirect if action URL exists
+                if (actionUrl && actionUrl !== '') {
+                    window.location.href = actionUrl;
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+        
+        // Mark all as read
+        async function markAllAsRead() {
+            if (!confirm('Mark all notifications as read?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/user/api/notifications/mark-all-read', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    loadNotifications();
+                    loadStats();
+                    alert('All notifications marked as read!');
+                }
+            } catch (error) {
+                console.error('Error marking all as read:', error);
+                alert('Failed to mark all as read. Please try again.');
+            }
+        }
+        
+        // Show empty state
+        function showEmptyState() {
+            const container = document.getElementById('notificationsList');
+            container.innerHTML = '<div class="empty-state bg-white rounded-xl p-8">' +
+                '<div class="empty-state-icon">🔔</div>' +
+                '<h3 class="text-xl font-semibold text-gray-700 mb-2">No Notifications</h3>' +
+                '<p class="text-gray-500">You\'re all caught up! Check back later for updates.</p>' +
+            '</div>';
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

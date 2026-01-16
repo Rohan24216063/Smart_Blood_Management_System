@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Newsfeed - LifeSaver BD</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        *{font-family:'Poppins',sans-serif;margin:0;padding:0;box-sizing:border-box}
+        body{background:#f9fafb;overflow-x:hidden}
+        .main-container{margin-top:80px;display:block;min-height:calc(100vh - 80px);position:relative}
+        .left-sidebar-container{position:fixed;left:0;top:80px;width:20%;height:calc(100vh - 80px);overflow-y:auto;background:#fff;border-right:1px solid #e5e7eb;z-index:100}
+        .left-sidebar-container::-webkit-scrollbar{width:6px}
+        .left-sidebar-container::-webkit-scrollbar-track{background:#f3f4f6}
+        .left-sidebar-container::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+        .main-content{position:relative;margin-left:20%;margin-right:25%;width:55%;padding:20px;background:#f3f4f6;min-height:calc(100vh - 80px);z-index:1}
+        .right-sidebar{position:fixed;right:0;top:80px;width:25%;height:calc(100vh - 80px);overflow-y:auto;padding:20px;background:#f9fafb;border-left:1px solid #e5e7eb;z-index:100}
+        .right-sidebar::-webkit-scrollbar{width:6px}
+        .right-sidebar::-webkit-scrollbar-track{background:#f3f4f6}
+        .right-sidebar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+        .create-post-box{background:#fff;border-radius:15px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px}
+        .create-post-header{display:flex;gap:12px;margin-bottom:15px}
+        .user-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#991b1b);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
+        .create-post-input{flex:1;background:#f3f4f6;border:none;border-radius:25px;padding:12px 20px;font-size:15px;cursor:pointer;color:#6b7280;transition:all .3s}
+        .create-post-input:hover{background:#e5e7eb}
+        .create-post-actions{display:flex;gap:10px;padding-top:15px;border-top:1px solid #e5e7eb}
+        .action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:none;border:none;border-radius:10px;cursor:pointer;color:#6b7280;font-weight:500;transition:all .3s}
+        .action-btn:hover{background:#f3f4f6}
+        .action-btn i{font-size:20px}
+        .post-card{background:#fff;border-radius:15px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px;transition:all .3s}
+        .post-card:hover{box-shadow:0 4px 15px rgba(0,0,0,.1)}
+        .post-card.blood-request{border-left:5px solid #dc2626}
+        .post-card.blood-camp{border-left:5px solid #16a34a}
+        .post-card.announcement{border-left:5px solid #2563eb}
+        .post-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:15px}
+        .post-author{display:flex;gap:12px}
+        .author-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#991b1b);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
+        .author-info h4{font-size:16px;font-weight:600;color:#1f2937;margin-bottom:4px}
+        .post-type-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-left:8px}
+        .badge-hospital{background:#dbeafe;color:#2563eb}
+        .post-meta{color:#9ca3af;font-size:13px}
+        .post-menu-btn{background:none;border:none;color:#9ca3af;cursor:pointer;padding:8px;border-radius:50%;position:relative;transition:all .2s}
+        .post-menu-btn:hover{background:#f3f4f6;color:#374151}
+        .post-menu-dropdown{display:none;position:absolute;top:100%;right:0;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);min-width:220px;z-index:100;overflow:hidden;margin-top:5px}
+        .post-menu-dropdown.show{display:block;animation:dropdownSlide .2s ease}
+        .post-menu-item{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#374151;text-decoration:none;transition:all .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:15px}
+        .post-menu-item:hover{background:#f3f4f6}
+        .post-menu-item i{font-size:20px;color:#6b7280;width:20px}
+        .post-menu-item.edit-item i{color:#2563eb}
+        .post-menu-item.edit-item:hover{background:#eff6ff}
+        .post-menu-item.save-item i{color:#16a34a}
+        .post-menu-item.save-item:hover{background:#f0fdf4}
+        .post-menu-item.delete-item{color:#dc2626}
+        .post-menu-item.delete-item i{color:#dc2626}
+        .post-menu-item.delete-item:hover{background:#fef2f2}
+        .post-menu-item.report-item{border-top:1px solid #e5e7eb}
+        .post-menu-divider{height:1px;background:#e5e7eb;margin:4px 0}
+        .post-type-label{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:12px}
+        .label-blood-request{background:#fee2e2;color:#dc2626}
+        .label-blood-camp{background:#dcfce7;color:#16a34a}
+        .label-announcement{background:#dbeafe;color:#2563eb}
+        .blood-request-details{background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%);border:2px solid #fecaca;border-radius:12px;padding:18px;margin-bottom:15px}
+        .blood-request-header{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+        .blood-group-badge{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:10px 24px;border-radius:25px;font-weight:700;font-size:22px;box-shadow:0 4px 12px rgba(220,38,38,.3)}
+        .urgent-badge{background:#991b1b;color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+        .request-info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+        .info-item{display:flex;align-items:center;gap:10px;color:#374151;font-size:14px}
+        .info-item i{color:#dc2626;font-size:18px}
+        .blood-camp-details{background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%);border:2px solid #16a34a;border-radius:12px;padding:20px;margin-bottom:15px}
+        .camp-header{display:flex;align-items:center;gap:12px;margin-bottom:15px;padding-bottom:15px;border-bottom:2px dashed #16a34a}
+        .camp-icon{width:50px;height:50px;background:linear-gradient(135deg,#16a34a,#15803d);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(22,163,74,.3)}
+        .camp-icon i{color:#fff;font-size:24px}
+        .camp-title h3{color:#15803d;font-size:18px;font-weight:700;margin-bottom:4px}
+        .camp-subtitle{color:#16a34a;font-size:13px;font-weight:500}
+        .camp-info-item{display:flex;align-items:flex-start;gap:12px;background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;border-left:4px solid #16a34a}
+        .camp-info-item i{color:#16a34a;font-size:20px;margin-top:2px}
+        .camp-info-content{flex:1}
+        .camp-label{font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;margin-bottom:4px}
+        .camp-value{color:#374151;font-size:14px;font-weight:500}
+        .camp-actions{display:flex;gap:10px;margin-top:15px}
+        .camp-btn{flex:1;padding:12px;border-radius:10px;border:none;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .3s}
+        .camp-btn-primary{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.3)}
+        .camp-btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(22,163,74,.4)}
+        .camp-btn-secondary{background:#fff;color:#16a34a;border:2px solid #16a34a}
+        .camp-btn-secondary:hover{background:#f0fdf4}
+        .post-content{color:#374151;line-height:1.7;font-size:15px;margin-bottom:15px}
+        .post-image{width:100%;border-radius:12px;margin-bottom:15px}
+        .post-stats{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin-bottom:12px;color:#6b7280;font-size:14px}
+        .post-actions{display:flex;gap:8px}
+        .post-action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;background:none;border:none;border-radius:10px;color:#6b7280;font-weight:500;cursor:pointer;transition:all .3s}
+        .post-action-btn:hover{background:#f3f4f6;color:#dc2626}
+        .post-action-btn i{font-size:20px}
+        .widget{background:#fff;border-radius:15px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px}
+        .widget-title{font-size:16px;font-weight:600;color:#1f2937;margin-bottom:15px;display:flex;align-items:center;gap:8px}
+        .widget-title i{color:#dc2626}
+        .urgent-request-item{background:#fef2f2;border-left:4px solid #dc2626;border-radius:10px;padding:14px;margin-bottom:12px}
+        .urgent-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+        .blood-type-badge{background:#dc2626;color:#fff;padding:6px 14px;border-radius:20px;font-weight:700;font-size:14px}
+        .urgent-tag{background:#991b1b;color:#fff;padding:4px 10px;border-radius:12px;font-size:10px;font-weight:600}
+        .urgent-location{color:#6b7280;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+        .urgent-time{color:#9ca3af;font-size:12px;display:flex;align-items:center;gap:6px}
+        .respond-btn{width:100%;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:none;padding:10px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:10px;transition:all .3s}
+        .respond-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(220,38,38,.3)}
+        .donor-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;margin-bottom:10px;transition:all .3s}
+        .donor-item:hover{background:#f9fafb}
+        .donor-avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px}
+        .donor-info{flex:1}
+        .donor-name{font-weight:600;color:#1f2937;font-size:14px;margin-bottom:2px}
+        .donor-details{color:#dc2626;font-size:12px;font-weight:600}
+        .contact-donor-btn{background:#10b981;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .3s}
+        .contact-donor-btn:hover{background:#059669;transform:scale(1.05)}
+        .hospital-header{position:fixed;top:0;left:0;right:0;height:80px;background:linear-gradient(135deg,#dc2626,#991b1b);box-shadow:0 4px 15px rgba(0,0,0,.15);z-index:1000;display:flex;align-items:center}
+        .header-container{width:100%;max-width:100%;display:grid;grid-template-columns:20% 55% 25%;gap:15px;padding:0 25px;align-items:center;height:100%}
+        .header-search{position:relative;display:flex;align-items:center}
+        .header-search i{position:absolute;left:16px;color:#f87171;font-size:18px;pointer-events:none}
+        .header-search input{width:100%;padding:12px 18px 12px 48px;border-radius:30px;border:none;background:#fff;font-size:14px;outline:none;transition:all .3s;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+        .header-search input:focus{box-shadow:0 4px 12px rgba(0,0,0,.12);transform:translateY(-1px)}
+        .header-nav{display:flex;gap:6px;justify-content:center;align-items:center;height:100%}
+        .header-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 16px;color:#fff;text-decoration:none;border-radius:12px;transition:all .3s;font-weight:500;min-width:85px;height:60px}
+        .header-nav a:hover{background:rgba(255,255,255,.25);transform:translateY(-2px)}
+        .header-nav a.active{background:rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+        .header-nav a i{font-size:24px;margin-bottom:2px}
+        .header-nav a span{font-size:11px;font-weight:600;letter-spacing:0.3px}
+        .header-actions{display:flex;align-items:center;gap:18px;justify-content:flex-end}
+        .action-icon{position:relative;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;transition:all .3s}
+        .action-icon:hover{background:rgba(255,255,255,.25)}
+        .notification-badge,.message-badge{position:absolute;top:-5px;right:-5px;background:#16a34a;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid #dc2626}
+        .user-menu{position:relative}
+        .user-menu-btn{display:flex;align-items:center;gap:10px;padding:8px 15px;background:rgba(255,255,255,.15);border-radius:25px;cursor:pointer;transition:all .3s;border:none;color:#fff}
+        .user-menu-btn:hover{background:rgba(255,255,255,.25)}
+        .header-user-avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:#dc2626;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+        .left-sidebar{padding:0}
+        .hospital-profile{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:25px;text-align:center;border-bottom:3px solid #991b1b}
+        .hospital-profile-img{width:80px;height:80px;background:#fff;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+        .hospital-name{font-size:16px;font-weight:700;margin-bottom:5px}
+        .hospital-type{font-size:13px;opacity:.9}
+        .sidebar-menu{padding:10px 0}
+        .sidebar-menu a{display:flex;align-items:center;gap:12px;padding:14px 20px;color:#374151;text-decoration:none;transition:all .3s;border-left:4px solid transparent}
+        .sidebar-menu a:hover{background:#f3f4f6;border-left-color:#dc2626}
+        .sidebar-menu a.active{background:linear-gradient(90deg,#fef2f2,#fff);border-left-color:#dc2626;color:#dc2626;font-weight:600}
+        .sidebar-menu a i{font-size:22px;color:#6b7280}
+        .sidebar-menu a:hover i,.sidebar-menu a.active i{color:#dc2626}
+        .sidebar-menu span{font-size:14px}
+        .user-info{display:flex;align-items:center;gap:8px;padding:8px 15px;background:rgba(255,255,255,.15);border-radius:25px;cursor:pointer;transition:all .3s}
+        .user-info:hover{background:rgba(255,255,255,.25)}
+        .user-avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:#dc2626;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+        .dropdown-arrow{font-size:20px;color:#fff}
+        .user-dropdown{display:none;position:absolute;top:calc(100% + 10px);right:0;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:280px;z-index:1001;overflow:hidden}
+        .user-dropdown.show{display:block;animation:dropdownSlide .2s ease}
+        @keyframes dropdownSlide{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+        .dropdown-header{display:flex;align-items:center;gap:12px;padding:20px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff}
+        .dropdown-avatar{width:50px;height:50px;border-radius:50%;background:#fff;color:#dc2626;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+        .dropdown-info{flex:1}
+        .dropdown-name{font-size:16px;font-weight:600;margin-bottom:4px}
+        .dropdown-email{font-size:13px;opacity:.9}
+        .dropdown-divider{height:1px;background:#e5e7eb;margin:8px 0}
+        .dropdown-item{display:flex;align-items:center;gap:12px;padding:12px 20px;color:#374151;text-decoration:none;transition:all .2s}
+        .dropdown-item:hover{background:#f3f4f6}
+        .dropdown-item i{font-size:20px;color:#6b7280}
+        .dropdown-item:hover i{color:#dc2626}
+        .logout-item{color:#dc2626}
+        .logout-item i{color:#dc2626}
+        .create-post-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);display:none!important;align-items:center;justify-content:center;z-index:9999;animation:fadeIn .3s ease}
+        .create-post-overlay.active{display:flex!important}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .create-cards-container{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;padding:40px;max-width:1200px;animation:slideUp .4s ease}
+        @keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        .create-option-card{background:#fff;border-radius:20px;padding:30px 25px;cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);border:3px solid transparent;position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.1)}
+        .create-option-card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+        .create-option-card:hover::before{transform:scaleX(1)}
+        .create-option-card:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(0,0,0,.15)}
+        .card-blood-request{border-color:#fee2e2}
+        .card-blood-request::before{background:linear-gradient(90deg,#dc2626,#991b1b)}
+        .card-blood-request:hover{border-color:#dc2626;background:linear-gradient(135deg,#fef2f2 0%,#fee2e2 100%)}
+        .card-announcement{border-color:#dbeafe}
+        .card-announcement::before{background:linear-gradient(90deg,#2563eb,#1d4ed8)}
+        .card-announcement:hover{border-color:#2563eb;background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%)}
+        .card-blood-camp{border-color:#dcfce7}
+        .card-blood-camp::before{background:linear-gradient(90deg,#16a34a,#15803d)}
+        .card-blood-camp:hover{border-color:#16a34a;background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%)}
+        .card-icon-wrapper{width:80px;height:80px;margin:0 auto 20px;border-radius:20px;display:flex;align-items:center;justify-content:center;transition:all .3s ease;position:relative}
+        .card-blood-request .card-icon-wrapper{background:linear-gradient(135deg,#fee2e2,#fecaca);box-shadow:0 8px 20px rgba(220,38,38,.2)}
+        .card-blood-request:hover .card-icon-wrapper{background:linear-gradient(135deg,#dc2626,#991b1b);transform:scale(1.1) rotate(5deg)}
+        .card-announcement .card-icon-wrapper{background:linear-gradient(135deg,#dbeafe,#bfdbfe);box-shadow:0 8px 20px rgba(37,99,235,.2)}
+        .card-announcement:hover .card-icon-wrapper{background:linear-gradient(135deg,#2563eb,#1d4ed8);transform:scale(1.1) rotate(-5deg)}
+        .card-blood-camp .card-icon-wrapper{background:linear-gradient(135deg,#dcfce7,#bbf7d0);box-shadow:0 8px 20px rgba(22,163,74,.2)}
+        .card-blood-camp:hover .card-icon-wrapper{background:linear-gradient(135deg,#16a34a,#15803d);transform:scale(1.1) rotate(5deg)}
+        .card-icon-wrapper i{font-size:2.5rem;transition:all .3s ease}
+        .card-blood-request .card-icon-wrapper i{color:#dc2626}
+        .card-blood-request:hover .card-icon-wrapper i{color:#fff}
+        .card-announcement .card-icon-wrapper i{color:#2563eb}
+        .card-announcement:hover .card-icon-wrapper i{color:#fff}
+        .card-blood-camp .card-icon-wrapper i{color:#16a34a}
+        .card-blood-camp:hover .card-icon-wrapper i{color:#fff}
+        .card-title{font-size:1.3rem;font-weight:700;margin-bottom:10px;text-align:center;transition:color .3s ease}
+        .card-blood-request .card-title{color:#991b1b}
+        .card-announcement .card-title{color:#1d4ed8}
+        .card-blood-camp .card-title{color:#15803d}
+        .card-description{font-size:.9rem;color:#6b7280;text-align:center;line-height:1.6;margin-bottom:20px}
+        .card-features{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+        .card-feature{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#4b5563}
+        .card-feature i{font-size:1rem;opacity:.7}
+        .card-action-btn{width:100%;padding:12px 20px;border:none;border-radius:12px;font-weight:600;font-size:1rem;cursor:pointer;transition:all .3s ease;display:flex;align-items:center;justify-content:center;gap:8px}
+        .card-blood-request .card-action-btn{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;box-shadow:0 4px 15px rgba(220,38,38,.3)}
+        .card-blood-request .card-action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(220,38,38,.4)}
+        .card-announcement .card-action-btn{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 15px rgba(37,99,235,.3)}
+        .card-announcement .card-action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,99,235,.4)}
+        .card-blood-camp .card-action-btn{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 15px rgba(22,163,74,.3)}
+        .card-blood-camp .card-action-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(22,163,74,.4)}
+        .close-selection{position:absolute;top:30px;right:30px;width:50px;height:50px;background:#fff;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(0,0,0,.2);transition:all .3s ease}
+        .close-selection:hover{background:#f3f4f6;transform:rotate(90deg)}
+        .close-selection i{font-size:1.5rem;color:#6b7280}
+        .modal-content{border:none;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+        .modal-header{background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%);color:#fff;padding:25px 30px;border:none;position:relative}
+        .modal-title{font-weight:700;font-size:1.5rem;display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+        .modal-title i{background:rgba(255,255,255,.2);padding:10px;border-radius:12px;font-size:1.8rem}
+        .btn-close{background:rgba(255,255,255,.2);opacity:1;border-radius:50%;width:40px;height:40px;padding:0;transition:all .3s ease}
+        .btn-close:hover{background:rgba(255,255,255,.3);transform:rotate(90deg)}
+        .modal-body{padding:30px;background:#f9fafb}
+        .form-label{font-weight:600;color:#374151;margin-bottom:8px;font-size:.9rem;display:flex;align-items:center;gap:6px}
+        .form-label i{font-size:1.1rem;color:#dc2626}
+        .form-control,.form-select{border:2px solid #e5e7eb;border-radius:12px;padding:12px 16px;font-size:1rem;transition:all .3s ease;background:#fff}
+        .form-control:focus,.form-select:focus{border-color:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.1);outline:none}
+        textarea.form-control{min-height:120px;resize:vertical}
+        .form-check{background:#fff;padding:15px;border-radius:12px;border:2px solid #e5e7eb;transition:all .3s ease}
+        .form-check:hover{border-color:#dc2626}
+        .form-check-input:checked{background-color:#dc2626;border-color:#dc2626}
+        .form-check-label{font-weight:500;color:#374151;margin-left:8px}
+        .field-group{background:#fff;padding:20px;border-radius:15px;border:2px solid #e5e7eb;margin-bottom:20px}
+        .field-group-title{font-size:1.1rem;font-weight:700;color:#1f2937;margin-bottom:15px;display:flex;align-items:center;gap:8px}
+        .field-group-title i{color:#dc2626}
+        .blood-group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}
+        .blood-group-btn{padding:15px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;cursor:pointer;transition:all .3s ease;font-weight:700;font-size:1.1rem;color:#6b7280;text-align:center}
+        .blood-group-btn:hover{border-color:#dc2626;color:#dc2626;transform:translateY(-2px)}
+        .blood-group-btn.selected{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border-color:#dc2626;box-shadow:0 4px 15px rgba(220,38,38,.3)}
+        .modal-footer{padding:20px 30px;background:#fff;border:none;gap:10px}
+        .btn{padding:12px 30px;border-radius:12px;font-weight:600;font-size:1rem;border:none;transition:all .3s ease;display:flex;align-items:center;gap:8px}
+        .btn-secondary{background:#e5e7eb;color:#374151}
+        .btn-secondary:hover{background:#d1d5db}
+        .btn-danger{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;box-shadow:0 4px 15px rgba(220,38,38,.3)}
+        .btn-danger:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(220,38,38,.4)}
+        @media(max-width:1200px){.main-container{grid-template-columns:25% 75%}.left-sidebar-container{width:25%}.main-content{margin-left:25%}.right-sidebar{display:none}.create-cards-container{grid-template-columns:1fr;padding:20px}}
+        @media(max-width:768px){.main-container{grid-template-columns:1fr}.left-sidebar-container{display:none}.main-content{margin-left:0;padding:15px}}
+    </style>
+</head>
+<body>
+    <!-- Hospital Header -->
+    <div th:replace="~{fragments/hospital/hospital_header :: hospital_header}"></div>
+
+    <div class="main-container">
+        <!-- Left Sidebar (20%) -->
+        <div class="left-sidebar-container">
+            <div th:replace="~{fragments/hospital/hospital_sidebar :: hospital_sidebar}"></div>
+        </div>
+
+        <!-- Main Content (55%) -->
+        <div class="main-content">
+            <!-- Create Post Box -->
+            <div class="create-post-box">
+                <div class="create-post-header">
+                    <div class="user-avatar" th:text="${user?.name != null ? #strings.substring(user.name, 0, 1).toUpperCase() : 'H'}">H</div>
+                    <input type="text" class="create-post-input" placeholder="রক্তের প্রয়োজন? ক্যাম্পেইন? অথবা নোটিশ শেয়ার করুন..." readonly onclick="openCreateSelection()" style="cursor: pointer;">
+                </div>
+                <div class="create-post-actions">
+                    <button class="action-btn" onclick="selectPostType('announcement')">
+                        <i class="material-icons" style="color: #10b981;">image</i>
+                        <span>Photo/Video</span>
+                    </button>
+                    <button class="action-btn" onclick="selectPostType('blood-request')">
+                        <i class="material-icons" style="color: #dc2626;">bloodtype</i>
+                        <span>Blood Request</span>
+                    </button>
+                    <button class="action-btn" onclick="selectPostType('blood-camp')">
+                        <i class="material-icons" style="color: #16a34a;">event</i>
+                        <span>Create Camp</span>
+                    </button>
+                    <button class="action-btn" onclick="toggleHospitalFilter()" style="margin-left: auto;">
+                        <i class="material-icons" style="color: #3b82f6;">filter_list</i>
+                        <span>Filter</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Panel -->
+            <div id="hospitalFilterPanel" style="display:none;background:#fff;border-radius:15px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.05)">
+                <h6 style="margin-bottom:15px;color:#374151;font-weight:600"><i class="material-icons" style="vertical-align:middle;color:#3b82f6">filter_list</i> Filter Posts</h6>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px">
+                    <div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px;border-radius:6px;background:#f9fafb"><input type="checkbox" value="all" checked onchange="hospitalFilterChange()" style="accent-color:#dc2626"><span>All Posts</span></label></div>
+                    <div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px;border-radius:6px;background:#f9fafb"><input type="checkbox" value="announcement" onchange="hospitalFilterChange()" style="accent-color:#dc2626"><span>Announcements</span></label></div>
+                    <div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px;border-radius:6px;background:#f9fafb"><input type="checkbox" value="blood-request" onchange="hospitalFilterChange()" style="accent-color:#dc2626"><span>Blood Requests</span></label></div>
+                    <div><label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px;border-radius:6px;background:#f9fafb"><input type="checkbox" value="blood-camp" onchange="hospitalFilterChange()" style="accent-color:#dc2626"><span>Blood Camps</span></label></div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:15px;padding-top:15px;border-top:1px solid #e5e7eb">
+                    <button onclick="clearHospitalFilter()" style="flex:1;padding:10px;background:#fff;border:2px solid #e5e7eb;border-radius:8px;cursor:pointer;font-weight:600"><i class="material-icons" style="vertical-align:middle;font-size:18px">clear</i> Clear</button>
+                    <button onclick="applyHospitalFilter()" style="flex:1;padding:10px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600"><i class="material-icons" style="vertical-align:middle;font-size:18px">done</i> Apply</button>
+                </div>
+            </div>
+
+            <!-- Posts Loop -->
+            <div th:if="${posts != null and !posts.isEmpty()}">
+                <div th:each="post : ${posts}">
+                    
+                    <!-- Hospital Post -->
+                    <div th:if="${post.hospital != null}" 
+                         th:data-post-id="${post.id}"
+                         th:class="${'post-card ' + (post.bloodGroup != null ? 'blood-request' : (post.postType == 'blood-camp' ? 'blood-camp' : 'announcement'))}">
+                        
+                        <!-- Post Header -->
+                        <div class="post-header">
+                            <div class="post-author">
+                                <div class="author-avatar" th:text="${post.hospital.hospitalName != null ? #strings.substring(post.hospital.hospitalName, 0, 1).toUpperCase() : 'H'}">H</div>
+                                <div class="author-info">
+                                    <h4>
+                                        <span th:text="${post.hospital.hospitalName}">Hospital Name</span>
+                                        <span class="post-type-badge badge-hospital">
+                                            <i class="material-icons" style="font-size: 12px;">local_hospital</i>
+                                            Hospital
+                                        </span>
+                                    </h4>
+                                    <div class="post-meta">
+                                        <span th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</span>
+                                        <span> • Public</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="position: relative;">
+                                <button class="post-menu-btn" th:onclick="'togglePostMenu(' + ${post.id} + ')'">
+                                    <i class="material-icons">more_horiz</i>
+                                </button>
+                                <div class="post-menu-dropdown" th:id="'postMenu' + ${post.id}">
+                                    <button class="post-menu-item edit-item" th:onclick="'editPost(' + ${post.id} + ')'">
+                                        <i class="material-icons">edit</i>
+                                        <span>Edit Post</span>
+                                    </button>
+                                    <button class="post-menu-item save-item" th:onclick="'savePost(' + ${post.id} + ')'">
+                                        <i class="material-icons">bookmark_border</i>
+                                        <span>Save Post</span>
+                                    </button>
+                                    <button class="post-menu-item" th:onclick="'copyLink(' + ${post.id} + ')'">
+                                        <i class="material-icons">link</i>
+                                        <span>Copy Link</span>
+                                    </button>
+                                    <div class="post-menu-divider"></div>
+                                    <button class="post-menu-item delete-item" th:onclick="'deletePost(' + ${post.id} + ')'">
+                                        <i class="material-icons">delete</i>
+                                        <span>Delete Post</span>
+                                    </button>
+                                    <button class="post-menu-item report-item" th:onclick="'reportPost(' + ${post.id} + ')'">
+                                        <i class="material-icons">flag</i>
+                                        <span>Report Post</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Post Type Label -->
+                        <div th:if="${post.bloodGroup != null}" class="post-type-label label-blood-request">
+                            <i class="material-icons" style="font-size: 16px;">medical_services</i>
+                            Blood Request
+                        </div>
+                        <div th:if="${post.postType == 'blood-camp'}" class="post-type-label label-blood-camp">
+                            <i class="material-icons" style="font-size: 16px;">event</i>
+                            Blood Donation Camp
+                        </div>
+                        <div th:if="${post.bloodGroup == null and post.postType != 'blood-camp'}" class="post-type-label label-announcement">
+                            <i class="material-icons" style="font-size: 16px;">campaign</i>
+                            Announcement
+                        </div>
+
+                        <!-- Blood Request Details -->
+                        <div th:if="${post.bloodGroup != null}" class="blood-request-details">
+                            <div class="blood-request-header">
+                                <span class="blood-group-badge" th:text="${post.bloodGroup}">AB+</span>
+                                <span th:if="${post.isUrgent != null and post.isUrgent}" class="urgent-badge">
+                                    <i class="material-icons" style="font-size: 14px;">warning</i>
+                                    URGENT
+                                </span>
+                            </div>
+                            <div class="request-info-grid">
+                                <div class="info-item" th:if="${post.unitsNeeded != null}">
+                                    <i class="material-icons">bloodtype</i>
+                                    <span th:text="${post.unitsNeeded + ' unit(s) needed'}">1 unit needed</span>
+                                </div>
+                                <div class="info-item" th:if="${post.location != null}">
+                                    <i class="material-icons">location_on</i>
+                                    <span th:text="${post.location}">Location</span>
+                                </div>
+                                <div class="info-item" th:if="${post.contactNumber != null}">
+                                    <i class="material-icons">phone</i>
+                                    <span th:text="${post.contactNumber}">Contact</span>
+                                </div>
+                                <div class="info-item" th:if="${post.requiredDate != null}">
+                                    <i class="material-icons">schedule</i>
+                                    <span th:text="${'Required by ' + #temporals.format(post.requiredDate, 'dd MMM, hh:mm a')}">Required date</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Blood Camp Details -->
+                        <div th:if="${post.postType == 'blood-camp'}" class="blood-camp-details">
+                            <div class="camp-header">
+                                <div class="camp-icon">
+                                    <i class="material-icons">volunteer_activism</i>
+                                </div>
+                                <div class="camp-title">
+                                    <h3 th:text="${post.content != null ? post.content : 'Blood Donation Campaign'}">Blood Donation Campaign</h3>
+                                    <div class="camp-subtitle">Join us to save lives • Every drop counts</div>
+                                </div>
+                            </div>
+
+                            <div class="camp-info-item" th:if="${post.location != null}">
+                                <i class="material-icons">place</i>
+                                <div class="camp-info-content">
+                                    <div class="camp-label">Event Location</div>
+                                    <div class="camp-value" th:text="${post.location}">Location</div>
+                                </div>
+                            </div>
+
+                            <div class="camp-info-item" th:if="${post.requiredDate != null}">
+                                <i class="material-icons">event</i>
+                                <div class="camp-info-content">
+                                    <div class="camp-label">Event Date</div>
+                                    <div class="camp-value" th:text="${#temporals.format(post.requiredDate, 'EEEE, dd MMMM yyyy, hh:mm a')}">Date</div>
+                                </div>
+                            </div>
+
+                            <div class="camp-info-item">
+                                <i class="material-icons">contact_phone</i>
+                                <div class="camp-info-content">
+                                    <div class="camp-label">Contact Info</div>
+                                    <div class="camp-value" th:text="${post.contactNumber ?: 'Contact hospital'}">Contact</div>
+                                </div>
+                            </div>
+
+                            <div class="camp-actions">
+                                <button class="camp-btn camp-btn-primary">
+                                    <i class="material-icons">how_to_reg</i>
+                                    Register to Donate
+                                </button>
+                                <button class="camp-btn camp-btn-secondary">
+                                    <i class="material-icons">share</i>
+                                    Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Post Content -->
+                        <div class="post-content" th:utext="${post.content}">Content here</div>
+
+                        <!-- Post Image -->
+                        <img th:if="${post.imageUrls != null and !post.imageUrls.isEmpty()}" th:src="${post.imageUrls[0]}" class="post-image" alt="Post image">
+
+                        <!-- Post Stats -->
+                        <div class="post-stats">
+                            <span><i class="fas fa-thumbs-up" style="color: #dc2626;"></i> 0 reactions</span>
+                            <span>0 comments • 0 shares</span>
+                        </div>
+
+                        <!-- Post Actions -->
+                        <div class="post-actions">
+                            <button class="post-action-btn">
+                                <i class="material-icons">thumb_up</i>
+                                <span>Like</span>
+                            </button>
+                            <button class="post-action-btn">
+                                <i class="material-icons">comment</i>
+                                <span>Comment</span>
+                            </button>
+                            <button class="post-action-btn">
+                                <i class="material-icons">share</i>
+                                <span>Share</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- User Post (Similar structure) -->
+                    <div th:if="${post.user != null}" 
+                         th:class="${'post-card ' + (post.bloodGroup != null ? 'blood-request' : (post.postType == 'blood-camp' ? 'blood-camp' : 'announcement'))}">
+                        <div class="post-header">
+                            <div class="post-author">
+                                <div class="author-avatar" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" th:text="${post.user.name != null ? #strings.substring(post.user.name, 0, 1).toUpperCase() : 'U'}">U</div>
+                                <div class="author-info">
+                                    <h4 th:text="${post.user.name}">User Name</h4>
+                                    <div class="post-meta">
+                                        <span th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</span>
+                                        <span> • Public</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="post-menu-btn">
+                                <i class="material-icons">more_horiz</i>
+                            </button>
+                        </div>
+
+                        <div class="post-content" th:utext="${post.content}">Content</div>
+                        <img th:if="${post.imageUrls != null and !post.imageUrls.isEmpty()}" th:src="${post.imageUrls[0]}" class="post-image" alt="Post image">
+
+                        <div class="post-stats">
+                            <span><i class="fas fa-thumbs-up" style="color: #dc2626;"></i> 0 reactions</span>
+                            <span>0 comments • 0 shares</span>
+                        </div>
+
+                        <div class="post-actions">
+                            <button class="post-action-btn">
+                                <i class="material-icons">thumb_up</i>
+                                <span>Like</span>
+                            </button>
+                            <button class="post-action-btn">
+                                <i class="material-icons">comment</i>
+                                <span>Comment</span>
+                            </button>
+                            <button class="post-action-btn">
+                                <i class="material-icons">share</i>
+                                <span>Share</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Organization Post (Similar structure) -->
+                    <div th:if="${post.organization != null}" 
+                         th:class="${'post-card ' + (post.bloodGroup != null ? 'blood-request' : (post.postType == 'blood-camp' ? 'blood-camp' : 'announcement'))}">
+                        <div class="post-header">
+                            <div class="post-author">
+                                <div class="author-avatar" style="background: linear-gradient(135deg, #7c3aed, #5b21b6);" th:text="${post.organization.organizationName != null ? #strings.substring(post.organization.organizationName, 0, 1).toUpperCase() : 'O'}">O</div>
+                                <div class="author-info">
+                                    <h4>
+                                        <span th:text="${post.organization.organizationName}">Organization Name</span>
+                                        <span class="post-type-badge" style="background: #ede9fe; color: #7c3aed;">
+                                            <i class="material-icons" style="font-size: 12px;">business</i>
+                                            Organization
+                                        </span>
+                                    </h4>
+                                    <div class="post-meta">
+                                        <span th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</span>
+                                        <span> • Public</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="post-menu-btn">
+                                <i class="material-icons">more_horiz</i>
+                            </button>
+                        </div>
+
+                        <div class="post-content" th:utext="${post.content}">Content</div>
+                        <img th:if="${post.imageUrls != null and !post.imageUrls.isEmpty()}" th:src="${post.imageUrls[0]}" class="post-image" alt="Post image">
+
+                        <div class="post-stats">
+                            <span><i class="fas fa-thumbs-up" style="color: #dc2626;"></i> 0 reactions</span>
+                            <span>0 comments • 0 shares</span>
+                        </div>
+
+                        <div class="post-actions">
+                            <button class="post-action-btn">
+                                <i class="material-icons">thumb_up</i>
+                                <span>Like</span>
+                            </button>
+                            <button class="post-action-btn">
+                                <i class="material-icons">comment</i>
+                                <span>Comment</span>
+                            </button>
+                            <button class="post-action-btn">
+                                <i class="material-icons">share</i>
+                                <span>Share</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- No Posts Message -->
+            <div th:if="${posts == null or posts.isEmpty()}" style="text-align: center; padding: 60px 20px; background: white; border-radius: 15px;">
+                <i class="material-icons" style="font-size: 80px; color: #d1d5db;">feed</i>
+                <h3 style="color: #6b7280; margin-top: 20px; font-size: 20px;">No posts yet</h3>
+                <p style="color: #9ca3af; margin-top: 10px;">Be the first to share something!</p>
+            </div>
+        </div>
+
+        <!-- Right Sidebar (25%) -->
+        <div class="right-sidebar">
+            <!-- Urgent Blood Requests Widget -->
+            <div class="widget">
+                <div class="widget-title">
+                    <i class="material-icons">warning</i>
+                    Urgent Blood Requests
+                </div>
+
+                <div class="urgent-request-item">
+                    <div class="urgent-item-header">
+                        <span class="blood-type-badge">AB+</span>
+                        <span class="urgent-tag">URGENT</span>
+                    </div>
+                    <div class="urgent-location">
+                        <i class="material-icons" style="font-size: 16px;">location_on</i>
+                        Bangabandhu Hospital, Dhaka
+                    </div>
+                    <div class="urgent-time">
+                        <i class="material-icons" style="font-size: 14px;">schedule</i>
+                        ৩০ মিনিট আগে
+                    </div>
+                    <button class="respond-btn">
+                        <i class="material-icons" style="font-size: 18px;">volunteer_activism</i>
+                        Respond Now
+                    </button>
+                </div>
+
+                <div class="urgent-request-item">
+                    <div class="urgent-item-header">
+                        <span class="blood-type-badge">B-</span>
+                        <span class="urgent-tag">URGENT</span>
+                    </div>
+                    <div class="urgent-location">
+                        <i class="material-icons" style="font-size: 16px;">location_on</i>
+                        United Hospital, Gulshan
+                    </div>
+                    <div class="urgent-time">
+                        <i class="material-icons" style="font-size: 14px;">schedule</i>
+                        ১ ঘণ্টা আগে
+                    </div>
+                    <button class="respond-btn">
+                        <i class="material-icons" style="font-size: 18px;">volunteer_activism</i>
+                        Respond Now
+                    </button>
+                </div>
+
+                <div class="urgent-request-item">
+                    <div class="urgent-item-header">
+                        <span class="blood-type-badge">O+</span>
+                        <span class="urgent-tag">URGENT</span>
+                    </div>
+                    <div class="urgent-location">
+                        <i class="material-icons" style="font-size: 16px;">location_on</i>
+                        Square Hospital, Panthapath
+                    </div>
+                    <div class="urgent-time">
+                        <i class="material-icons" style="font-size: 14px;">schedule</i>
+                        ২ ঘণ্টা আগে
+                    </div>
+                    <button class="respond-btn">
+                        <i class="material-icons" style="font-size: 18px;">volunteer_activism</i>
+                        Respond Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Available Donors Widget -->
+            <div class="widget">
+                <div class="widget-title">
+                    <i class="material-icons" style="color: #10b981;">people</i>
+                    Available Donors
+                </div>
+
+                <div class="donor-item">
+                    <div class="donor-avatar">R</div>
+                    <div class="donor-info">
+                        <div class="donor-name">Rahim Ahmed</div>
+                        <div class="donor-details">O+ • Dhaka • Last donated: 4 months ago</div>
+                    </div>
+                    <button class="contact-donor-btn">
+                        <i class="material-icons" style="font-size: 16px;">call</i>
+                    </button>
+                </div>
+
+                <div class="donor-item">
+                    <div class="donor-avatar">K</div>
+                    <div class="donor-info">
+                        <div class="donor-name">Karim Mia</div>
+                        <div class="donor-details">A+ • Mirpur • Last donated: 5 months ago</div>
+                    </div>
+                    <button class="contact-donor-btn">
+                        <i class="material-icons" style="font-size: 16px;">call</i>
+                    </button>
+                </div>
+
+                <div class="donor-item">
+                    <div class="donor-avatar">S</div>
+                    <div class="donor-info">
+                        <div class="donor-name">Salma Begum</div>
+                        <div class="donor-details">B+ • Uttara • Last donated: 3 months ago</div>
+                    </div>
+                    <button class="contact-donor-btn">
+                        <i class="material-icons" style="font-size: 16px;">call</i>
+                    </button>
+                </div>
+
+                <div class="donor-item">
+                    <div class="donor-avatar">M</div>
+                    <div class="donor-info">
+                        <div class="donor-name">Mahmud Hasan</div>
+                        <div class="donor-details">AB+ • Dhanmondi • Last donated: 6 months ago</div>
+                    </div>
+                    <button class="contact-donor-btn">
+                        <i class="material-icons" style="font-size: 16px;">call</i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Post Selection Modal -->
+    <div class="create-post-overlay" id="createPostSelection">
+        <button class="close-selection" onclick="closeCreateSelection()">
+            <i class="material-icons">close</i>
+        </button>
+        <div class="create-cards-container">
+            <div class="create-option-card card-blood-request" onclick="selectPostType('blood-request')">
+                <div class="card-icon-wrapper"><i class="material-icons">medical_services</i></div>
+                <div class="card-title">Blood Request</div>
+                <div class="card-description">জরুরি রক্তের প্রয়োজনের জন্য রিকুয়েস্ট পোস্ট করুন</div>
+                <div class="card-features">
+                    <div class="card-feature"><i class="material-icons">bloodtype</i><span>Blood group selection</span></div>
+                    <div class="card-feature"><i class="material-icons">location_on</i><span>Location & contact info</span></div>
+                    <div class="card-feature"><i class="material-icons">schedule</i><span>Required date & time</span></div>
+                    <div class="card-feature"><i class="material-icons">warning</i><span>Mark as urgent</span></div>
+                </div>
+                <button class="card-action-btn"><i class="material-icons">add_circle</i><span>Create Blood Request</span></button>
+            </div>
+            <div class="create-option-card card-announcement" onclick="selectPostType('announcement')">
+                <div class="card-icon-wrapper"><i class="material-icons">campaign</i></div>
+                <div class="card-title">Announcement</div>
+                <div class="card-description">সাধারণ নোটিশ বা আপডেট শেয়ার করুন</div>
+                <div class="card-features">
+                    <div class="card-feature"><i class="material-icons">article</i><span>Simple post format</span></div>
+                    <div class="card-feature"><i class="material-icons">public</i><span>Public visibility</span></div>
+                    <div class="card-feature"><i class="material-icons">image</i><span>Add images/videos</span></div>
+                    <div class="card-feature"><i class="material-icons">notifications</i><span>Notify followers</span></div>
+                </div>
+                <button class="card-action-btn"><i class="material-icons">add_circle</i><span>Create Announcement</span></button>
+            </div>
+            <div class="create-option-card card-blood-camp" onclick="selectPostType('blood-camp')">
+                <div class="card-icon-wrapper"><i class="material-icons">event</i></div>
+                <div class="card-title">Blood Donation Camp</div>
+                <div class="card-description">ব্লাড ডোনেশন ক্যাম্পেইন ইভেন্ট তৈরি করুন</div>
+                <div class="card-features">
+                    <div class="card-feature"><i class="material-icons">place</i><span>Event location</span></div>
+                    <div class="card-feature"><i class="material-icons">calendar_today</i><span>Start & end date/time</span></div>
+                    <div class="card-feature"><i class="material-icons">phone</i><span>Registration contact</span></div>
+                    <div class="card-feature"><i class="material-icons">volunteer_activism</i><span>Volunteer registration</span></div>
+                </div>
+                <button class="card-action-btn"><i class="material-icons">add_circle</i><span>Create Blood Camp</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div id="createPostModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="material-icons" id="modalIcon">create</i><span id="modalTitleText">Create Post</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="postType" value="announcement">
+                    <div class="mb-3">
+                        <label class="form-label"><i class="material-icons">article</i>What's on your mind?</label>
+                        <textarea id="postContent" class="form-control" rows="4" placeholder="Share your thoughts..."></textarea>
+                    </div>
+                    <div id="bloodRequestFields" style="display: none;">
+                        <div class="field-group">
+                            <div class="field-group-title"><i class="material-icons">bloodtype</i>Blood Group Required</div>
+                            <div class="blood-group-grid">
+                                <div class="blood-group-btn" onclick="selectBloodGroup('A+')">A+</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('A-')">A-</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('B+')">B+</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('B-')">B-</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('AB+')">AB+</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('AB-')">AB-</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('O+')">O+</div>
+                                <div class="blood-group-btn" onclick="selectBloodGroup('O-')">O-</div>
+                            </div>
+                            <input type="hidden" id="bloodGroup">
+                        </div>
+                        <div class="field-group">
+                            <div class="field-group-title"><i class="material-icons">info</i>Request Details</div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="material-icons">water_drop</i>Units Needed</label>
+                                    <input type="number" id="unitsNeeded" class="form-control" min="1" value="1" placeholder="1">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="material-icons">schedule</i>Required Date & Time</label>
+                                    <input type="datetime-local" id="requiredDate" class="form-control">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="material-icons">location_on</i>Location</label>
+                                <input type="text" id="location" class="form-control" placeholder="Hospital/Clinic Address">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="material-icons">phone</i>Contact Number</label>
+                                <input type="tel" id="contactNumber" class="form-control" placeholder="+880 1XXX-XXXXXX">
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" id="isUrgent" class="form-check-input">
+                                <label class="form-check-label" for="isUrgent">Mark as Urgent</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="bloodCampFields" style="display: none;">
+                        <div class="field-group">
+                            <div class="field-group-title"><i class="material-icons">event</i>Camp Details</div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="material-icons">calendar_today</i>Start Date & Time</label>
+                                    <input type="datetime-local" id="campStartDate" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="material-icons">event_available</i>End Date & Time</label>
+                                    <input type="datetime-local" id="campEndDate" class="form-control">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="material-icons">place</i>Camp Location</label>
+                                <input type="text" id="campLocation" class="form-control" placeholder="Event Location">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="material-icons">phone</i>Contact Number</label>
+                                <input type="tel" id="campContact" class="form-control" placeholder="+880 1XXX-XXXXXX">
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="privacy" value="public">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="createPost()"><i class="material-icons">send</i><span id="postButtonText">Post</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Hospital Filter Functions
+        function toggleHospitalFilter(){document.getElementById('hospitalFilterPanel').style.display=document.getElementById('hospitalFilterPanel').style.display==='none'?'block':'none'}
+        function hospitalFilterChange(){const all=document.querySelector('#hospitalFilterPanel input[value="all"]');if(event.target.value==='all'&&event.target.checked){document.querySelectorAll('#hospitalFilterPanel input:not([value="all"])').forEach(cb=>cb.checked=false)}else if(event.target.value!=='all'&&event.target.checked){all.checked=false}}
+        function applyHospitalFilter(){const selected=Array.from(document.querySelectorAll('#hospitalFilterPanel input:checked')).map(cb=>cb.value);const showAll=selected.includes('all');document.querySelectorAll('.post-card').forEach(post=>{if(showAll){post.style.display='block'}else{const hasClass=selected.some(type=>post.classList.contains(type));post.style.display=hasClass?'block':'none'}});toggleHospitalFilter()}
+        function clearHospitalFilter(){document.querySelectorAll('#hospitalFilterPanel input').forEach(cb=>cb.checked=cb.value==='all');document.querySelectorAll('.post-card').forEach(post=>post.style.display='block')}
+
+        // Bootstrap Modal Instance
+        let createPostModalInstance;
+        document.addEventListener('DOMContentLoaded', function() {
+            createPostModalInstance = new bootstrap.Modal(document.getElementById('createPostModal'));
+        });
+
+        // Toggle user dropdown menu
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.querySelector('.user-menu');
+            const dropdown = document.getElementById('userDropdown');
+            
+            if (dropdown && !userMenu.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Prevent dropdown from closing when clicking inside
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) {
+                dropdown.addEventListener('click', function(e) {
+                    if (!e.target.closest('.dropdown-item')) {
+                        e.stopPropagation();
+                    }
+                });
+            }
+        });
+
+        // Create Post Functions
+        function openCreateSelection() {
+            document.getElementById('createPostSelection').classList.add('active');
+        }
+
+        function closeCreateSelection() {
+            document.getElementById('createPostSelection').classList.remove('active');
+        }
+
+        function selectPostType(type) {
+            closeCreateSelection();
+            setTimeout(() => openCreatePostModal(type), 300);
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'createPostSelection') closeCreateSelection();
+        });
+
+        function selectBloodGroup(group) {
+            document.querySelectorAll('.blood-group-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            document.getElementById('bloodGroup').value = group;
+        }
+
+        function openCreatePostModal(type) {
+            document.getElementById('postType').value = type;
+            document.getElementById('postContent').value = '';
+            document.getElementById('bloodRequestFields').style.display = 'none';
+            document.getElementById('bloodCampFields').style.display = 'none';
+            
+            const modalTitleText = document.getElementById('modalTitleText');
+            const modalIcon = document.getElementById('modalIcon');
+            const postButton = document.getElementById('postButtonText');
+            const modalHeader = document.querySelector('.modal-header');
+            
+            if (type === 'blood-request') {
+                modalTitleText.textContent = 'Create Blood Request';
+                modalIcon.textContent = 'medical_services';
+                postButton.textContent = 'Post Blood Request';
+                modalHeader.style.background = 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)';
+                document.getElementById('bloodRequestFields').style.display = 'block';
+                document.getElementById('postContent').placeholder = 'Describe the blood requirement details...';
+            } else if (type === 'blood-camp') {
+                modalTitleText.textContent = 'Create Blood Donation Camp';
+                modalIcon.textContent = 'event';
+                postButton.textContent = 'Create Camp Event';
+                modalHeader.style.background = 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)';
+                document.getElementById('bloodCampFields').style.display = 'block';
+                document.getElementById('postContent').placeholder = 'Describe the blood donation camp event...';
+            } else {
+                modalTitleText.textContent = 'Create Announcement';
+                modalIcon.textContent = 'campaign';
+                postButton.textContent = 'Post Announcement';
+                modalHeader.style.background = 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
+                document.getElementById('postContent').placeholder = 'What would you like to announce?';
+            }
+            
+            createPostModalInstance.show();
+        }
+
+        async function createPost() {
+            const postType = document.getElementById('postType').value;
+            const content = document.getElementById('postContent').value.trim();
+            
+            if (!content) {
+                alert('Please write something!');
+                return;
+            }
+            
+            const postData = { content, privacy: 'public', postType };
+            
+            if (postType === 'blood-request') {
+                const bloodGroup = document.getElementById('bloodGroup').value;
+                const unitsNeeded = document.getElementById('unitsNeeded').value;
+                const requiredDate = document.getElementById('requiredDate').value;
+                const location = document.getElementById('location').value.trim();
+                const contactNumber = document.getElementById('contactNumber').value.trim();
+                const isUrgent = document.getElementById('isUrgent').checked;
+                
+                if (!bloodGroup || !location || !contactNumber || !requiredDate) {
+                    alert('Please fill all blood request fields!');
+                    return;
+                }
+                
+                Object.assign(postData, { bloodGroup, unitsNeeded, requiredDate, location, contactNumber, isUrgent });
+            }
+            
+            if (postType === 'blood-camp') {
+                const campStartDate = document.getElementById('campStartDate').value;
+                const campEndDate = document.getElementById('campEndDate').value;
+                const campLocation = document.getElementById('campLocation').value.trim();
+                const campContact = document.getElementById('campContact').value.trim();
+                
+                if (!campStartDate || !campEndDate || !campLocation || !campContact) {
+                    alert('Please fill all blood camp fields!');
+                    return;
+                }
+                
+                postData.requiredDate = campStartDate;
+                postData.endDate = campEndDate;
+                postData.location = campLocation;
+                postData.contactNumber = campContact;
+            }
+            
+            try {
+                const response = await fetch('/hospital/newsfeed/create-post', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(postData)
+                });
+                
+                if (response.ok) {
+                    alert('Post created successfully!');
+                    createPostModalInstance.hide();
+                    location.reload();
+                } else {
+                    alert('Failed to create post: ' + await response.text());
+                }
+            } catch (error) {
+                console.error('Error creating post:', error);
+                alert('An error occurred while creating the post.');
+            }
+        }
+
+        // Post Menu Functions
+        let currentOpenMenuId = null;
+
+        function togglePostMenu(postId) {
+            const menuId = 'postMenu' + postId;
+            const menu = document.getElementById(menuId);
+            
+            // Close previously opened menu
+            if (currentOpenMenuId && currentOpenMenuId !== menuId) {
+                const prevMenu = document.getElementById(currentOpenMenuId);
+                if (prevMenu) prevMenu.classList.remove('show');
+            }
+            
+            // Toggle current menu
+            menu.classList.toggle('show');
+            currentOpenMenuId = menu.classList.contains('show') ? menuId : null;
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.post-menu-btn') && !event.target.closest('.post-menu-dropdown')) {
+                if (currentOpenMenuId) {
+                    const menu = document.getElementById(currentOpenMenuId);
+                    if (menu) menu.classList.remove('show');
+                    currentOpenMenuId = null;
+                }
+            }
+        });
+
+        async function editPost(postId) {
+            // Close menu
+            const menu = document.getElementById('postMenu' + postId);
+            if (menu) menu.classList.remove('show');
+            currentOpenMenuId = null;
+
+            // Get post content from DOM
+            const postElement = document.querySelector(`[data-post-id="${postId}"]`);
+            const currentContent = postElement?.querySelector('.post-content')?.textContent?.trim();
+
+            const newContent = prompt('Edit your post:', currentContent);
+            if (newContent && newContent.trim() !== '') {
+                try {
+                    const response = await fetch(`/hospital/post/${postId}/edit`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ content: newContent })
+                    });
+
+                    if (response.ok) {
+                        alert('Post updated successfully!');
+                        location.reload();
+                    } else {
+                        alert('Failed to update post');
+                    }
+                } catch (error) {
+                    console.error('Error editing post:', error);
+                    alert('An error occurred');
+                }
+            }
+        }
+
+        async function savePost(postId) {
+            // Close menu
+            const menu = document.getElementById('postMenu' + postId);
+            if (menu) menu.classList.remove('show');
+            currentOpenMenuId = null;
+
+            try {
+                const response = await fetch(`/hospital/post/${postId}/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    alert('Post saved successfully!');
+                } else {
+                    alert('Failed to save post');
+                }
+            } catch (error) {
+                console.error('Error saving post:', error);
+                alert('An error occurred');
+            }
+        }
+
+        function copyLink(postId) {
+            // Close menu
+            const menu = document.getElementById('postMenu' + postId);
+            if (menu) menu.classList.remove('show');
+            currentOpenMenuId = null;
+
+            const postUrl = window.location.origin + '/post/' + postId;
+            navigator.clipboard.writeText(postUrl).then(() => {
+                alert('Link copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy link:', err);
+                alert('Failed to copy link');
+            });
+        }
+
+        async function deletePost(postId) {
+            // Close menu
+            const menu = document.getElementById('postMenu' + postId);
+            if (menu) menu.classList.remove('show');
+            currentOpenMenuId = null;
+
+            if (confirm('Are you sure you want to delete this post?')) {
+                try {
+                    const response = await fetch(`/hospital/post/${postId}/delete`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+
+                    if (response.ok) {
+                        alert('Post deleted successfully!');
+                        location.reload();
+                    } else {
+                        alert('Failed to delete post');
+                    }
+                } catch (error) {
+                    console.error('Error deleting post:', error);
+                    alert('An error occurred');
+                }
+            }
+        }
+
+        async function reportPost(postId) {
+            // Close menu
+            const menu = document.getElementById('postMenu' + postId);
+            if (menu) menu.classList.remove('show');
+            currentOpenMenuId = null;
+
+            const reasons = [
+                'Spam or misleading',
+                'Inappropriate content',
+                'Harassment or hate speech',
+                'False information',
+                'Other'
+            ];
+
+            let reasonText = 'Select a reason:\n\n';
+            reasons.forEach((reason, index) => {
+                reasonText += `${index + 1}. ${reason}\n`;
+            });
+
+            const selection = prompt(reasonText + '\nEnter number (1-5):');
+            if (selection && selection >= 1 && selection <= 5) {
+                try {
+                    const response = await fetch(`/hospital/post/${postId}/report`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ reason: reasons[selection - 1] })
+                    });
+
+                    if (response.ok) {
+                        alert('Post reported successfully. Thank you for keeping our community safe.');
+                    } else {
+                        alert('Failed to report post');
+                    }
+                } catch (error) {
+                    console.error('Error reporting post:', error);
+                    alert('An error occurred');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

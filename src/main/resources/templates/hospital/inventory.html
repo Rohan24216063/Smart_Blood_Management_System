@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Inventory Dashboard - LifeSaverBD</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Hospital Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/hospital-layout.css}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+            min-height: 100vh;
+        }
+
+        .dashboard-wrapper {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-title {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-title::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0 0 0.5rem 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .page-title p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Search & Filter Bar */
+        .search-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            background: #fff;
+        }
+
+        .search-input input:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .search-input i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #dc2626;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.875rem 1.5rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #6b7280;
+        }
+
+        .filter-btn:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+            background: #fef2f2;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-color: #dc2626;
+            border-color: transparent;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-sync {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            transition: all 0.3s;
+        }
+
+        .stat-card.card-total::before { background: linear-gradient(to bottom, #dc2626, #991b1b); }
+        .stat-card.card-active::before { background: linear-gradient(to bottom, #16a34a, #15803d); }
+        .stat-card.card-critical::before { background: linear-gradient(to bottom, #f59e0b, #d97706); }
+        .stat-card.card-donors::before { background: linear-gradient(to bottom, #2563eb, #1d4ed8); }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .card-total .stat-icon { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
+        .card-active .stat-icon { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
+        .card-critical .stat-icon { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+        .card-donors .stat-icon { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-active .stat-value { background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-critical .stat-value { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-donors .stat-value { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+        }
+
+        .trend-up {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .trend-down {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* Blood Groups Grid */
+        .blood-groups-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .blood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .blood-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .blood-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .blood-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .blood-card.group-a-positive::before { background: linear-gradient(to right, #ef4444, #dc2626); }
+        .blood-card.group-a-negative::before { background: linear-gradient(to right, #f59e0b, #d97706); }
+        .blood-card.group-b-positive::before { background: linear-gradient(to right, #10b981, #059669); }
+        .blood-card.group-b-negative::before { background: linear-gradient(to right, #3b82f6, #2563eb); }
+        .blood-card.group-ab-positive::before { background: linear-gradient(to right, #8b5cf6, #7c3aed); }
+        .blood-card.group-ab-negative::before { background: linear-gradient(to right, #ec4899, #db2777); }
+        .blood-card.group-o-positive::before { background: linear-gradient(to right, #14b8a6, #0d9488); }
+        .blood-card.group-o-negative::before { background: linear-gradient(to right, #f97316, #ea580c); }
+
+        .blood-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .blood-type {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .group-a-positive .blood-type { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .group-a-negative .blood-type { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .group-b-positive .blood-type { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .group-b-negative .blood-type { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .group-ab-positive .blood-type { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .group-ab-negative .blood-type { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); }
+        .group-o-positive .blood-type { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); }
+        .group-o-negative .blood-type { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+
+        .blood-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-excellent {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-good {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .status-low {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-critical {
+            background: #fee2e2;
+            color: #dc2626;
+            animation: pulse-status 2s infinite;
+        }
+
+        @keyframes pulse-status {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .donor-count {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .group-a-positive .donor-count { color: #ef4444; }
+        .group-a-negative .donor-count { color: #f59e0b; }
+        .group-b-positive .donor-count { color: #10b981; }
+        .group-b-negative .donor-count { color: #3b82f6; }
+        .group-ab-positive .donor-count { color: #8b5cf6; }
+        .group-ab-negative .donor-count { color: #ec4899; }
+        .group-o-positive .donor-count { color: #14b8a6; }
+        .group-o-negative .donor-count { color: #f97316; }
+
+        .donor-label {
+            text-align: center;
+            color: #718096;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .blood-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f7fafc;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.25rem;
+        }
+
+        /* Loading & Empty State */
+        .loading-spinner {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f4f6;
+            border-top-color: #dc2626;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #e5e7eb;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-wrapper {
+                padding: 1rem;
+            }
+
+            .page-title h1 {
+                font-size: 1.75rem;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .blood-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hospital Header -->
+<div th:replace="~{fragments/hospital/hospital_header :: hospital_header}"></div>
+
+<!-- Hospital Sidebar -->
+<div th:replace="~{fragments/hospital/hospital_sidebar :: hospital_sidebar}"></div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="dashboard-wrapper">
+        
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1><i class="fas fa-chart-line"></i> Blood Inventory Dashboard</h1>
+            <p>Real-time blood donor statistics and inventory management</p>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="search-bar">
+            <div class="search-input">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search blood groups..." onkeyup="filterBloodGroups()">
+            </div>
+
+            <div class="filter-group">
+                <button class="filter-btn active" onclick="filterByStatus('all')">
+                    <i class="fas fa-th"></i> All Groups
+                </button>
+                <button class="filter-btn" onclick="filterByStatus('critical')">
+                    <i class="fas fa-exclamation-triangle"></i> Critical
+                </button>
+                <button class="filter-btn" onclick="filterByStatus('low')">
+                    <i class="fas fa-battery-quarter"></i> Low Stock
+                </button>
+                <button class="filter-btn" onclick="filterByStatus('good')">
+                    <i class="fas fa-check-circle"></i> Good Stock
+                </button>
+            </div>
+
+            <div class="action-btns">
+                <button class="action-btn btn-sync" onclick="syncFromDonors()">
+                    <i class="fas fa-sync-alt"></i> Sync
+                </button>
+                <button class="action-btn btn-export" onclick="exportData()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button class="action-btn btn-refresh" onclick="loadInventory()">
+                    <i class="fas fa-redo"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card card-total">
+                <div class="stat-icon">
+                    <i class="fas fa-tint"></i>
+                </div>
+                <div class="stat-value" id="totalDonors">0</div>
+                <div class="stat-label">Total Donors</div>
+                <span class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i> +12.5%
+                </span>
+            </div>
+
+            <div class="stat-card card-active">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-value" id="activeDonors">0</div>
+                <div class="stat-label">Active Donors</div>
+                <span class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i> +8.3%
+                </span>
+            </div>
+
+            <div class="stat-card card-critical">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-value" id="criticalGroups">0</div>
+                <div class="stat-label">Critical Groups</div>
+                <span class="stat-trend trend-down">
+                    <i class="fas fa-arrow-down"></i> -4.2%
+                </span>
+            </div>
+
+            <div class="stat-card card-donors">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value" id="bloodGroups">8</div>
+                <div class="stat-label">Blood Groups</div>
+                <span class="stat-trend trend-up">
+                    <i class="fas fa-check"></i> Active
+                </span>
+            </div>
+        </div>
+
+        <!-- Blood Groups Section -->
+        <div class="blood-groups-section">
+            <div class="section-header">
+                <h2 class="section-title">Blood Groups Inventory</h2>
+                <div style="color: #718096; font-size: 0.875rem;">
+                    <i class="fas fa-clock"></i> Last updated: <span id="lastUpdated">Just now</span>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p style="color: #718096; font-weight: 600;">Loading inventory data...</p>
+            </div>
+
+            <!-- Blood Groups Grid -->
+            <div class="blood-grid" id="bloodGroupsGrid" style="display: none;">
+                <!-- Cards will be dynamically generated -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-inbox empty-icon"></i>
+                <h3>No Data Available</h3>
+                <p>Click "Sync" to load donor data from database</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    let inventoryData = [];
+    let currentFilter = 'all';
+
+    // Load inventory on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadInventory();
+        setInterval(loadInventory, 60000); // Auto refresh every minute
+    });
+
+    // Load Inventory Data
+    function loadInventory() {
+        document.getElementById('loadingSpinner').style.display = 'block';
+        document.getElementById('bloodGroupsGrid').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+
+        fetch('/hospital/api/inventory')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    inventoryData = data.inventory || [];
+                    updateStatistics(data.statistics || {});
+                    displayBloodGroups(inventoryData);
+                    updateLastUpdated();
+                    
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                    document.getElementById('bloodGroupsGrid').style.display = 'grid';
+                } else {
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+            });
+    }
+
+    // Update Statistics
+    function updateStatistics(stats) {
+        const totalDonors = inventoryData.reduce((sum, item) => sum + (item.unitsAvailable || 0), 0);
+        const activeDonors = inventoryData.filter(item => (item.unitsAvailable || 0) > 0).length;
+        const criticalGroups = inventoryData.filter(item => {
+            const available = item.unitsAvailable || 0;
+            const minimum = item.minimumRequired || 10;
+            return available < minimum * 0.5;
+        }).length;
+
+        document.getElementById('totalDonors').textContent = totalDonors;
+        document.getElementById('activeDonors').textContent = activeDonors;
+        document.getElementById('criticalGroups').textContent = criticalGroups;
+    }
+
+    // Display Blood Groups
+    function displayBloodGroups(inventory) {
+        const grid = document.getElementById('bloodGroupsGrid');
+        grid.innerHTML = '';
+
+        inventory.forEach(item => {
+            const bloodGroup = item.bloodGroup;
+            const donors = item.unitsAvailable || 0;
+            const reserved = item.unitsReserved || 0;
+            const minimum = item.minimumRequired || 10;
+            const status = getStatus(item);
+            const className = getBloodGroupClass(bloodGroup);
+
+            const card = `
+                <div class="blood-card ${className}" data-status="${status.toLowerCase()}" data-group="${bloodGroup}">
+                    <div class="blood-header">
+                        <div class="blood-type">${bloodGroup}</div>
+                        <span class="blood-status status-${status.toLowerCase()}">${status}</span>
+                    </div>
+                    <div class="donor-count">${donors}</div>
+                    <div class="donor-label">Available Donors</div>
+                    <div class="blood-info">
+                        <div class="info-item">
+                            <div class="info-value">${reserved}</div>
+                            <div class="info-label">Reserved</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-value">${minimum}</div>
+                            <div class="info-label">Minimum</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            grid.insertAdjacentHTML('beforeend', card);
+        });
+    }
+
+    // Get Status
+    function getStatus(item) {
+        const available = item.unitsAvailable || 0;
+        const minimum = item.minimumRequired || 10;
+        const percentage = (available / minimum) * 100;
+
+        if (percentage < 50) return 'CRITICAL';
+        if (percentage < 100) return 'LOW';
+        if (percentage < 200) return 'GOOD';
+        return 'EXCELLENT';
+    }
+
+    // Get Blood Group Class
+    function getBloodGroupClass(bloodGroup) {
+        const classes = {
+            'A+': 'group-a-positive',
+            'A-': 'group-a-negative',
+            'B+': 'group-b-positive',
+            'B-': 'group-b-negative',
+            'AB+': 'group-ab-positive',
+            'AB-': 'group-ab-negative',
+            'O+': 'group-o-positive',
+            'O-': 'group-o-negative'
+        };
+        return classes[bloodGroup] || '';
+    }
+
+    // Filter by Status
+    function filterByStatus(status) {
+        currentFilter = status;
+        
+        // Update active button
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.closest('.filter-btn').classList.add('active');
+
+        // Filter cards
+        const cards = document.querySelectorAll('.blood-card');
+        cards.forEach(card => {
+            if (status === 'all') {
+                card.style.display = 'block';
+            } else {
+                const cardStatus = card.dataset.status;
+                card.style.display = cardStatus === status ? 'block' : 'none';
+            }
+        });
+    }
+
+    // Search Blood Groups
+    function filterBloodGroups() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.blood-card');
+
+        cards.forEach(card => {
+            const bloodGroup = card.dataset.group.toLowerCase();
+            const matches = bloodGroup.includes(searchTerm);
+            
+            if (currentFilter === 'all') {
+                card.style.display = matches ? 'block' : 'none';
+            } else {
+                const statusMatches = card.dataset.status === currentFilter;
+                card.style.display = (matches && statusMatches) ? 'block' : 'none';
+            }
+        });
+    }
+
+    // Sync from Donors
+    function syncFromDonors() {
+        if (!confirm('🔄 Sync inventory with actual donor count from database?\n\nThis will update all blood group counts.')) {
+            return;
+        }
+
+        const btn = event.target.closest('.btn-sync');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+        btn.disabled = true;
+
+        fetch('/hospital/api/inventory/sync-from-donors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+
+            if (data.success) {
+                alert(`✅ Inventory synced successfully!\n\nTotal Donors: ${data.totalDonors}\nUpdated Groups: ${data.updatedGroups}`);
+                loadInventory();
+            } else {
+                alert('❌ Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+            alert('❌ Failed to sync inventory');
+        });
+    }
+
+    // Export Data
+    function exportData() {
+        const csvContent = [
+            ['Blood Group', 'Donors', 'Reserved', 'Minimum', 'Status'],
+            ...inventoryData.map(item => [
+                item.bloodGroup,
+                item.unitsAvailable || 0,
+                item.unitsReserved || 0,
+                item.minimumRequired || 10,
+                getStatus(item)
+            ])
+        ].map(row => row.join(',')).join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `blood_inventory_${new Date().toISOString().split('T')[0]}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // Update Last Updated Time
+    function updateLastUpdated() {
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+    }
+</script>
+
+</body>
+</html>

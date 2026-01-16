@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Organization Header Fragment -->
+    <div th:fragment="organization_header" class="hospital-header" style="background: linear-gradient(135deg, #16a34a, #15803d);">
+        <div class="header-container">
+            <!-- Left: Search Bar (20%) -->
+            <div class="header-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search donors, hospitals, campaigns..." />
+            </div>
+
+            <!-- Center: Navigation Links (55%) -->
+            <div class="header-nav">
+                <a href="/organization/newsfeed" th:classappend="${currentPage == 'newsfeed' or currentPage == 'dashboard' ? 'active' : ''}">
+                    <i class="material-icons">feed</i>
+                    <span>Newsfeed</span>
+                </a>
+                <a href="/organization/profile" th:classappend="${currentPage == 'profile' ? 'active' : ''}">
+                    <i class="material-icons">person</i>
+                    <span>Profile</span>
+                </a>
+                <a href="/organization/events" th:classappend="${currentPage == 'events' ? 'active' : ''}">
+                    <i class="material-icons">event</i>
+                    <span>Events</span>
+                </a>
+                <a href="/organization/campaigns" th:classappend="${currentPage == 'campaigns' ? 'active' : ''}">
+                    <i class="material-icons">campaign</i>
+                    <span>Campaigns</span>
+                </a>
+                <a href="/organization/members" th:classappend="${currentPage == 'members' ? 'active' : ''}">
+                    <i class="material-icons">groups</i>
+                    <span>Members</span>
+                </a>
+            </div>
+
+            <!-- Right: Icons & Profile (25%) -->
+            <div class="header-actions">
+                <a href="/organization/notifications" class="action-icon notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" th:if="${notificationCount > 0}" th:text="${notificationCount}">3</span>
+                </a>
+                <a href="/organization/messenger" class="action-icon messenger-icon">
+                    <i class="fas fa-comment-dots"></i>
+                    <span class="message-badge">5</span>
+                </a>
+                <div class="user-menu">
+                    <div class="user-info" onclick="toggleUserDropdown()">
+                        <div class="user-avatar" style="background: #fff; color: #16a34a;" th:text="${organization != null ? #strings.substring(organization.organizationName, 0, 1).toUpperCase() : 'O'}">O</div>
+                        <i class="material-icons dropdown-arrow">expand_more</i>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header" style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); border-bottom: 1px solid #86efac;">
+                            <div class="dropdown-avatar" style="background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);" th:text="${organization != null ? #strings.substring(organization.organizationName, 0, 1).toUpperCase() : 'O'}">O</div>
+                            <div class="dropdown-info">
+                                <div class="dropdown-name" th:text="${organization?.organizationName ?: 'Organization Name'}">Organization Name</div>
+                                <div class="dropdown-email" th:text="${organization?.organizationEmail ?: 'org@example.com'}">org@example.com</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="/organization/profile" class="dropdown-item">
+                            <i class="material-icons">person</i>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="/organization/settings" class="dropdown-item">
+                            <i class="material-icons">settings</i>
+                            <span>Settings</span>
+                        </a>
+                        <a href="/organization/help" class="dropdown-item">
+                            <i class="material-icons">help</i>
+                            <span>Help & Support</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout-item" style="color: #16a34a;">
+                            <i class="material-icons">logout</i>
+                            <span>Log Out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <div class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function toggleMobileMenu() {
+            alert('Mobile menu will be implemented!');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.querySelector('.user-menu');
+            const dropdown = document.getElementById('userDropdown');
+            
+            if (dropdown && !userMenu.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

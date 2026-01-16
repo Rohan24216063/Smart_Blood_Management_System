@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Life Saver BD</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: #f8f9fa;
+            overflow-x: hidden;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+        
+        .hero-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .hero-section p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .content-section {
+            padding: 60px 0;
+        }
+        
+        .policy-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .policy-card h2 {
+            color: #dc2626;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #dc2626;
+        }
+        
+        .policy-card h3 {
+            color: #374151;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .policy-card p {
+            color: #6b7280;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        .policy-card ul {
+            color: #6b7280;
+            line-height: 1.8;
+            margin-left: 20px;
+        }
+        
+        .policy-card ul li {
+            margin-bottom: 10px;
+        }
+        
+        .highlight-box {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .highlight-box p {
+            margin: 0;
+            color: #991b1b;
+            font-weight: 500;
+        }
+        
+        .contact-info {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .contact-info h3 {
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .contact-info a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+        
+        .last-updated {
+            background: #f9fafb;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .last-updated p {
+            margin: 0;
+            color: #6b7280;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Include Header Fragment -->
+    <div th:replace="~{fragments/header :: header}"></div>
+    
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="lock-icon">🔒</div>
+            <h1>Your Privacy Matters to Us</h1>
+            <p>Life Saver BD is committed to protecting your personal information and ensuring a safe and secure experience while using our platform.</p>
+        </div>
+    </section>
+    
+    <!-- Content Section -->
+    <section class="content-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <!-- Introduction -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-info-circle me-2"></i>Introduction</h2>
+                        <p>This Privacy Policy explains how Life Saver BD collects, uses, and protects your information when you access or use our website and services. By using our platform, you agree to the terms outlined in this policy.</p>
+                        <p>We understand that your personal information is valuable and sensitive. That's why we've implemented comprehensive measures to ensure your data remains secure and is only used for legitimate purposes related to our blood donation services.</p>
+                    </div>
+                    
+                    <!-- Information We Collect -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-database me-2"></i>What Information We Collect</h2>
+                        <p>To provide our services effectively, we collect the following types of information:</p>
+                        
+                        <h3>Personal Information</h3>
+                        <ul>
+                            <li><strong>Name:</strong> Your full name for identification purposes</li>
+                            <li><strong>Email:</strong> For account creation and communication</li>
+                            <li><strong>Phone Number:</strong> To contact you for blood requests or updates</li>
+                            <li><strong>Date of Birth:</strong> To verify eligibility for blood donation</li>
+                            <li><strong>Blood Group:</strong> Essential for matching donors with recipients</li>
+                            <li><strong>Address:</strong> To locate nearby donors or blood banks</li>
+                        </ul>
+                        
+                        <h3>Account Information</h3>
+                        <ul>
+                            <li>Login credentials (encrypted passwords)</li>
+                            <li>User role (Donor, Hospital, Organization, Admin)</li>
+                            <li>Account preferences and settings</li>
+                        </ul>
+                        
+                        <h3>Usage Information</h3>
+                        <ul>
+                            <li>IP address and browser type</li>
+                            <li>Pages visited and features used</li>
+                            <li>Time and date of visits</li>
+                            <li>Device information</li>
+                        </ul>
+                        
+                        <h3>Location Information</h3>
+                        <ul>
+                            <li>Google Maps auto-location for donor/hospital matching</li>
+                            <li>Geographic location data (with your permission)</li>
+                        </ul>
+                        
+                        <h3>Documents & Uploads</h3>
+                        <ul>
+                            <li>ID proof for verification</li>
+                            <li>Hospital license documents</li>
+                            <li>Organization certificates</li>
+                            <li>Optional profile images</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- How We Use Information -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-cogs me-2"></i>How We Use Your Information</h2>
+                        <p>Your information is used for the following purposes:</p>
+                        <ul>
+                            <li><strong>Connect stakeholders:</strong> To connect donors, hospitals, and organizations efficiently</li>
+                            <li><strong>Process requests:</strong> To process blood requests and emergency alerts</li>
+                            <li><strong>Verify identity:</strong> To ensure data accuracy and prevent fraudulent activities</li>
+                            <li><strong>Send notifications:</strong> To send updates, alerts, or important announcements</li>
+                            <li><strong>Platform improvement:</strong> For research, analytics, and enhancing user experience</li>
+                            <li><strong>Legal compliance:</strong> To comply with legal obligations and regulations</li>
+                        </ul>
+                        
+                        <div class="highlight-box">
+                            <p><i class="fas fa-shield-alt me-2"></i>We only use your information for legitimate purposes related to blood donation services.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Information Sharing -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-share-alt me-2"></i>When We Share Your Information</h2>
+                        <p>We may share your information in the following situations:</p>
+                        <ul>
+                            <li><strong>With verified users:</strong> Hospitals, organizations, or registered users for legitimate blood donation purposes</li>
+                            <li><strong>Service providers:</strong> Trusted third-party service providers who help maintain our system</li>
+                            <li><strong>Legal requirements:</strong> When required by law or to protect rights and safety</li>
+                            <li><strong>Emergency situations:</strong> In life-threatening emergencies with your implied consent</li>
+                        </ul>
+                        
+                        <div class="highlight-box">
+                            <p><i class="fas fa-ban me-2"></i><strong>Important:</strong> We never sell your personal information to third parties for commercial purposes.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Data Security -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-lock me-2"></i>How We Protect Your Data</h2>
+                        <p>Your data security is our top priority. We implement the following measures:</p>
+                        <ul>
+                            <li><strong>Encryption:</strong> All sensitive data is encrypted during transmission and storage</li>
+                            <li><strong>Secure authentication:</strong> Multi-factor authentication for enhanced account security</li>
+                            <li><strong>Regular monitoring:</strong> Continuous system monitoring for suspicious activities</li>
+                            <li><strong>Software updates:</strong> Regular security patches and updates</li>
+                            <li><strong>Staff training:</strong> All staff members are trained to handle personal data confidentially</li>
+                            <li><strong>Limited access:</strong> Data access is restricted to authorized personnel only</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Your Rights -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-user-shield me-2"></i>Your Privacy Rights</h2>
+                        <p>As a user of Life Saver BD, you have the following rights:</p>
+                        <ul>
+                            <li><strong>Access:</strong> Request access to your personal data anytime</li>
+                            <li><strong>Correction:</strong> Request corrections or updates to your information</li>
+                            <li><strong>Deletion:</strong> Request account and data deletion</li>
+                            <li><strong>Opt-out:</strong> Unsubscribe from newsletters or non-essential notifications</li>
+                            <li><strong>Portability:</strong> Request a copy of your data in a portable format</li>
+                            <li><strong>Restriction:</strong> Limit how we process your data in certain situations</li>
+                        </ul>
+                        
+                        <p>To exercise any of these rights, please contact us at <a href="mailto:support@lifesaverbd.org">support@lifesaverbd.org</a></p>
+                    </div>
+                    
+                    <!-- Cookies & Tracking -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-cookie-bite me-2"></i>Cookies & Analytics</h2>
+                        <p>We use cookies and similar tracking technologies to improve your experience:</p>
+                        <ul>
+                            <li><strong>Essential cookies:</strong> Required for basic site functionality</li>
+                            <li><strong>Performance cookies:</strong> Help us understand how you use the site</li>
+                            <li><strong>Analytics:</strong> Collect anonymized usage data for improvement</li>
+                        </ul>
+                        <p>You can disable cookies through your browser settings, but this may affect some features of our platform.</p>
+                    </div>
+                    
+                    <!-- Children's Privacy -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-child me-2"></i>For Users Under 18</h2>
+                        <p>Life Saver BD does not knowingly collect personal information from users under 18 without parental or guardian consent. If we discover that a minor has provided personal information without consent, we will delete it immediately.</p>
+                        <p>Parents or guardians who believe their child has provided information should contact us immediately at <a href="mailto:support@lifesaverbd.org">support@lifesaverbd.org</a></p>
+                    </div>
+                    
+                    <!-- Changes to Policy -->
+                    <div class="policy-card">
+                        <h2><i class="fas fa-sync-alt me-2"></i>Changes to This Policy</h2>
+                        <p>Life Saver BD may update this Privacy Policy periodically to reflect changes in our practices or legal requirements. Any changes will be posted on this page with an updated "Last Modified" date.</p>
+                        <p>We encourage you to review this policy regularly to stay informed about how we protect your information.</p>
+                    </div>
+                    
+                    <!-- Contact Information -->
+                    <div class="contact-info">
+                        <h3><i class="fas fa-envelope me-2"></i>Questions or Concerns?</h3>
+                        <p>If you have any questions about this Privacy Policy or how we handle your data, please don't hesitate to contact us:</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="fas fa-envelope me-2"></i><strong>Email:</strong> <a href="mailto:support@lifesaverbd.org">support@lifesaverbd.org</a></li>
+                            <li class="mb-2"><i class="fas fa-phone me-2"></i><strong>Phone:</strong> <a href="tel:+8801540185474">+880 1540-185474</a></li>
+                            <li><i class="fas fa-map-marker-alt me-2"></i><strong>Address:</strong> 123, Mohammadpur, Dhaka-1207, Bangladesh</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Last Updated -->
+                    <div class="last-updated">
+                        <p><i class="fas fa-calendar-alt me-2"></i><strong>Last Modified:</strong> November 8, 2025</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Include Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

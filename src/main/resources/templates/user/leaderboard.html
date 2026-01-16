@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Leaderboard - Life Saver BD</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        .gradient-red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        
+        .rank-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .rank-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .top-3-card {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(153, 27, 27, 0.05) 100%);
+            border: 2px solid #dc2626;
+        }
+        
+        .badge-hero {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+        
+        .badge-lifesaver {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        
+        .badge-active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        .badge-verified {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .filter-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        .medal-icon {
+            font-size: 48px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div style="min-height: 100vh;">
+        <main class="flex-1 p-8">
+            
+            <!-- Hero Section -->
+            <div class="gradient-red rounded-2xl p-8 mb-8 text-white shadow-xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold mb-2 flex items-center gap-3">
+                            <span class="material-icons" style="font-size: 48px;">emoji_events</span>
+                            Donor Leaderboard
+                        </h1>
+                        <p class="text-red-100 text-lg">Celebrating Our Life-Saving Heroes</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="bg-white/20 backdrop-blur px-6 py-3 rounded-lg">
+                            <p class="text-sm opacity-90">Your Rank</p>
+                            <p id="userRankDisplay" class="text-3xl font-bold">#--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm mb-1">Total Donors</p>
+                            <h3 id="totalDonorsCount" class="text-3xl font-bold text-red-600">0</h3>
+                        </div>
+                        <span class="material-icons text-red-600" style="font-size: 40px;">group</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm mb-1">Total Donations</p>
+                            <h3 id="totalDonationsCount" class="text-3xl font-bold text-red-600">0</h3>
+                        </div>
+                        <span class="material-icons text-red-600" style="font-size: 40px;">volunteer_activism</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm mb-1">Verified Donors</p>
+                            <h3 id="verifiedDonorsCount" class="text-3xl font-bold text-green-600">0</h3>
+                        </div>
+                        <span class="material-icons text-green-600" style="font-size: 40px;">verified</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card bg-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm mb-1">Active Donors</p>
+                            <h3 id="activeDonorsCount" class="text-3xl font-bold text-blue-600">0</h3>
+                        </div>
+                        <span class="material-icons text-blue-600" style="font-size: 40px;">local_fire_department</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filter-card rounded-2xl p-6 mb-8 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="material-icons text-red-600">filter_list</span>
+                    <h2 class="text-xl font-bold text-gray-800">Filter Leaderboard</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">City</label>
+                        <select id="cityFilter" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-red-600 focus:outline-none">
+                            <option value="">All Cities</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Blood Group</label>
+                        <select id="bloodGroupFilter" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-red-600 focus:outline-none">
+                            <option value="">All Blood Groups</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Time Range</label>
+                        <select id="timeRangeFilter" class="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-red-600 focus:outline-none">
+                            <option value="all_time">All Time</option>
+                            <option value="this_month">This Month</option>
+                            <option value="last_6_months">Last 6 Months</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button onclick="applyFilters()" class="mt-4 w-full md:w-auto gradient-red text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    <span class="material-icons">search</span>
+                    Apply Filters
+                </button>
+            </div>
+            
+            <!-- User Position Card -->
+            <div id="userPositionCard" class="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-400 rounded-2xl p-6 mb-8 shadow-lg" style="display: none;">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <span class="material-icons text-yellow-600" style="font-size: 48px;">star</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Your Position</h3>
+                            <p id="userPositionText" class="text-gray-600"></p>
+                        </div>
+                    </div>
+                    <div id="motivationText" class="text-right">
+                        <p class="text-sm text-gray-600 mb-1">To reach Top 10</p>
+                        <p class="text-2xl font-bold text-yellow-600" id="donationsNeeded">-- donations</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Top 3 Podium -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- 2nd Place -->
+                <div class="order-2 md:order-1">
+                    <div id="rank2Card" class="top-3-card rounded-2xl p-6 text-center shadow-xl rank-card">
+                        <div class="medal-icon mb-3">🥈</div>
+                        <div class="bg-white rounded-full w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                            <span class="material-icons text-gray-400" style="font-size: 48px;">person</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-1">--</h3>
+                        <p class="text-sm text-gray-600 mb-2"><span class="material-icons text-xs">bloodtype</span> --</p>
+                        <p class="text-sm text-gray-600 mb-3"><span class="material-icons text-xs">location_on</span> --</p>
+                        <div class="bg-red-600 text-white px-4 py-2 rounded-lg mb-2">
+                            <p class="text-2xl font-bold">-- donations</p>
+                        </div>
+                        <div class="badge-hero text-white px-3 py-1 rounded-full text-sm font-semibold inline-flex items-center gap-1">
+                            <span class="material-icons text-sm">military_tech</span>
+                            <span>--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 1st Place -->
+                <div class="order-1 md:order-2">
+                    <div id="rank1Card" class="top-3-card rounded-2xl p-6 text-center shadow-2xl rank-card transform md:scale-110">
+                        <div class="medal-icon mb-3">🥇</div>
+                        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full w-28 h-28 mx-auto mb-4 flex items-center justify-center border-4 border-white shadow-lg">
+                            <span class="material-icons text-white" style="font-size: 56px;">person</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-1">--</h3>
+                        <p class="text-sm text-gray-600 mb-2"><span class="material-icons text-xs">bloodtype</span> --</p>
+                        <p class="text-sm text-gray-600 mb-3"><span class="material-icons text-xs">location_on</span> --</p>
+                        <div class="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-3 rounded-lg mb-2">
+                            <p class="text-3xl font-bold">-- donations</p>
+                        </div>
+                        <div class="badge-hero text-white px-4 py-2 rounded-full text-sm font-semibold inline-flex items-center gap-1">
+                            <span class="material-icons">military_tech</span>
+                            <span>--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 3rd Place -->
+                <div class="order-3">
+                    <div id="rank3Card" class="top-3-card rounded-2xl p-6 text-center shadow-xl rank-card">
+                        <div class="medal-icon mb-3">🥉</div>
+                        <div class="bg-white rounded-full w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                            <span class="material-icons text-gray-400" style="font-size: 48px;">person</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-1">--</h3>
+                        <p class="text-sm text-gray-600 mb-2"><span class="material-icons text-xs">bloodtype</span> --</p>
+                        <p class="text-sm text-gray-600 mb-3"><span class="material-icons text-xs">location_on</span> --</p>
+                        <div class="bg-red-600 text-white px-4 py-2 rounded-lg mb-2">
+                            <p class="text-2xl font-bold">-- donations</p>
+                        </div>
+                        <div class="badge-hero text-white px-3 py-1 rounded-full text-sm font-semibold inline-flex items-center gap-1">
+                            <span class="material-icons text-sm">military_tech</span>
+                            <span>--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Full Leaderboard Table -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="material-icons text-red-600" style="font-size: 32px;">leaderboard</span>
+                    <h2 class="text-2xl font-bold text-gray-800">Complete Rankings</h2>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b-2 border-gray-200">
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Rank</th>
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Donor Name</th>
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Blood Group</th>
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">City</th>
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Donations</th>
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Points</th>
+                                <th class="px-4 py-3 text-left text-sm font-bold text-gray-700">Badge</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardTableBody">
+                            <!-- Loading state -->
+                            <tr>
+                                <td colspan="7" class="px-4 py-8 text-center">
+                                    <div class="flex items-center justify-center gap-3">
+                                        <div class="animate-spin rounded-full h-8 w-8 border-4 border-red-600 border-t-transparent"></div>
+                                        <span class="text-gray-600">Loading leaderboard...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Monthly Growth Chart -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-icons text-red-600">trending_up</span>
+                        <h2 class="text-xl font-bold text-gray-800">Monthly Growth</h2>
+                    </div>
+                    <canvas id="monthlyGrowthChart" height="200"></canvas>
+                </div>
+                
+                <!-- Hall of Fame -->
+                <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl shadow-lg p-6 border-2 border-yellow-300">
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-icons text-yellow-600" style="font-size: 32px;">emoji_events</span>
+                        <h2 class="text-xl font-bold text-gray-800">Hall of Fame</h2>
+                    </div>
+                    <div id="hallOfFameList" class="space-y-3">
+                        <!-- Hall of Fame items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+    
+    <script>
+        let leaderboardData = [];
+        let currentFilters = { city: '', bloodGroup: '', timeRange: 'all_time' };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFilterOptions();
+            loadLeaderboardStats();
+            loadLeaderboard();
+            loadHallOfFame();
+            loadMonthlyGrowth();
+        });
+        
+        // Load filter options
+        async function loadFilterOptions() {
+            try {
+                const response = await fetch('/user/api/leaderboard/filters');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const cities = result.data.cities;
+                    const cityFilter = document.getElementById('cityFilter');
+                    
+                    cities.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city;
+                        option.textContent = city;
+                        cityFilter.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading filters:', error);
+            }
+        }
+        
+        // Load statistics
+        async function loadLeaderboardStats() {
+            try {
+                const response = await fetch('/user/api/leaderboard/stats');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stats = result.data;
+                    document.getElementById('totalDonorsCount').textContent = stats.totalDonors || 0;
+                    document.getElementById('totalDonationsCount').textContent = stats.totalDonations || 0;
+                    document.getElementById('verifiedDonorsCount').textContent = stats.verifiedDonors || 0;
+                    document.getElementById('activeDonorsCount').textContent = stats.activeDonors || 0;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load leaderboard
+        async function loadLeaderboard() {
+            try {
+                const params = new URLSearchParams(currentFilters);
+                const response = await fetch('/user/api/leaderboard/data?' + params);
+                const result = await response.json();
+                
+                if (result.success) {
+                    leaderboardData = result.data.topDonors;
+                    displayLeaderboard(leaderboardData);
+                    displayUserPosition(result.data.userPosition);
+                }
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+            }
+        }
+        
+        // Display leaderboard
+        function displayLeaderboard(donors) {
+            // Update top 3
+            if (donors.length >= 1) updatePodiumCard('rank1Card', donors[0]);
+            if (donors.length >= 2) updatePodiumCard('rank2Card', donors[1]);
+            if (donors.length >= 3) updatePodiumCard('rank3Card', donors[2]);
+            
+            // Update table
+            const tbody = document.getElementById('leaderboardTableBody');
+            tbody.innerHTML = '';
+            
+            donors.forEach((donor, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-gray-50 transition-colors';
+                
+                const badgeClass = getBadgeClass(donor.badge);
+                
+                row.innerHTML = `
+                    <td class="px-4 py-4">
+                        <span class="text-2xl">${donor.rankIcon || ''}</span>
+                        <span class="text-lg font-bold text-gray-800 ml-2">#${donor.rank}</span>
+                    </td>
+                    <td class="px-4 py-4 font-semibold text-gray-800">${donor.name}</td>
+                    <td class="px-4 py-4">
+                        <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm font-semibold">
+                            ${donor.bloodGroup}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 text-gray-600">${donor.city}</td>
+                    <td class="px-4 py-4 font-bold text-red-600">${donor.totalDonations}</td>
+                    <td class="px-4 py-4 font-bold text-gray-800">${donor.points}</td>
+                    <td class="px-4 py-4">
+                        <span class="${badgeClass} text-white px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1">
+                            <span class="material-icons text-sm">${donor.badgeIcon}</span>
+                            ${donor.badge}
+                        </span>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Update podium card
+        function updatePodiumCard(cardId, donor) {
+            const card = document.getElementById(cardId);
+            if (!donor) return;
+            
+            const nameElement = card.querySelector('h3') || card.querySelector('h2');
+            const bloodGroupElement = card.querySelectorAll('p')[0];
+            const cityElement = card.querySelectorAll('p')[1];
+            const donationsElement = card.querySelector('.bg-red-600 p') || card.querySelector('.bg-gradient-to-r p');
+            const badgeElement = card.querySelector('.badge-hero span:last-child');
+            
+            if (nameElement) nameElement.textContent = donor.name;
+            if (bloodGroupElement) bloodGroupElement.innerHTML = `<span class="material-icons text-xs">bloodtype</span> ${donor.bloodGroup}`;
+            if (cityElement) cityElement.innerHTML = `<span class="material-icons text-xs">location_on</span> ${donor.city}`;
+            if (donationsElement) donationsElement.textContent = `${donor.totalDonations} donations`;
+            if (badgeElement) badgeElement.textContent = donor.badge;
+        }
+        
+        // Display user position
+        function displayUserPosition(position) {
+            if (!position || position.notFound) {
+                document.getElementById('userRankDisplay').textContent = 'N/A';
+                return;
+            }
+            
+            document.getElementById('userRankDisplay').textContent = '#' + position.rank;
+            
+            const card = document.getElementById('userPositionCard');
+            card.style.display = 'block';
+            
+            const positionText = document.getElementById('userPositionText');
+            positionText.textContent = `You are ranked #${position.rank} out of ${position.totalDonors} donors`;
+            
+            if (position.inTop10) {
+                document.getElementById('motivationText').innerHTML = `
+                    <p class="text-lg font-bold text-green-600">🎉 You're in Top 10!</p>
+                `;
+            } else if (position.donationsToTop10) {
+                document.getElementById('donationsNeeded').textContent = position.donationsToTop10 + ' donations';
+            }
+        }
+        
+        // Get badge class
+        function getBadgeClass(badge) {
+            if (badge.includes('Hero')) return 'badge-hero';
+            if (badge.includes('Life Saver')) return 'badge-lifesaver';
+            if (badge.includes('Active')) return 'badge-active';
+            if (badge.includes('Verified')) return 'badge-verified';
+            return 'bg-gray-500';
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            currentFilters.city = document.getElementById('cityFilter').value;
+            currentFilters.bloodGroup = document.getElementById('bloodGroupFilter').value;
+            currentFilters.timeRange = document.getElementById('timeRangeFilter').value;
+            
+            loadLeaderboard();
+        }
+        
+        // Load Hall of Fame
+        async function loadHallOfFame() {
+            try {
+                const response = await fetch('/user/api/leaderboard/hall-of-fame?limit=5');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const container = document.getElementById('hallOfFameList');
+                    container.innerHTML = '';
+                    
+                    result.data.forEach((donor, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'bg-white rounded-lg p-4 flex items-center gap-4 shadow-md';
+                        item.innerHTML = `
+                            <div class="text-3xl">${index === 0 ? '👑' : '⭐'}</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-gray-800">${donor.name}</h4>
+                                <p class="text-sm text-gray-600">${donor.city} • ${donor.bloodGroup}</p>
+                                <p class="text-xs text-gray-500">${donor.livesSaved} lives saved</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-red-600">${donor.totalDonations}</p>
+                                <p class="text-xs text-gray-500">donations</p>
+                            </div>
+                        `;
+                        container.appendChild(item);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading Hall of Fame:', error);
+            }
+        }
+        
+        // Load monthly growth chart
+        async function loadMonthlyGrowth() {
+            try {
+                const response = await fetch('/user/api/leaderboard/monthly-growth');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const ctx = document.getElementById('monthlyGrowthChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: result.data.months,
+                            datasets: [{
+                                label: 'Donations',
+                                data: result.data.donations,
+                                borderColor: '#dc2626',
+                                backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                pointBackgroundColor: '#dc2626',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                                pointRadius: 5
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading monthly growth:', error);
+            }
+        }
+    </script>
+</body>
+</html>

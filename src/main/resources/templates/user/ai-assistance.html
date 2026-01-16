@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Donation AI Assistant - Life Saver BD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html, body { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); height: 100vh; overflow: hidden; }
+        main { margin-top: 70px; padding: 20px; height: calc(100vh - 70px); overflow: hidden; }
+        .ai-container { max-width: 1400px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; gap: 20px; }
+        .ai-header { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border-radius: 20px; padding: 30px; color: white; box-shadow: 0 10px 30px rgba(220, 38, 38, 0.3); }
+        .ai-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
+        .ai-header h1 .material-icons { font-size: 2.5rem; background: rgba(255, 255, 255, 0.2); padding: 10px; border-radius: 15px; }
+        .ai-header p { font-size: 1rem; opacity: 0.95; }
+        .chat-container { flex: 1; background: white; border-radius: 20px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; overflow: hidden; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 25px; display: flex; flex-direction: column; gap: 20px; }
+        .chat-messages::-webkit-scrollbar { width: 8px; }
+        .chat-messages::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #dc2626; border-radius: 10px; }
+        .message { display: flex; gap: 12px; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message.user { flex-direction: row-reverse; }
+        .message-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .message.ai .message-avatar { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: white; }
+        .message.user .message-avatar { background: #10b981; color: white; }
+        .message-avatar .material-icons { font-size: 24px; }
+        .message-content { max-width: 70%; padding: 15px 20px; border-radius: 18px; line-height: 1.6; word-wrap: break-word; }
+        .message.ai .message-content { background: #f3f4f6; border-bottom-left-radius: 4px; color: #1f2937; }
+        .message.user .message-content { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border-bottom-right-radius: 4px; color: white; }
+        .typing-indicator { display: none; gap: 12px; }
+        .typing-indicator.active { display: flex; }
+        .typing-dots { background: #f3f4f6; padding: 15px 20px; border-radius: 18px; border-bottom-left-radius: 4px; display: flex; gap: 6px; }
+        .typing-dots span { width: 8px; height: 8px; background: #dc2626; border-radius: 50%; animation: typing 1.4s infinite; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+        .chat-input-container { padding: 20px 25px; background: #f9fafb; border-top: 1px solid #e5e7eb; }
+        .chat-input-wrapper { display: flex; gap: 12px; align-items: flex-end; }
+        .chat-input { flex: 1; background: white; border: 2px solid #e5e7eb; border-radius: 25px; padding: 12px 20px; font-size: 0.95rem; resize: none; max-height: 120px; transition: border-color 0.2s ease; }
+        .chat-input:focus { outline: none; border-color: #dc2626; }
+        .send-button { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; flex-shrink: 0; }
+        .send-button:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 5px 15px rgba(220, 38, 38, 0.4); }
+        .send-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .send-button .material-icons { font-size: 24px; }
+        .welcome-message { text-align: center; padding: 40px 20px; color: #6b7280; }
+        .welcome-message .material-icons { font-size: 80px; color: #dc2626; margin-bottom: 20px; }
+        .welcome-message h3 { font-size: 1.5rem; font-weight: 600; color: #1f2937; margin-bottom: 10px; }
+        .welcome-message p { font-size: 1rem; margin-bottom: 30px; }
+        .quick-prompts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; max-width: 1000px; margin: 0 auto; }
+        .quick-prompt { background: white; border: 2px solid #fee2e2; border-radius: 15px; padding: 20px; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+        .quick-prompt:hover { border-color: #dc2626; box-shadow: 0 5px 15px rgba(220, 38, 38, 0.2); transform: translateY(-2px); }
+        .quick-prompt .material-icons { font-size: 28px; color: #dc2626; margin-bottom: 10px; }
+        .quick-prompt h4 { font-size: 1rem; font-weight: 600; color: #1f2937; margin-bottom: 5px; }
+        .quick-prompt p { font-size: 0.85rem; color: #6b7280; margin: 0; }
+        @media (max-width: 768px) {
+            main { padding: 10px; }
+            .ai-header { padding: 20px; border-radius: 15px; }
+            .ai-header h1 { font-size: 1.5rem; flex-direction: column; gap: 10px; }
+            .ai-header h1 .material-icons { font-size: 2rem; }
+            .ai-header p { font-size: 0.9rem; }
+            .chat-messages { padding: 15px; }
+            .message-content { max-width: 85%; }
+            .quick-prompts { grid-template-columns: 1fr; }
+            .welcome-message { padding: 30px 15px; }
+            .welcome-message .material-icons { font-size: 60px; }
+            .welcome-message h3 { font-size: 1.25rem; }
+            .chat-input-container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <main class="main-content">
+        <div class="ai-container">
+            <div class="ai-header">
+                <h1><span class="material-icons">psychology</span>Blood Donation AI Assistant</h1>
+                <p>Ask me anything about blood donation, health requirements, and how to save lives</p>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message" id="welcomeMessage">
+                        <span class="material-icons">bloodtype</span>
+                        <h3>Welcome to Blood Donation AI Assistant!</h3>
+                        <p>I can help you with questions about blood donation, eligibility, health tips, and more.</p>
+                        
+                        <div class="quick-prompts">
+                            <div class="quick-prompt" onclick="sendQuickPrompt('What are the benefits of blood donation?')">
+                                <span class="material-icons">favorite</span>
+                                <h4>Benefits of Donation</h4>
+                                <p>Learn health benefits for donors</p>
+                            </div>
+                            <div class="quick-prompt" onclick="sendQuickPrompt('Who can donate blood?')">
+                                <span class="material-icons">person_check</span>
+                                <h4>Eligibility Criteria</h4>
+                                <p>Check donation requirements</p>
+                            </div>
+                            <div class="quick-prompt" onclick="sendQuickPrompt('How often can I donate blood?')">
+                                <span class="material-icons">schedule</span>
+                                <h4>Donation Frequency</h4>
+                                <p>Learn about safe intervals</p>
+                            </div>
+                            <div class="quick-prompt" onclick="sendQuickPrompt('What should I do before donating blood?')">
+                                <span class="material-icons">checklist</span>
+                                <h4>Pre-Donation Tips</h4>
+                                <p>Preparation guidelines</p>
+                            </div>
+                            <div class="quick-prompt" onclick="sendQuickPrompt('What are the different blood types?')">
+                                <span class="material-icons">science</span>
+                                <h4>Blood Types</h4>
+                                <p>Understanding blood groups</p>
+                            </div>
+                            <div class="quick-prompt" onclick="sendQuickPrompt('What happens during blood donation?')">
+                                <span class="material-icons">local_hospital</span>
+                                <h4>Donation Process</h4>
+                                <p>Step-by-step explanation</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message typing-indicator" id="typingIndicator">
+                        <div class="message-avatar"><span class="material-icons">smart_toy</span></div>
+                        <div class="typing-dots"><span></span><span></span><span></span></div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea id="chatInput" class="chat-input" placeholder="Ask me anything about blood donation..." rows="1" onkeydown="handleKeyPress(event)"></textarea>
+                        <button class="send-button" id="sendButton" onclick="sendMessage()"><span class="material-icons">send</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        const knowledgeBase = {
+            "benefits": "Blood donation offers numerous health benefits:\n\n1) **Reduces Heart Disease Risk** - Donating blood helps reduce excess iron in your body, which decreases the risk of heart disease and heart attacks.\n\n2) **Burns Calories** - You burn approximately 650 calories per donation, helping with weight management.\n\n3) **Free Health Screening** - Get free tests for blood pressure, hemoglobin levels, and infectious diseases like HIV, Hepatitis B/C.\n\n4) **Stimulates New Blood Cell Production** - Your body regenerates new blood cells, keeping you healthier.\n\n5) **Saves Lives** - One donation can save up to 3 lives! You get emotional satisfaction from helping others.\n\n6) **Reduces Cancer Risk** - Regular blood donation may lower the risk of certain cancers by maintaining healthy iron levels.",
+            
+            "eligibility": "To be eligible to donate blood, you must meet these criteria:\n\n**Age:** 18-65 years old (16-17 with parental consent)\n\n**Weight:** At least 50 kg (110 lbs)\n\n**Health:** Be in good overall health with no active infections\n\n**Hemoglobin:** Level of at least 12.5 g/dL for women, 13.5 g/dL for men\n\n**Last Donation:** Must be at least 3 months (56 days) since last whole blood donation\n\n**Tattoos/Piercings:** None in the last 6 months\n\n**No Infectious Diseases:** Free from HIV, Hepatitis B/C, malaria, syphilis\n\n**Medications:** Not on certain medications (discuss with staff)\n\n**Pregnancy:** Not pregnant or breastfeeding",
+            
+            "frequency": "Blood donation frequency depends on the type:\n\n**Whole Blood Donation:**\n- Every 56 days (8 weeks)\n- Maximum 6 times per year\n- Most common type of donation\n\n**Plasma Donation:**\n- Every 28 days (4 weeks)\n- Up to 13 times per year\n- Plasma replenishes quickly\n\n**Platelet Donation:**\n- Every 7 days\n- Up to 24 times per year\n- Platelets regenerate fast\n\n**Recovery Time:**\n- Plasma: 24-48 hours\n- Red Blood Cells: 4-6 weeks\n- Volume: Replaced within 24 hours\n\nAlways follow your donation center's specific guidelines and listen to your body.",
+            
+            "preparation": "Before donating blood, follow these preparation tips:\n\n**Night Before:**\n- Get 7-8 hours of quality sleep\n- Stay well-hydrated\n- Avoid alcohol\n\n**Day of Donation:**\n- Eat a healthy, iron-rich meal (spinach, red meat, beans, lentils)\n- Drink 16 oz of water 2 hours before\n- Avoid fatty foods\n- Wear comfortable clothing with sleeves that roll up easily\n\n**What to Bring:**\n- Valid photo ID\n- Donor card (if you have one)\n- List of current medications\n\n**Avoid:**\n- Aspirin 48 hours before\n- Heavy exercise before donation\n- Smoking 2 hours before\n\n**Tip:** Eating foods rich in Vitamin C helps iron absorption!",
+            
+            "blood_types": "There are 8 main blood types determined by ABO system and Rh factor:\n\n**Common Types:**\n• **O+ (37%)** - Most common, can donate to all positive types\n• **A+ (35%)** - Second most common\n• **B+ (9%)** - Can donate to B+ and AB+\n• **AB+ (4%)** - Universal recipient (can receive from all)\n\n**Rare Types:**\n• **O- (7%)** - Universal donor (can give to all), highest demand\n• **A- (6%)** - Can donate to all A and AB types\n• **B- (2%)** - Rare, needed for B and AB types\n• **AB- (0.6%)** - Rarest blood type\n\n**Important Facts:**\n- Type O- is always in critical need\n- AB plasma is universal for plasma transfusions\n- Knowing your blood type is crucial for emergencies",
+            
+            "process": "The blood donation process is simple and safe:\n\n**Step 1: Registration (10 min)**\n- Fill out health questionnaire\n- Provide ID and contact information\n\n**Step 2: Mini Physical (5 min)**\n- Check blood pressure and pulse\n- Test hemoglobin levels\n- Brief health screening\n\n**Step 3: Donation (10-15 min)**\n- Sit comfortably or lie down\n- Area is cleaned and sterilized\n- Small needle inserted (just a quick pinch!)\n- About 450ml (1 pint) collected\n- You can read, use phone, or relax\n\n**Step 4: Recovery (10 min)**\n- Rest and have refreshments\n- Cookies, juice, and snacks provided\n- Receive donor sticker!\n\n**Total Time:** 45-60 minutes\n\nAll equipment is sterile and single-use!",
+            
+            "after_donation": "After donating blood, follow these post-donation care tips:\n\n**Immediately After:**\n- Rest for 10-15 minutes before leaving\n- Enjoy provided refreshments\n- Keep bandage on for 4-5 hours\n\n**First 24 Hours:**\n- Drink plenty of fluids (8-10 glasses of water)\n- Avoid alcohol for 24 hours\n- Avoid heavy lifting or strenuous exercise for 5 hours\n- Don't operate heavy machinery if feeling dizzy\n\n**Diet:**\n- Eat iron-rich foods (red meat, spinach, beans)\n- Take Vitamin C to help iron absorption\n- Maintain regular balanced meals\n\n**If You Feel Dizzy:**\n- Sit or lie down immediately\n- Put head between knees or elevate feet\n- Drink water\n\n**Normal Side Effects:**\n- Light bruising at needle site\n- Temporary fatigue\n- These resolve within 24-48 hours",
+            
+            "safety": "Blood donation is extremely safe! Here's why:\n\n**Zero Risk of Disease Transmission:**\n- All needles are sterile and single-use\n- Opened in front of you and discarded after use\n- You CANNOT get any disease from donating blood\n\n**Professional Supervision:**\n- Trained medical staff present throughout\n- Strict safety protocols followed\n- Emergency equipment available\n\n**Minimal Blood Loss:**\n- Only 450ml donated (less than 10% of total blood)\n- Body replaces volume within 24 hours\n- Red cells fully restored in 4-6 weeks\n\n**Rare Side Effects:**\n- Dizziness: Less than 5% of donors\n- Bruising: Usually minor and temporary\n- Fainting: Very rare, staff trained to handle\n\n**Your Safety:**\n- Don't donate if unwell\n- Staff will screen you thoroughly\n- Can stop process anytime\n\nDonation centers follow strict health regulations!",
+            
+            "urgent_need": "Blood is constantly in urgent need because:\n\n**Why Always Needed:**\n- **Cannot be manufactured** - Only comes from donors\n- **Short shelf life** - Red cells: 35-42 days, Platelets: 5-7 days\n- **Continuous demand** - Someone needs blood every 2 seconds\n\n**Major Uses:**\n- Accident victims and trauma patients\n- Surgery patients\n- Cancer treatment\n- Childbirth complications\n- Chronic illnesses (sickle cell, thalassemia)\n- Organ transplants\n\n**Statistics:**\n- Only 3% of eligible donors actually donate\n- 1 in 7 hospital patients need blood\n- 40,000 units needed daily in US alone\n- Type O- in constant critical shortage\n\n**Every Donation Matters:**\n- 1 donation = up to 3 lives saved\n- Platelets must be transfused within 5 days\n- Cancer patients may need 8 units per week\n\nYour donation is literally a gift of life!",
+            
+            "myths": "Let's debunk common blood donation myths:\n\n**MYTH 1:** \"It hurts a lot\"\n**REALITY:** Just a quick pinch, similar to a vaccination. Most donors feel minimal discomfort.\n\n**MYTH 2:** \"It makes you weak\"\n**REALITY:** You lose less than 1 pint. Your body quickly recovers. Feeling tired is rare and temporary.\n\n**MYTH 3:** \"You can get diseases\"\n**REALITY:** Impossible! All equipment is sterile and single-use. Zero risk of infection.\n\n**MYTH 4:** \"Takes too long\"\n**REALITY:** Total time is 45-60 minutes. Actual donation is just 10-15 minutes.\n\n**MYTH 5:** \"Only rare blood types are needed\"\n**REALITY:** All blood types are always needed. O- and AB plasma especially.\n\n**MYTH 6:** \"I'm too old/young\"\n**REALITY:** If you're 18-65 and healthy, you can donate!\n\n**MYTH 7:** \"I'm on medication\"\n**REALITY:** Most medications are fine. Check with staff.\n\n**THE TRUTH:** Donation is safe, quick, and saves lives!"
+        };
+        
+        const chatInput = document.getElementById('chatInput');
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        function sendQuickPrompt(prompt) {
+            chatInput.value = prompt;
+            sendMessage();
+        }
+        
+        function sendMessage() {
+            const input = chatInput.value.trim();
+            if (!input) return;
+            
+            document.getElementById('welcomeMessage').style.display = 'none';
+            addMessage(input, 'user');
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            
+            showTypingIndicator();
+            document.getElementById('sendButton').disabled = true;
+            
+            setTimeout(() => {
+                const response = getAIResponse(input);
+                hideTypingIndicator();
+                addMessage(response, 'ai');
+                document.getElementById('sendButton').disabled = false;
+            }, 1500);
+        }
+        
+        function getAIResponse(question) {
+            const q = question.toLowerCase();
+            
+            if (q.includes('benefit') || q.includes('advantage') || q.includes('why donate')) {
+                return knowledgeBase.benefits;
+            } else if (q.includes('who can') || q.includes('eligib') || q.includes('requirement') || q.includes('qualify')) {
+                return knowledgeBase.eligibility;
+            } else if (q.includes('how often') || q.includes('frequency') || q.includes('how many times')) {
+                return knowledgeBase.frequency;
+            } else if (q.includes('before') || q.includes('preparation') || q.includes('prepare')) {
+                return knowledgeBase.preparation;
+            } else if (q.includes('blood type') || q.includes('blood group') || q.includes('different type')) {
+                return knowledgeBase.blood_types;
+            } else if (q.includes('process') || q.includes('procedure') || q.includes('what happen') || q.includes('how to donate')) {
+                return knowledgeBase.process;
+            } else if (q.includes('after') || q.includes('post donation') || q.includes('care')) {
+                return knowledgeBase.after_donation;
+            } else if (q.includes('safe') || q.includes('risk') || q.includes('side effect')) {
+                return knowledgeBase.safety;
+            } else if (q.includes('urgent') || q.includes('need') || q.includes('important')) {
+                return knowledgeBase.urgent_need;
+            } else if (q.includes('myth') || q.includes('misconception') || q.includes('false')) {
+                return knowledgeBase.myths;
+            } else {
+                return "I can help you with questions about:\n\n• Blood donation benefits\n• Eligibility criteria\n• Donation frequency\n• Preparation tips\n• Blood types\n• Donation process\n• Post-donation care\n• Safety concerns\n• Common myths\n\nPlease ask me something specific about blood donation!";
+            }
+        }
+        
+        function addMessage(content, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            avatarDiv.innerHTML = `<span class="material-icons">${sender === 'ai' ? 'smart_toy' : 'person'}</span>`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').classList.add('active');
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').classList.remove('active');
+        }
+    </script>
+</body>
+</html>

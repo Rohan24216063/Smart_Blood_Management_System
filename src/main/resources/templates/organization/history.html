@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity History - LifeSaverBD Organization</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/organization-layout.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f5e9 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 100px 30px 30px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(22, 163, 74, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin-bottom: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header .header-icon {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.15);
+            z-index: 0;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-section h5 {
+            color: #16a34a;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: #4b5563;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .btn-filter,
+        .btn-reset,
+        .btn-export {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-filter {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-reset {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .btn-reset:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Timeline Container */
+        .timeline-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .timeline-header h3 {
+            color: #111827;
+            font-weight: 700;
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .activity-count {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 60px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #16a34a 0%, #86efac 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .timeline-item:hover .timeline-content {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.15);
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            z-index: 2;
+        }
+
+        .timeline-icon.blood-donation {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+
+        .timeline-icon.campaign {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .timeline-icon.volunteer {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .timeline-icon.event {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .timeline-icon.donation {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+        }
+
+        .timeline-icon.achievement {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #f3f4f6;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 20px;
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-right: 10px solid #f3f4f6;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .activity-title {
+            color: #111827;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 0 0 5px 0;
+        }
+
+        .activity-category {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .category-donation {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .category-campaign {
+            background: #fffbeb;
+            color: #f59e0b;
+        }
+
+        .category-volunteer {
+            background: #f5f3ff;
+            color: #8b5cf6;
+        }
+
+        .category-event {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .category-achievement {
+            background: #fffbeb;
+            color: #fbbf24;
+        }
+
+        .activity-time {
+            color: #6b7280;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .activity-time i {
+            font-size: 16px;
+        }
+
+        .activity-description {
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .activity-meta {
+            display: flex;
+            gap: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .meta-item i {
+            color: #16a34a;
+            font-size: 16px;
+        }
+
+        .meta-item strong {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-state i {
+            font-size: 80px;
+            color: #d1d5db;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #6b7280;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        /* Load More Button */
+        .load-more-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-load-more {
+            background: white;
+            color: #16a34a;
+            border: 2px solid #16a34a;
+            padding: 12px 40px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-load-more:hover {
+            background: #16a34a;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 90px 15px 15px;
+            }
+
+            .page-header h1 {
+                font-size: 28px;
+            }
+
+            .page-header .header-icon {
+                font-size: 60px;
+                right: 20px;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn-filter,
+            .btn-reset,
+            .btn-export {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .timeline {
+                padding-left: 40px;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-icon {
+                left: -20px;
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .activity-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .activity-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<div th:replace="~{fragments/organization/organization_header :: organization_header}"></div>
+
+<!-- Sidebar -->
+<div th:replace="~{fragments/organization/organization_sidebar :: organization_sidebar}"></div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-history"></i> Activity History</h1>
+        <p>Track all activities, events, and milestones of your organization</p>
+        <i class="fas fa-clock header-icon"></i>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <h5><i class="fas fa-filter"></i> Filter Activities</h5>
+        <div class="filter-row">
+            <div class="filter-group">
+                <label>Activity Type</label>
+                <select id="activityType">
+                    <option value="">All Activities</option>
+                    <option value="donation">Blood Donations</option>
+                    <option value="campaign">Campaigns</option>
+                    <option value="volunteer">Volunteer Activities</option>
+                    <option value="event">Events</option>
+                    <option value="achievement">Achievements</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Date From</label>
+                <input type="date" id="dateFrom">
+            </div>
+            <div class="filter-group">
+                <label>Date To</label>
+                <input type="date" id="dateTo">
+            </div>
+            <div class="filter-actions">
+                <button class="btn-filter">
+                    <i class="fas fa-search"></i> Apply Filter
+                </button>
+                <button class="btn-reset">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+                <button class="btn-export">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Container -->
+    <div class="timeline-container">
+        <div class="timeline-header">
+            <h3>Recent Activities</h3>
+            <span class="activity-count">
+                <i class="fas fa-list"></i> 45 Activities
+            </span>
+        </div>
+
+        <div class="timeline">
+            <!-- Activity Item 1 - Blood Donation Drive -->
+            <div class="timeline-item">
+                <div class="timeline-icon blood-donation">
+                    <i class="fas fa-tint"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">Emergency Blood Donation Drive Completed</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>Today at 2:30 PM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-donation">Donation</span>
+                    </div>
+                    <p class="activity-description">
+                        Successfully organized an emergency blood donation camp at Dhaka Medical College Hospital. 
+                        Collected blood from 87 donors helping save multiple lives in critical situations.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            <span><strong>87</strong> Donors</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Dhaka Medical College</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-heart"></i>
+                            <span><strong>152</strong> Units Collected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 2 - Campaign Launch -->
+            <div class="timeline-item">
+                <div class="timeline-icon campaign">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">World Blood Donor Day Campaign Launched</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>Yesterday at 10:00 AM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-campaign">Campaign</span>
+                    </div>
+                    <p class="activity-description">
+                        Initiated a nationwide awareness campaign for World Blood Donor Day 2025. 
+                        The campaign aims to educate people about the importance of regular blood donation.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-eye"></i>
+                            <span><strong>15,234</strong> Reached</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-share-alt"></i>
+                            <span><strong>1,892</strong> Shares</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>30 Days Duration</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 3 - Volunteer Registration -->
+            <div class="timeline-item">
+                <div class="timeline-icon volunteer">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">New Volunteer Recruitment Program</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>2 days ago at 4:15 PM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-volunteer">Volunteer</span>
+                    </div>
+                    <p class="activity-description">
+                        Successfully recruited 45 new volunteers to support our blood donation initiatives. 
+                        Training sessions have been scheduled for next week.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-user-plus"></i>
+                            <span><strong>45</strong> New Volunteers</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-certificate"></i>
+                            <span>Training Scheduled</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-location-arrow"></i>
+                            <span>Dhaka, Chittagong, Sylhet</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 4 - Community Event -->
+            <div class="timeline-item">
+                <div class="timeline-icon event">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">Blood Donation Awareness Workshop</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>3 days ago at 11:00 AM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-event">Event</span>
+                    </div>
+                    <p class="activity-description">
+                        Hosted an educational workshop at Dhaka University focusing on blood donation myths and facts. 
+                        Engaged with over 200 students and faculty members.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            <span><strong>200+</strong> Attendees</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>3 Expert Speakers</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>4 Hours Duration</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 5 - Donation Achievement -->
+            <div class="timeline-item">
+                <div class="timeline-icon donation">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">Received Major Funding Support</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>5 days ago at 3:45 PM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-donation">Donation</span>
+                    </div>
+                    <p class="activity-description">
+                        Secured a significant grant from international health organizations to expand blood bank 
+                        facilities in rural areas of Bangladesh.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span><strong>৳5,00,000</strong> Granted</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-building"></i>
+                            <span>3 New Facilities</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>Rural Expansion</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 6 - Achievement Milestone -->
+            <div class="timeline-item">
+                <div class="timeline-icon achievement">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">Reached 10,000 Blood Donations Milestone</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>1 week ago at 6:00 PM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-achievement">Achievement</span>
+                    </div>
+                    <p class="activity-description">
+                        Celebrated a historic milestone as our organization successfully facilitated 10,000 blood 
+                        donations since inception. This achievement represents countless lives saved.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-star"></i>
+                            <span><strong>10,000</strong> Donations</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-heartbeat"></i>
+                            <span><strong>30,000+</strong> Lives Impacted</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>3 Years Journey</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 7 - Blood Donation -->
+            <div class="timeline-item">
+                <div class="timeline-icon blood-donation">
+                    <i class="fas fa-tint"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">Emergency Blood Supply to Hospitals</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>1 week ago at 1:20 PM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-donation">Donation</span>
+                    </div>
+                    <p class="activity-description">
+                        Responded to urgent requests from 5 hospitals across Dhaka for rare blood types. 
+                        Successfully delivered critical blood supplies within 2 hours.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-hospital"></i>
+                            <span><strong>5</strong> Hospitals</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-tint"></i>
+                            <span><strong>35</strong> Units Delivered</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>2 Hours Response</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Item 8 - Campaign -->
+            <div class="timeline-item">
+                <div class="timeline-icon campaign">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div class="timeline-content">
+                    <div class="activity-header">
+                        <div>
+                            <h4 class="activity-title">Social Media Blood Donor Challenge</h4>
+                            <div class="activity-time">
+                                <i class="far fa-clock"></i>
+                                <span>2 weeks ago at 9:30 AM</span>
+                            </div>
+                        </div>
+                        <span class="activity-category category-campaign">Campaign</span>
+                    </div>
+                    <p class="activity-description">
+                        Launched viral social media challenge encouraging people to donate blood and nominate friends. 
+                        The campaign went viral with amazing community participation.
+                    </p>
+                    <div class="activity-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-hashtag"></i>
+                            <span><strong>25,000+</strong> Posts</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            <span><strong>350+</strong> New Donors</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-fire"></i>
+                            <span>Trending Topic</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Load More Button -->
+        <div class="load-more-container">
+            <button class="btn-load-more">
+                <i class="fas fa-sync-alt"></i> Load More Activities
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/organization/organization_footer :: organization_footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Filter functionality
+    document.querySelector('.btn-filter').addEventListener('click', function() {
+        const activityType = document.getElementById('activityType').value;
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+        
+        console.log('Filtering:', { activityType, dateFrom, dateTo });
+        
+        // Show success message
+        alert('Filter applied successfully!\n\nActivity Type: ' + (activityType || 'All') + 
+              '\nDate From: ' + (dateFrom || 'Not specified') + 
+              '\nDate To: ' + (dateTo || 'Not specified'));
+    });
+
+    // Reset filter
+    document.querySelector('.btn-reset').addEventListener('click', function() {
+        document.getElementById('activityType').value = '';
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        console.log('Filters reset');
+    });
+
+    // Export functionality
+    document.querySelector('.btn-export').addEventListener('click', function() {
+        alert('Activity history export started!\n\nYour report will be downloaded as CSV file.');
+        console.log('Exporting activity history...');
+    });
+
+    // Load more functionality
+    document.querySelector('.btn-load-more').addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+        
+        setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-sync-alt"></i> Load More Activities';
+            alert('More activities loaded successfully!');
+        }, 1500);
+    });
+
+    // Add entrance animation to timeline items
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.timeline-item').forEach(item => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(20px)';
+        observer.observe(item);
+    });
+
+    console.log('✅ Activity History Page Loaded Successfully');
+    console.log('📊 Total Activities: 45');
+    console.log('🎯 Filter Options: Ready');
+</script>
+</body>
+</html>

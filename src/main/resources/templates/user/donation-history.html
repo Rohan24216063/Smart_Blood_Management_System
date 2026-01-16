@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf?.token}" th:if="${_csrf}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" th:if="${_csrf}"/>
+    <title>My Donation Journey - Life Saver BD</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    
+    <style>
+        body {
+            padding-top: 70px;
+        }
+        
+        .gradient-red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        .gradient-green {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+        .gradient-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .gradient-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        .gradient-purple {
+            background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+        
+        .stat-card:hover::before {
+            top: -100%;
+            right: -100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .donation-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #e5e7eb;
+            background: white;
+        }
+        
+        .donation-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-left-color: #dc2626;
+        }
+        
+        .badge-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.5)); }
+            50% { filter: drop-shadow(0 0 16px rgba(220, 38, 38, 0.8)); }
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .verified-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .pending-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #dc2626, #fca5a5, transparent);
+        }
+        
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background: #dc2626;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 4px #fee2e2;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .empty-state-icon {
+            font-size: 120px;
+            opacity: 0.3;
+            color: #dc2626;
+        }
+        
+        .insights-card {
+            transition: all 0.3s ease;
+        }
+        
+        .insights-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
+            
+            .hero-section {
+                padding: 1.5rem !important;
+            }
+            
+            .hero-section h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            .hero-section p {
+                font-size: 0.9rem !important;
+            }
+            
+            .hero-section .material-icons:first-child {
+                font-size: 48px !important;
+            }
+            
+            .hero-section .badge-box {
+                min-width: 100px !important;
+            }
+            
+            .stat-card {
+                padding: 1rem !important;
+            }
+            
+            .stat-card h3 {
+                font-size: 2rem !important;
+            }
+            
+            .stat-card .material-icons {
+                font-size: 36px !important;
+            }
+            
+            .donation-card {
+                padding: 1rem !important;
+            }
+            
+            .timeline-line {
+                left: 12px;
+            }
+            
+            .section-title {
+                font-size: 1.25rem !important;
+            }
+            
+            .insights-card {
+                padding: 0.75rem !important;
+            }
+            
+            .filter-btn {
+                padding: 0.5rem 0.75rem !important;
+                font-size: 0.75rem !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-section .material-icons:first-child {
+                font-size: 40px !important;
+            }
+            
+            .hero-section .badge-box .material-icons {
+                font-size: 32px !important;
+            }
+            
+            .stat-card {
+                padding: 0.85rem !important;
+            }
+            
+            .stat-card h3 {
+                font-size: 1.75rem !important;
+            }
+            
+            .stat-card p {
+                font-size: 0.7rem !important;
+            }
+            
+            .donation-card {
+                padding: 0.85rem !important;
+            }
+            
+            .donation-card h4 {
+                font-size: 0.95rem !important;
+            }
+            
+            .insights-card {
+                padding: 0.65rem !important;
+            }
+            
+            .insights-card .w-10 {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            
+            .insights-card .material-icons {
+                font-size: 16px !important;
+            }
+            
+            .filter-btn {
+                padding: 0.4rem 0.6rem !important;
+                font-size: 0.7rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <!-- Left Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <!-- Main Content -->
+    <main class="main-content" style="margin-left: 0; width: 100%; padding: 1.5rem;">
+        
+        <!-- Hero Section -->
+        <div class="hero-section gradient-red rounded-2xl p-6 md:p-8 mb-6 text-white shadow-2xl">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4 text-center md:text-left">
+                    <span class="material-icons badge-glow" style="font-size: 64px;">volunteer_activism</span>
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-bold mb-2 flex items-center justify-center md:justify-start gap-3 flex-wrap">
+                            My Donation Journey
+                            <span class="material-icons pulse-dot">favorite</span>
+                        </h1>
+                        <p class="text-base md:text-lg opacity-90">Your complete blood donation history and achievements</p>
+                    </div>
+                </div>
+                <div class="badge-box text-center bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm min-w-[120px]">
+                    <span class="material-icons" style="font-size: 48px;">emoji_events</span>
+                    <p class="text-base md:text-lg font-bold mt-2" id="currentLevel">Loading...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+            <!-- Total Donations -->
+            <div class="stat-card gradient-red text-white shadow-lg rounded-xl p-6 relative">
+                <div class="flex items-center justify-between relative z-10">
+                    <div>
+                        <p class="text-sm opacity-90 mb-1 flex items-center gap-1">
+                            <span class="material-icons" style="font-size: 18px;">bloodtype</span>
+                            Total Donations
+                        </p>
+                        <h3 class="text-4xl md:text-5xl font-bold" id="totalDonations">0</h3>
+                        <p class="text-xs mt-1 opacity-75">Times donated</p>
+                    </div>
+                    <span class="material-icons" style="font-size: 48px; opacity: 0.25;">water_drop</span>
+                </div>
+            </div>
+
+            <!-- Lives Saved -->
+            <div class="stat-card gradient-green text-white shadow-lg rounded-xl p-6 relative">
+                <div class="flex items-center justify-between relative z-10">
+                    <div>
+                        <p class="text-sm opacity-90 mb-1 flex items-center gap-1">
+                            <span class="material-icons" style="font-size: 18px;">favorite</span>
+                            Lives Saved
+                        </p>
+                        <h3 class="text-4xl md:text-5xl font-bold" id="livesSaved">0</h3>
+                        <p class="text-xs mt-1 opacity-75">People helped</p>
+                    </div>
+                    <span class="material-icons" style="font-size: 48px; opacity: 0.25;">health_and_safety</span>
+                </div>
+            </div>
+
+            <!-- Total Hospitals -->
+            <div class="stat-card gradient-gold text-white shadow-lg rounded-xl p-6 relative">
+                <div class="flex items-center justify-between relative z-10">
+                    <div>
+                        <p class="text-sm opacity-90 mb-1 flex items-center gap-1">
+                            <span class="material-icons" style="font-size: 18px;">local_hospital</span>
+                            Hospitals Visited
+                        </p>
+                        <h3 class="text-4xl md:text-5xl font-bold" id="totalHospitals">0</h3>
+                        <p class="text-xs mt-1 opacity-75">Unique locations</p>
+                    </div>
+                    <span class="material-icons" style="font-size: 48px; opacity: 0.25;">domain</span>
+                </div>
+            </div>
+
+            <!-- Next Eligible Date -->
+            <div class="stat-card gradient-blue text-white shadow-lg rounded-xl p-6 relative">
+                <div class="flex items-center justify-between relative z-10">
+                    <div class="w-full">
+                        <p class="text-sm opacity-90 mb-1 flex items-center gap-1">
+                            <span class="material-icons" style="font-size: 18px;">event</span>
+                            Next Eligible
+                        </p>
+                        <h3 class="text-lg md:text-xl font-bold break-words" id="nextEligibleDate">--</h3>
+                        <p class="text-xs mt-1 opacity-75">Donation date</p>
+                    </div>
+                    <span class="material-icons" style="font-size: 48px; opacity: 0.25;">calendar_today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Insights -->
+        <div class="bg-white rounded-xl shadow-md p-4 md:p-6 mb-6">
+            <h2 class="section-title text-xl md:text-2xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+                <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+                    <span class="material-icons text-white text-xl">psychology</span>
+                </div>
+                AI Smart Insights
+            </h2>
+            <div id="insightsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                <!-- Insights will be loaded here -->
+                <div class="insights-card bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <span class="material-icons text-white text-xl">hourglass_empty</span>
+                    </div>
+                    <div>
+                        <p class="text-gray-700 text-sm">Loading insights...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donation History Timeline -->
+        <div class="bg-white rounded-xl shadow-md p-4 md:p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
+                <h2 class="section-title text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center">
+                        <span class="material-icons text-white text-xl">history</span>
+                    </div>
+                    Donation History
+                </h2>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="filterRecords('all')" class="filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg bg-red-600 text-white font-semibold text-sm transition-all hover:bg-red-700">
+                        All
+                    </button>
+                    <button onclick="filterRecords('verified')" class="filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold text-sm transition-all hover:bg-gray-300">
+                        Verified
+                    </button>
+                    <button onclick="filterRecords('pending')" class="filter-btn flex-1 sm:flex-none px-4 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold text-sm transition-all hover:bg-gray-300">
+                        Pending
+                    </button>
+                </div>
+            </div>
+
+            <div id="donationRecords" class="space-y-4 relative">
+                <!-- Timeline line -->
+                <div class="timeline-line hidden md:block"></div>
+                
+                <!-- Records will be loaded here -->
+                <div class="empty-state">
+                    <span class="material-icons empty-state-icon">bloodtype</span>
+                    <h3 class="text-xl md:text-2xl font-bold text-gray-400 mb-2">Loading donation records...</h3>
+                    <p class="text-gray-500">Please wait while we fetch your donation history</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let allRecords = [];
+        let currentFilter = 'all';
+
+        // Load all data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+            loadInsights();
+            loadDonationRecords();
+        });
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/user/api/donation-history/statistics');
+                const data = await response.json();
+                
+                document.getElementById('totalDonations').textContent = data.totalDonations || 0;
+                document.getElementById('livesSaved').textContent = data.livesSaved || 0;
+                document.getElementById('totalHospitals').textContent = data.totalHospitals || 0;
+                document.getElementById('nextEligibleDate').textContent = formatDate(data.nextEligibleDate) || 'Now';
+                document.getElementById('currentLevel').textContent = data.currentLevel || 'Bronze Donor';
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load smart insights
+        async function loadInsights() {
+            try {
+                const response = await fetch('/user/api/donation-history/insights');
+                const insights = await response.json();
+                
+                const container = document.getElementById('insightsContainer');
+                
+                if (insights.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full insights-card bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-xl p-4 md:p-6 flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gray-400 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="material-icons text-white text-2xl">info</span>
+                            </div>
+                            <div>
+                                <p class="text-gray-700 text-sm md:text-base">Start your first blood donation! One donation can save 3 lives. 🩸</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = insights.map(insight => {
+                    const colorClass = insight.color || 'text-blue-600';
+                    const bgClass = colorClass.includes('red') ? 'from-red-50 to-red-100 border-red-200 bg-red-600' :
+                                   colorClass.includes('green') ? 'from-green-50 to-green-100 border-green-200 bg-green-600' :
+                                   colorClass.includes('blue') ? 'from-blue-50 to-blue-100 border-blue-200 bg-blue-600' :
+                                   colorClass.includes('purple') ? 'from-purple-50 to-purple-100 border-purple-200 bg-purple-600' :
+                                   'from-gray-50 to-gray-100 border-gray-200 bg-gray-600';
+                    
+                    return `
+                        <div class="insights-card bg-gradient-to-br ${bgClass.split('bg-')[0]} border rounded-xl p-4 flex items-start gap-3">
+                            <div class="w-10 h-10 ${bgClass.split(' ').pop()} rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="material-icons text-white text-xl">${insight.icon}</span>
+                            </div>
+                            <div>
+                                <p class="text-gray-700 text-sm leading-relaxed">${insight.text}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading insights:', error);
+            }
+        }
+
+        // Load donation records
+        async function loadDonationRecords() {
+            try {
+                const response = await fetch('/user/api/donation-history/records');
+                allRecords = await response.json();
+                
+                displayRecords(allRecords);
+            } catch (error) {
+                console.error('Error loading donation records:', error);
+                document.getElementById('donationRecords').innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons empty-state-icon">error_outline</span>
+                        <h3 class="text-xl md:text-2xl font-bold text-gray-400 mb-2">Error loading records</h3>
+                        <p class="text-gray-500">Please try refreshing the page</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display records
+        function displayRecords(records) {
+            const container = document.getElementById('donationRecords');
+            
+            if (records.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-icons empty-state-icon">bloodtype</span>
+                        <h3 class="text-xl md:text-2xl font-bold text-gray-400 mb-2">No Donation Records</h3>
+                        <p class="text-gray-500 mb-4">Start your first blood donation and save lives! 🩸</p>
+                        <a href="/user/blood-requests" class="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-all">
+                            <span class="material-icons">add</span>
+                            View Blood Requests
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '<div class="timeline-line hidden md:block"></div>' + records.map((record, index) => {
+                const isVerified = record.verified;
+                const statusBadge = isVerified 
+                    ? '<span class="verified-badge text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1"><span class="material-icons" style="font-size: 14px;">verified</span>Verified</span>'
+                    : '<span class="pending-badge text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1"><span class="material-icons" style="font-size: 14px;">hourglass_empty</span>Pending</span>';
+                
+                return `
+                    <div class="donation-card rounded-xl p-4 md:p-6 flex gap-4 relative" data-status="${record.status}">
+                        <div class="flex-shrink-0 hidden md:flex items-start pt-1">
+                            <div class="timeline-dot"></div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-col sm:flex-row justify-between items-start gap-3 mb-3">
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-base md:text-lg font-bold text-gray-800 mb-1 truncate">${record.hospitalName}</h4>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            
+                            <!-- Blood Recipient Highlight Card -->
+                            <div class="bg-gradient-to-r from-red-50 to-pink-50 border-l-4 border-red-500 rounded-lg p-3 md:p-4 mb-3 shadow-sm">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="material-icons text-red-600 text-xl pulse-dot">favorite</span>
+                                    <span class="text-xs md:text-sm font-bold text-red-700 uppercase tracking-wide">Blood Donated To</span>
+                                </div>
+                                <p class="text-lg md:text-xl font-bold text-gray-800 ml-8">
+                                    ${record.receiverName}
+                                </p>
+                            </div>
+                            
+                            <div class="flex flex-col gap-2 text-sm">
+                                <div class="flex items-center gap-2 text-gray-600">
+                                    <span class="material-icons text-gray-500" style="font-size: 18px;">location_on</span>
+                                    <span>${record.location}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-600">
+                                    <span class="material-icons text-red-600" style="font-size: 18px;">calendar_today</span>
+                                    <strong>${formatDate(record.donationDate)}</strong>
+                                </div>
+                            </div>
+                            
+                            ${record.requestId ? `
+                            <a href="/user/blood-requests?id=${record.requestId}" class="inline-flex items-center gap-1 mt-3 text-sm text-blue-600 hover:text-blue-800 font-semibold transition-colors">
+                                <span class="material-icons" style="font-size: 16px;">open_in_new</span>
+                                View Request Details →
+                            </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter records
+        function filterRecords(filter) {
+            currentFilter = filter;
+            
+            // Update button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-red-600', 'text-white', 'hover:bg-red-700');
+                btn.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            event.target.classList.add('bg-red-600', 'text-white', 'hover:bg-red-700');
+            
+            // Filter records
+            let filtered = allRecords;
+            if (filter === 'verified') {
+                filtered = allRecords.filter(r => r.verified);
+            } else if (filter === 'pending') {
+                filtered = allRecords.filter(r => !r.verified);
+            }
+            
+            displayRecords(filtered);
+        }
+
+        // Format date to English
+        function formatDate(dateString) {
+            if (!dateString) return 'No date';
+            
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+    </script>
+
+</body>
+</html>

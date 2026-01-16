@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connected - Organization Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Organization Layout CSS (Shared styles) -->
+    <link rel="stylesheet" th:href="@{/css/organization-layout.css}">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f9fafb;
+            overflow-x: hidden;
+        }
+        
+        .main-container {
+            margin-top: 70px;
+            display: block;
+            min-height: calc(100vh - 70px);
+            position: relative;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            min-height: calc(100vh - 70px);
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Page Header - Green Theme for Organization */
+        .page-header {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 8px 24px rgba(22, 163, 74, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .page-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .page-header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .page-header h1 .material-icons {
+            font-size: 38px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        /* Connection Stats */
+        .connection-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s ease;
+            border: 1px solid #f3f4f6;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border-color: #e5e7eb;
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon.users {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .stat-icon.hospitals {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+        }
+
+        .stat-icon.organizations {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+        }
+
+        .stat-info h3 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* Filter Tabs - Green Theme */
+        .filter-tabs {
+            background: white;
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+            border: 1px solid #f3f4f6;
+        }
+
+        .filter-tab {
+            flex: 1;
+            min-width: 160px;
+            padding: 14px 22px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .filter-tab:hover {
+            background: #f9fafb;
+            color: #374151;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
+        }
+        
+        .filter-tab .material-icons {
+            font-size: 20px;
+        }
+
+        /* Search and Filter Bar */
+        .search-filter-bar {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid #f3f4f6;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px 14px 48px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.1);
+            background: white;
+        }
+
+        .search-box .material-icons {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 22px;
+        }
+
+        .filter-dropdown {
+            padding: 14px 22px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: #16a34a;
+            background: white;
+        }
+        
+        .filter-dropdown:hover {
+            border-color: #d1d5db;
+        }
+
+        /* Connections Grid */
+        .connections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        /* Connection Card */
+        .connection-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #f3f4f6;
+        }
+
+        .connection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #16a34a, #15803d);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .connection-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+            border-color: #e5e7eb;
+        }
+
+        .connection-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .connection-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .connection-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+        }
+
+        .connection-avatar.user {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .connection-avatar.hospital {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+        }
+
+        .connection-avatar.organization {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+        }
+
+        .connection-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .connection-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .verified-badge {
+            color: #3b82f6;
+            font-size: 18px;
+        }
+
+        .connection-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .connection-type.user {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .connection-type.hospital {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .connection-type.organization {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .connection-type .material-icons {
+            font-size: 14px;
+        }
+
+        .connection-meta {
+            display: flex;
+            gap: 14px;
+            color: #6b7280;
+            font-size: 13px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .connection-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+        }
+
+        .connection-meta .material-icons {
+            font-size: 17px;
+        }
+
+        .connection-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: white;
+            color: #6b7280;
+            border: 2px solid #e5e7eb;
+        }
+
+        .action-btn.secondary:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: #374151;
+        }
+        
+        .action-btn .material-icons {
+            font-size: 18px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid #f3f4f6;
+        }
+
+        .empty-state .material-icons {
+            font-size: 90px;
+            color: #e5e7eb;
+            margin-bottom: 24px;
+        }
+
+        .empty-state h3 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            color: #6b7280;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .empty-state .action-btn {
+            max-width: 320px;
+            margin: 0 auto;
+            padding: 14px 24px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .connection-stats {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            }
+            
+            .connections-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .connection-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .connections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-filter-bar {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+            
+            .page-header h1 {
+                font-size: 26px;
+            }
+            
+            .filter-tabs {
+                gap: 8px;
+            }
+            
+            .filter-tab {
+                min-width: 120px;
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Fragment -->
+    <div th:replace="~{fragments/organization/organization_header :: organization_header}"></div>
+
+    <div class="main-container">
+        <!-- Sidebar Fragment -->
+        <div th:replace="~{fragments/organization/organization_sidebar :: organization_sidebar}"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="page-header-content">
+                    <h1>
+                        <span class="material-icons">people</span>
+                        Connected Network
+                    </h1>
+                    <p>Manage your connections with users, hospitals, and organizations</p>
+                </div>
+            </div>
+
+            <!-- Connection Stats -->
+            <div class="connection-stats">
+                <div class="stat-card">
+                    <div class="stat-icon users">
+                        <span class="material-icons">person</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3 th:text="${connectedUsers != null ? connectedUsers : 0}">0</h3>
+                        <p>Connected Users</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon hospitals">
+                        <span class="material-icons">local_hospital</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3 th:text="${connectedHospitals != null ? connectedHospitals : 0}">0</h3>
+                        <p>Connected Hospitals</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon organizations">
+                        <span class="material-icons">business</span>
+                    </div>
+                    <div class="stat-info">
+                        <h3 th:text="${connectedOrganizations != null ? connectedOrganizations : 0}">0</h3>
+                        <p>Connected Organizations</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggestions Section -->
+            <div th:if="${suggestedUsers != null and !suggestedUsers.isEmpty()} or ${suggestedHospitals != null and !suggestedHospitals.isEmpty()} or ${suggestedOrganizations != null and !suggestedOrganizations.isEmpty()}">
+                <h2 style="font-size: 22px; font-weight: 700; color: #1f2937; margin-bottom: 20px; margin-top: 10px;">
+                    <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">person_add</span>
+                    Suggestions
+                </h2>
+                
+                <div class="connections-grid" style="margin-bottom: 40px;">
+                    <!-- Suggested Users -->
+                    <div class="connection-card" data-type="user" th:each="user : ${suggestedUsers}">
+                        <div class="connection-header">
+                            <div class="connection-avatar user">
+                                <span class="material-icons">person</span>
+                            </div>
+                            <div class="connection-info">
+                                <div class="connection-name" th:text="${user.name}">User Name</div>
+                                <div class="connection-type user">
+                                    <span class="material-icons">person</span>
+                                    Blood Donor
+                                </div>
+                                <div class="connection-meta">
+                                    <span><span class="material-icons">location_on</span> <span th:text="${user.address}">Location</span></span>
+                                    <span><span class="material-icons">bloodtype</span> <span th:text="${user.bloodGroup}">Blood Group</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="connection-actions">
+                            <button class="action-btn primary" th:onclick="'sendConnectionRequest(' + ${user.id} + ', \'USER\')'">
+                                <span class="material-icons">person_add</span>
+                                Connect
+                            </button>
+                            <button class="action-btn secondary">
+                                <span class="material-icons">visibility</span>
+                                View Profile
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Hospitals -->
+                    <div class="connection-card" data-type="hospital" th:each="hospital : ${suggestedHospitals}">
+                        <div class="connection-header">
+                            <div class="connection-avatar hospital">
+                                <span class="material-icons">local_hospital</span>
+                            </div>
+                            <div class="connection-info">
+                                <div class="connection-name" th:text="${hospital.hospitalName}">Hospital Name</div>
+                                <div class="connection-type hospital">
+                                    <span class="material-icons">local_hospital</span>
+                                    Hospital
+                                </div>
+                                <div class="connection-meta">
+                                    <span><span class="material-icons">location_on</span> <span th:text="${hospital.location}">Location</span></span>
+                                    <span><span class="material-icons">phone</span> <span th:text="${hospital.phoneNumber}">Phone</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="connection-actions">
+                            <button class="action-btn primary" th:onclick="'sendConnectionRequest(' + ${hospital.id} + ', \'HOSPITAL\')'">
+                                <span class="material-icons">person_add</span>
+                                Connect
+                            </button>
+                            <button class="action-btn secondary">
+                                <span class="material-icons">visibility</span>
+                                View Profile
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Organizations -->
+                    <div class="connection-card" data-type="organization" th:each="org : ${suggestedOrganizations}">
+                        <div class="connection-header">
+                            <div class="connection-avatar organization">
+                                <span class="material-icons">business</span>
+                            </div>
+                            <div class="connection-info">
+                                <div class="connection-name" th:text="${org.organizationName}">Organization Name</div>
+                                <div class="connection-type organization">
+                                    <span class="material-icons">business</span>
+                                    Organization
+                                </div>
+                                <div class="connection-meta">
+                                    <span><span class="material-icons">location_on</span> <span th:text="${org.district}">Location</span></span>
+                                    <span><span class="material-icons">phone</span> <span th:text="${org.organizationPhone}">Phone</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="connection-actions">
+                            <button class="action-btn primary" th:onclick="'sendConnectionRequest(' + ${org.id} + ', \'ORGANIZATION\')'">
+                                <span class="material-icons">person_add</span>
+                                Connect
+                            </button>
+                            <button class="action-btn secondary">
+                                <span class="material-icons">visibility</span>
+                                View Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <h2 style="font-size: 22px; font-weight: 700; color: #1f2937; margin-bottom: 20px; margin-top: 10px;">
+                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">link</span>
+                My Connections
+            </h2>
+            
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterConnections('all')">
+                    <span class="material-icons">people</span>
+                    All Connections
+                </button>
+                <button class="filter-tab" onclick="filterConnections('USER')">
+                    <span class="material-icons">person</span>
+                    Users
+                </button>
+                <button class="filter-tab" onclick="filterConnections('HOSPITAL')">
+                    <span class="material-icons">local_hospital</span>
+                    Hospitals
+                </button>
+                <button class="filter-tab" onclick="filterConnections('ORGANIZATION')">
+                    <span class="material-icons">business</span>
+                    Organizations
+                </button>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="search-filter-bar">
+                <div class="search-box">
+                    <span class="material-icons">search</span>
+                    <input type="text" placeholder="Search users, hospitals, organizations..." id="searchInput" onkeyup="searchConnections()">
+                </div>
+                <select class="filter-dropdown" onchange="sortConnections(this.value)">
+                    <option value="recent">Recently Connected</option>
+                    <option value="name">Name (A-Z)</option>
+                    <option value="location">Location</option>
+                </select>
+            </div>
+
+            <!-- Connections Grid -->
+            <div class="connections-grid" id="connectionsGrid">
+                <!-- Dynamic Connections from Database -->
+                <div class="connection-card" th:each="conn : ${connections}" th:attr="data-type=${conn.type}">
+                    <div class="connection-header">
+                        <div class="connection-avatar" th:classappend="${conn.type == 'USER' ? 'user' : (conn.type == 'HOSPITAL' ? 'hospital' : 'organization')}">
+                            <span class="material-icons" th:text="${conn.type == 'USER' ? 'person' : (conn.type == 'HOSPITAL' ? 'local_hospital' : 'business')}">person</span>
+                        </div>
+                        <div class="connection-info">
+                            <div class="connection-name" th:text="${conn.name}">Connection Name</div>
+                            <div class="connection-type" th:classappend="${conn.type == 'USER' ? 'user' : (conn.type == 'HOSPITAL' ? 'hospital' : 'organization')}">
+                                <span class="material-icons" th:text="${conn.type == 'USER' ? 'person' : (conn.type == 'HOSPITAL' ? 'local_hospital' : 'business')}">person</span>
+                                <span th:text="${conn.type == 'USER' ? 'Blood Donor' : conn.type}">Type</span>
+                            </div>
+                            <div class="connection-meta">
+                                <span th:if="${conn.location}">
+                                    <span class="material-icons">location_on</span> 
+                                    <span th:text="${conn.location}">Location</span>
+                                </span>
+                                <span th:if="${conn.bloodGroup}">
+                                    <span class="material-icons">bloodtype</span> 
+                                    <span th:text="${conn.bloodGroup}">Blood</span>
+                                </span>
+                                <span th:if="${conn.phone}">
+                                    <span class="material-icons">phone</span> 
+                                    <span th:text="${conn.phone}">Phone</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="connection-actions">
+                        <button class="action-btn primary">
+                            <span class="material-icons">visibility</span>
+                            View Profile
+                        </button>
+                        <button class="action-btn secondary" th:onclick="'removeConnection(' + ${conn.connectionId} + ')'">
+                            <span class="material-icons">link_off</span>
+                            Disconnect
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State (shown when no connections) -->
+            <div class="empty-state" th:if="${connections == null or connections.isEmpty()}" id="emptyState">
+                <span class="material-icons">people_outline</span>
+                <h3>No Connections Yet</h3>
+                <p>Start connecting with users, hospitals, and organizations to expand your network</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Filter connections by type
+        function filterConnections(type) {
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter cards
+            const cards = document.querySelectorAll('.connection-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                if (type === 'all' || card.dataset.type === type) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide empty state
+            const emptyState = document.getElementById('emptyState');
+            if (emptyState) {
+                emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        }
+
+        // Search connections
+        function searchConnections() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.connection-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const name = card.querySelector('.connection-name').textContent.toLowerCase();
+                const metaElements = card.querySelectorAll('.connection-meta span');
+                let metaText = '';
+                metaElements.forEach(span => {
+                    metaText += span.textContent.toLowerCase() + ' ';
+                });
+
+                if (name.includes(searchTerm) || metaText.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show/hide empty state
+            const emptyState = document.getElementById('emptyState');
+            if (emptyState) {
+                emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        }
+
+        // Sort connections
+        function sortConnections(sortBy) {
+            const grid = document.getElementById('connectionsGrid');
+            const cards = Array.from(grid.querySelectorAll('.connection-card'));
+
+            cards.sort((a, b) => {
+                if (sortBy === 'name') {
+                    const nameA = a.querySelector('.connection-name').textContent;
+                    const nameB = b.querySelector('.connection-name').textContent;
+                    return nameA.localeCompare(nameB);
+                } else if (sortBy === 'location') {
+                    const locationSpanA = a.querySelector('.connection-meta span:first-child');
+                    const locationSpanB = b.querySelector('.connection-meta span:first-child');
+                    if (locationSpanA && locationSpanB) {
+                        return locationSpanA.textContent.localeCompare(locationSpanB.textContent);
+                    }
+                }
+                return 0; // recent (default order)
+            });
+
+            // Re-append sorted cards
+            cards.forEach(card => grid.appendChild(card));
+        }
+
+        // Send Connection Request
+        function sendConnectionRequest(receiverId, receiverType) {
+            if (!confirm('Send connection request?')) return;
+
+            fetch('/organization/connection/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    receiverId: receiverId,
+                    receiverType: receiverType
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || 'Connection request sent successfully!');
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to send connection request');
+            });
+        }
+
+        // Remove Connection
+        function removeConnection(connectionId) {
+            if (!confirm('Are you sure you want to disconnect?')) return;
+
+            fetch('/organization/connection/remove/' + connectionId, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message || 'Connection removed successfully!');
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to remove connection');
+            });
+        }
+    </script>
+</body>
+</html>

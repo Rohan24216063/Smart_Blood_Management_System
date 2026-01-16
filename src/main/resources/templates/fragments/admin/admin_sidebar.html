@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Admin Sidebar Fragment -->
+    <aside th:fragment="admin_sidebar" class="admin-sidebar">
+        <!-- Profile Section -->
+        <div class="admin-sidebar-profile">
+            <div class="admin-sidebar-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="admin-sidebar-name" th:text="${adminName ?: 'LifeSaverBD'}">LifeSaverBD</div>
+            <div class="admin-sidebar-role" th:text="${adminEmail ?: 'superadmin@lifesaverbd.com'}">superadmin@lifesaverbd.com</div>
+        </div>
+
+        <!-- Menu Section -->
+        <div class="admin-sidebar-menu">
+            <!-- Main Menu -->
+            <div class="menu-section-title">Main Menu</div>
+            
+            <a href="/admin/newsfeed" class="admin-menu-item" th:classappend="${currentPage == 'newsfeed' ? 'active' : ''}">
+                <i class="fas fa-newspaper"></i>
+                <span>Newsfeed</span>
+            </a>
+
+            <a href="/admin/dashboard" class="admin-menu-item" th:classappend="${currentPage == 'dashboard' ? 'active' : ''}">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="/admin/analytics" class="admin-menu-item" th:classappend="${currentPage == 'analytics' ? 'active' : ''}">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+
+            <!-- User Management -->
+            <div class="menu-section-title">User Management</div>
+
+            <a href="/admin/users" class="admin-menu-item" th:classappend="${currentPage == 'users' ? 'active' : ''}">
+                <i class="fas fa-users"></i>
+                <span>All Users</span>
+                <span class="menu-badge">1.2K</span>
+            </a>
+
+            <a href="/admin/donors" class="admin-menu-item" th:classappend="${currentPage == 'donors' ? 'active' : ''}">
+                <i class="fas fa-hand-holding-heart"></i>
+                <span>Donors</span>
+            </a>
+
+            <a href="/admin/hospitals" class="admin-menu-item" th:classappend="${currentPage == 'hospitals' ? 'active' : ''}">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </a>
+
+            <a href="/admin/organizations" class="admin-menu-item" th:classappend="${currentPage == 'organizations' ? 'active' : ''}">
+                <i class="fas fa-building"></i>
+                <span>Organizations</span>
+            </a>
+
+            <!-- Content Management -->
+            <div class="menu-section-title">Content Management</div>
+
+            <a href="/admin/posts" class="admin-menu-item" th:classappend="${currentPage == 'posts' ? 'active' : ''}">
+                <i class="fas fa-file-alt"></i>
+                <span>Posts</span>
+            </a>
+
+            <a href="/admin/blood-requests" class="admin-menu-item" th:classappend="${currentPage == 'blood-requests' ? 'active' : ''}">
+                <i class="fas fa-tint"></i>
+                <span>Blood Requests</span>
+                <span class="menu-badge">45</span>
+            </a>
+
+            <a href="/admin/campaigns" class="admin-menu-item" th:classappend="${currentPage == 'campaigns' ? 'active' : ''}">
+                <i class="fas fa-bullhorn"></i>
+                <span>Campaigns</span>
+            </a>
+
+            <a href="/admin/events" class="admin-menu-item" th:classappend="${currentPage == 'events' ? 'active' : ''}">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+            </a>
+
+            <!-- Moderation -->
+            <div class="menu-section-title">Moderation</div>
+
+            <a href="/admin/reports" class="admin-menu-item" th:classappend="${currentPage == 'reports' ? 'active' : ''}">
+                <i class="fas fa-flag"></i>
+                <span>Reports</span>
+                <span class="menu-badge">8</span>
+            </a>
+
+            <a href="/admin/feedback" class="admin-menu-item" th:classappend="${currentPage == 'feedback' ? 'active' : ''}">
+                <i class="fas fa-comment-dots"></i>
+                <span>Feedback</span>
+            </a>
+
+            <a href="/admin/blocked-users" class="admin-menu-item" th:classappend="${currentPage == 'blocked-users' ? 'active' : ''}">
+                <i class="fas fa-user-slash"></i>
+                <span>Blocked Users</span>
+            </a>
+
+            <!-- System -->
+            <div class="menu-section-title">System</div>
+
+            <a href="/admin/settings" class="admin-menu-item" th:classappend="${currentPage == 'settings' ? 'active' : ''}">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+            <a href="/admin/activity-log" class="admin-menu-item" th:classappend="${currentPage == 'activity-log' ? 'active' : ''}">
+                <i class="fas fa-history"></i>
+                <span>Activity Log</span>
+            </a>
+
+            <a href="/admin/backups" class="admin-menu-item" th:classappend="${currentPage == 'backups' ? 'active' : ''}">
+                <i class="fas fa-database"></i>
+                <span>Backups</span>
+            </a>
+        </div>
+
+        <!-- Logout Button -->
+        <div class="admin-sidebar-footer">
+            <button class="admin-logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+</body>
+</html>

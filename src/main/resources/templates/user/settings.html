@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Life Saver BD</title>
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        }
+        
+        .settings-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .settings-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .settings-section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .settings-section-title .material-icons {
+            color: #dc2626;
+            font-size: 28px;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        
+        .setting-description {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #dc2626;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #374151;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .select-field {
+            width: 200px;
+            padding: 8px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .select-field:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .danger-zone {
+            border: 2px solid #fee2e2;
+            background: #fef2f2;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .profile-picture-upload {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .profile-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #dc2626;
+            overflow: hidden;
+        }
+        
+        .profile-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .settings-container {
+                padding: 0 10px;
+                max-width: 100%;
+            }
+
+            .settings-card {
+                padding: 16px;
+                margin-bottom: 15px;
+                border-radius: 12px;
+            }
+
+            .settings-section-title {
+                font-size: 16px;
+                margin-bottom: 15px;
+                gap: 8px;
+            }
+
+            .settings-section-title .material-icons {
+                font-size: 24px;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 12px 0;
+            }
+
+            .setting-info {
+                width: 100%;
+            }
+
+            .setting-label {
+                font-size: 14px;
+            }
+
+            .setting-description {
+                font-size: 13px;
+            }
+
+            .toggle-switch {
+                align-self: flex-end;
+            }
+
+            .profile-picture-upload {
+                flex-direction: column;
+                gap: 12px;
+                align-items: center;
+                width: 100%;
+            }
+
+            .profile-preview {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+
+            .btn-primary,
+            .btn-secondary,
+            .btn-danger {
+                width: 100%;
+                padding: 10px 16px;
+                font-size: 14px;
+                justify-content: center;
+            }
+
+            .input-field,
+            .select-field,
+            .textarea-field {
+                font-size: 14px;
+                padding: 10px 12px;
+            }
+
+            /* Page header mobile */
+            .settings-container > .mb-6 h1 {
+                font-size: 24px;
+            }
+
+            .settings-container > .mb-6 h1 .material-icons {
+                font-size: 32px;
+            }
+
+            .settings-container > .mb-6 p {
+                font-size: 14px;
+            }
+
+            /* Danger zone buttons */
+            .danger-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .danger-actions button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .settings-container {
+                padding: 0 8px;
+            }
+
+            .settings-card {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+
+            .settings-section-title {
+                font-size: 15px;
+                gap: 6px;
+            }
+
+            .settings-section-title .material-icons {
+                font-size: 22px;
+            }
+
+            .setting-item {
+                padding: 10px 0;
+                gap: 10px;
+            }
+
+            .setting-label {
+                font-size: 13px;
+            }
+
+            .setting-description {
+                font-size: 12px;
+            }
+
+            .profile-preview {
+                width: 70px;
+                height: 70px;
+                font-size: 36px;
+            }
+
+            .btn-primary,
+            .btn-secondary,
+            .btn-danger {
+                padding: 9px 14px;
+                font-size: 13px;
+            }
+
+            .input-field,
+            .select-field,
+            .textarea-field {
+                font-size: 13px;
+                padding: 9px 10px;
+            }
+
+            .settings-container > .mb-6 h1 {
+                font-size: 20px;
+            }
+
+            .settings-container > .mb-6 h1 .material-icons {
+                font-size: 28px;
+            }
+
+            .settings-container > .mb-6 p {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div style="padding-top: 70px;">
+        <div style="width: 100%; padding: 24px; min-height: calc(100vh - 70px);">
+            <div class="settings-container">
+                
+                <!-- Page Header -->
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+                        <span class="material-icons text-4xl text-red-600">settings</span>
+                        Settings
+                    </h1>
+                    <p class="text-gray-600 mt-2">Manage your account settings and preferences</p>
+                </div>
+                
+                <!-- Success/Error Messages -->
+                <div id="successMessage" class="success-message"></div>
+                <div id="errorMessage" class="error-message"></div>
+                
+                <!-- Profile Settings -->
+                <div class="settings-card">
+                    <div class="settings-section-title">
+                        <span class="material-icons">account_circle</span>
+                        Profile Settings
+                    </div>
+                    
+                    <!-- Profile Picture -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Profile Picture</div>
+                            <div class="setting-description">Update your profile photo</div>
+                        </div>
+                        <div class="profile-picture-upload">
+                            <div class="profile-preview" id="profilePreview">
+                                <span class="material-icons">account_circle</span>
+                            </div>
+                            <div>
+                                <input type="file" id="profilePictureInput" accept="image/*" style="display: none;" onchange="handleProfilePictureChange()">
+                                <button class="btn-secondary" onclick="document.getElementById('profilePictureInput').click()">
+                                    <span class="material-icons" style="vertical-align: middle; font-size: 18px;">upload</span>
+                                    Upload Photo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Full Name -->
+                    <div class="setting-item">
+                        <div class="setting-info" style="flex: 1;">
+                            <div class="setting-label">Full Name</div>
+                            <input type="text" class="input-field mt-2" id="fullName" th:value="${session.userName}" placeholder="Enter your full name">
+                        </div>
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="setting-item">
+                        <div class="setting-info" style="flex: 1;">
+                            <div class="setting-label">Email Address</div>
+                            <input type="email" class="input-field mt-2" id="email" th:value="${session.userEmail}" placeholder="Enter your email">
+                        </div>
+                    </div>
+                    
+                    <!-- Phone -->
+                    <div class="setting-item">
+                        <div class="setting-info" style="flex: 1;">
+                            <div class="setting-label">Phone Number</div>
+                            <input type="tel" class="input-field mt-2" id="phone" placeholder="Enter your phone number">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end gap-3 mt-4">
+                        <button class="btn-secondary">Cancel</button>
+                        <button class="btn-primary" onclick="saveProfileSettings()">Save Changes</button>
+                    </div>
+                </div>
+                
+                <!-- Privacy Settings -->
+                <div class="settings-card">
+                    <div class="settings-section-title">
+                        <span class="material-icons">lock</span>
+                        Privacy & Security
+                    </div>
+                    
+                    <!-- Profile Visibility -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Profile Visibility</div>
+                            <div class="setting-description">Make your profile visible to everyone</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="profileVisibility">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Show Donation History -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Show Donation History</div>
+                            <div class="setting-description">Display your donation history on profile</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="showDonationHistory">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Show Contact Info -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Show Contact Information</div>
+                            <div class="setting-description">Allow others to see your contact details</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="showContactInfo">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Notification Settings -->
+                <div class="settings-card">
+                    <div class="settings-section-title">
+                        <span class="material-icons">notifications</span>
+                        Notification Preferences
+                    </div>
+                    
+                    <!-- Email Notifications -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Email Notifications</div>
+                            <div class="setting-description">Receive notifications via email</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="emailNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Blood Request Alerts -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Blood Request Alerts</div>
+                            <div class="setting-description">Get notified about urgent blood requests</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="bloodRequestAlerts">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Campaign Updates -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Campaign Updates</div>
+                            <div class="setting-description">Receive updates about donation campaigns</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="campaignUpdates">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Friend Requests -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Friend Requests</div>
+                            <div class="setting-description">Get notified when someone sends a friend request</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked id="friendRequests">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Password Change -->
+                <div class="settings-card">
+                    <div class="settings-section-title">
+                        <span class="material-icons">vpn_key</span>
+                        Change Password
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info" style="flex: 1;">
+                            <div class="setting-label">Current Password</div>
+                            <input type="password" class="input-field mt-2" id="currentPassword" placeholder="Enter current password">
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info" style="flex: 1;">
+                            <div class="setting-label">New Password</div>
+                            <input type="password" class="input-field mt-2" id="newPassword" placeholder="Enter new password">
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info" style="flex: 1;">
+                            <div class="setting-label">Confirm New Password</div>
+                            <input type="password" class="input-field mt-2" id="confirmPassword" placeholder="Confirm new password">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-4">
+                        <button class="btn-primary" onclick="changePassword()">Update Password</button>
+                    </div>
+                </div>
+                
+                <!-- Language & Region -->
+                <div class="settings-card">
+                    <div class="settings-section-title">
+                        <span class="material-icons">language</span>
+                        Language & Region
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Language</div>
+                            <div class="setting-description">Choose your preferred language</div>
+                        </div>
+                        <select class="select-field" id="language">
+                            <option value="en">English</option>
+                            <option value="bn">বাংলা</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Time Zone</div>
+                            <div class="setting-description">Set your time zone</div>
+                        </div>
+                        <select class="select-field" id="timezone">
+                            <option value="Asia/Dhaka">Dhaka (GMT+6)</option>
+                            <option value="Asia/Kolkata">Kolkata (GMT+5:30)</option>
+                            <option value="UTC">UTC</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Danger Zone -->
+                <div class="settings-card danger-zone">
+                    <div class="settings-section-title" style="color: #991b1b;">
+                        <span class="material-icons">warning</span>
+                        Danger Zone
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label" style="color: #991b1b;">Delete Account</div>
+                            <div class="setting-description">Permanently delete your account and all data</div>
+                        </div>
+                        <button class="btn-danger" onclick="confirmDeleteAccount()">Delete Account</button>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Handle profile picture change
+        function handleProfilePictureChange() {
+            const input = document.getElementById('profilePictureInput');
+            const preview = document.getElementById('profilePreview');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = '<img src="' + e.target.result + '" alt="Profile">';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Save profile settings
+        function saveProfileSettings() {
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!fullName || !email) {
+                showError('Please fill in all required fields');
+                return;
+            }
+            
+            // Simulate API call
+            showSuccess('Profile settings saved successfully!');
+            
+            // TODO: Implement actual API call
+            console.log('Saving profile:', { fullName, email, phone });
+        }
+        
+        // Change password
+        function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showError('Please fill in all password fields');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showError('New passwords do not match');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showError('Password must be at least 6 characters long');
+                return;
+            }
+            
+            // Simulate API call
+            showSuccess('Password changed successfully!');
+            
+            // Clear fields
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            // TODO: Implement actual API call
+            console.log('Changing password');
+        }
+        
+        // Confirm delete account
+        function confirmDeleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone!')) {
+                if (confirm('This will permanently delete all your data. Are you absolutely sure?')) {
+                    // TODO: Implement account deletion
+                    alert('Account deletion requested. You will receive a confirmation email.');
+                    console.log('Deleting account');
+                }
+            }
+        }
+        
+        // Show success message
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 5000);
+            
+            // Hide error if shown
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+        
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+            
+            // Hide success if shown
+            document.getElementById('successMessage').style.display = 'none';
+        }
+        
+        // Save all settings on toggle change
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const settingName = this.id;
+                const isEnabled = this.checked;
+                console.log('Setting changed:', settingName, isEnabled);
+                // TODO: Save to backend
+            });
+        });
+        
+        // Save language and timezone changes
+        document.getElementById('language').addEventListener('change', function() {
+            console.log('Language changed to:', this.value);
+            // TODO: Save to backend and reload page
+        });
+        
+        document.getElementById('timezone').addEventListener('change', function() {
+            console.log('Timezone changed to:', this.value);
+            // TODO: Save to backend
+        });
+    </script>
+</body>
+</html>

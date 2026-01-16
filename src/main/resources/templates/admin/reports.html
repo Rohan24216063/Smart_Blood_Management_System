@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Management - LifeSaverBD Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin-layout.css}">
+    <style>
+        /* Reports Specific Styles */
+        .reports-container {
+            background: #f9fafb;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            opacity: 0.05;
+            font-family: 'Font Awesome 6 Free';
+            font-size: 60px;
+            font-weight: 900;
+        }
+
+        .stat-card.total { border-left-color: #7c3aed; }
+        .stat-card.total::before { content: '\f0ca'; }
+        
+        .stat-card.pending { border-left-color: #f59e0b; }
+        .stat-card.pending::before { content: '\f017'; }
+        
+        .stat-card.review { border-left-color: #3b82f6; }
+        .stat-card.review::before { content: '\f06e'; }
+        
+        .stat-card.resolved { border-left-color: #10b981; }
+        .stat-card.resolved::before { content: '\f00c'; }
+        
+        .stat-card.rejected { border-left-color: #ef4444; }
+        .stat-card.rejected::before { content: '\f00d'; }
+        
+        .stat-card.critical { border-left-color: #dc2626; }
+        .stat-card.critical::before { content: '\f071'; }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+            padding: 0;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6b7280;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            background: transparent;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .badge-count {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.7rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+        }
+
+        /* Report Cards */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            overflow: hidden;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+        }
+
+        .report-card.pending { border-left-color: #f59e0b; }
+        .report-card.under-review { border-left-color: #3b82f6; }
+        .report-card.resolved { border-left-color: #10b981; }
+        .report-card.rejected { border-left-color: #ef4444; }
+
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .report-card.pending .report-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .report-card.under-review .report-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .report-card.resolved .report-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .report-card.rejected .report-header {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .report-id {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .report-reason {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .priority-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .report-body {
+            padding: 1.5rem;
+        }
+
+        .report-badges {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .report-type-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .report-type-badge.post {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .report-type-badge.user {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.under-review {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .report-description {
+            color: #6b7280;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .report-details {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn.investigate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-btn.investigate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn.approve {
+            background: #10b981;
+            color: white;
+        }
+
+        .action-btn.approve:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.reject {
+            background: #ef4444;
+            color: white;
+        }
+
+        .action-btn.reject:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.ban {
+            background: #dc2626;
+            color: white;
+        }
+
+        .action-btn.ban:hover {
+            background: #991b1b;
+            transform: translateY(-2px);
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px dashed #d1d5db;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <div class="mobile-menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="admin-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="admin-title">
+                <h1>LifeSaverBD Admin</h1>
+                <p>Blood Management System</p>
+            </div>
+        </div>
+
+        <div class="admin-header-center">
+            <div class="admin-search">
+                <input type="text" placeholder="Search reports...">
+                <i class="fas fa-search admin-search-icon"></i>
+            </div>
+        </div>
+
+        <div class="admin-header-right">
+            <div class="admin-header-icon">
+                <i class="fas fa-bell"></i>
+                <span class="admin-notification-badge">3</span>
+            </div>
+            <div class="admin-header-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="admin-profile-menu">
+                <div class="admin-profile-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="admin-profile-info">
+                    <p class="admin-profile-name" th:text="${adminName}">Super Admin</p>
+                    <p class="admin-profile-role">Administrator</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-profile">
+            <div class="admin-sidebar-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="admin-sidebar-name" th:text="${adminName}">Super Admin</div>
+            <div class="admin-sidebar-role">System Administrator</div>
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <!-- Main Menu -->
+            <div class="menu-section-title">Main Menu</div>
+            
+            <a th:href="@{/admin/newsfeed}" class="admin-menu-item">
+                <i class="fas fa-newspaper"></i>
+                <span>Newsfeed</span>
+            </a>
+
+            <a th:href="@{/admin/dashboard}" class="admin-menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a th:href="@{/admin/analytics}" class="admin-menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+
+            <!-- User Management -->
+            <div class="menu-section-title">User Management</div>
+
+            <a th:href="@{/admin/users}" class="admin-menu-item">
+                <i class="fas fa-users"></i>
+                <span>All Users</span>
+            </a>
+
+            <a th:href="@{/admin/donors}" class="admin-menu-item">
+                <i class="fas fa-hand-holding-heart"></i>
+                <span>Donors</span>
+            </a>
+
+            <a th:href="@{/admin/hospitals}" class="admin-menu-item">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </a>
+
+            <a th:href="@{/admin/organizations}" class="admin-menu-item">
+                <i class="fas fa-building"></i>
+                <span>Organizations</span>
+            </a>
+
+            <!-- Content Management -->
+            <div class="menu-section-title">Content Management</div>
+
+            <a th:href="@{/admin/posts}" class="admin-menu-item">
+                <i class="fas fa-file-alt"></i>
+                <span>Posts</span>
+            </a>
+
+            <a th:href="@{/admin/blood-requests}" class="admin-menu-item">
+                <i class="fas fa-tint"></i>
+                <span>Blood Requests</span>
+            </a>
+
+            <a th:href="@{/admin/campaigns}" class="admin-menu-item">
+                <i class="fas fa-bullhorn"></i>
+                <span>Campaigns</span>
+            </a>
+
+            <a th:href="@{/admin/events}" class="admin-menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+            </a>
+
+            <!-- Moderation -->
+            <div class="menu-section-title">Moderation</div>
+
+            <a th:href="@{/admin/reports}" class="admin-menu-item active">
+                <i class="fas fa-flag"></i>
+                <span>Reports</span>
+                <span class="menu-badge" th:text="${totalReports}">0</span>
+            </a>
+
+            <a th:href="@{/admin/feedback}" class="admin-menu-item">
+                <i class="fas fa-comment-dots"></i>
+                <span>Feedback</span>
+            </a>
+
+            <a th:href="@{/admin/blocked-users}" class="admin-menu-item">
+                <i class="fas fa-user-slash"></i>
+                <span>Blocked Users</span>
+            </a>
+
+            <!-- System -->
+            <div class="menu-section-title">System</div>
+
+            <a th:href="@{/admin/settings}" class="admin-menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+            <a th:href="@{/admin/activity-log}" class="admin-menu-item">
+                <i class="fas fa-history"></i>
+                <span>Activity Log</span>
+            </a>
+
+            <a th:href="@{/admin/backups}" class="admin-menu-item">
+                <i class="fas fa-database"></i>
+                <span>Backups</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button class="admin-logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main-content">
+        <div class="reports-container">
+            <!-- Page Header -->
+            <div class="admin-card">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 16px; color: white; margin-bottom: 30px;">
+                    <h1 style="margin: 0 0 10px 0; font-size: 32px; font-weight: 700; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-flag"></i>
+                        Reports Management
+                    </h1>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.9;">Monitor and manage all reported content and users</p>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2 class="admin-card-title">
+                        <i class="fas fa-chart-bar"></i> Reports Overview
+                    </h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-label">Total Reports</div>
+                        <div class="stat-value" th:text="${totalReports}">0</div>
+                    </div>
+                    <div class="stat-card pending">
+                        <div class="stat-label">Pending</div>
+                        <div class="stat-value" th:text="${pendingCount}">0</div>
+                    </div>
+                    <div class="stat-card review">
+                        <div class="stat-label">Under Review</div>
+                        <div class="stat-value" th:text="${underReviewCount}">0</div>
+                    </div>
+                    <div class="stat-card resolved">
+                        <div class="stat-label">Resolved</div>
+                        <div class="stat-value" th:text="${resolvedCount}">0</div>
+                    </div>
+                    <div class="stat-card rejected">
+                        <div class="stat-label">Rejected</div>
+                        <div class="stat-value" th:text="${rejectedCount}">0</div>
+                    </div>
+                    <div class="stat-card critical">
+                        <div class="stat-label">Critical Priority</div>
+                        <div class="stat-value" th:text="${criticalCount}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="admin-card">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by reason, user, or description...">
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="admin-card">
+                <ul class="nav nav-tabs" id="reportTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-reports" type="button" role="tab">
+                            <i class="fas fa-clock"></i> Pending
+                            <span class="badge-count" th:text="${pendingCount}">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="review-tab" data-bs-toggle="tab" data-bs-target="#review-reports" type="button" role="tab">
+                            <i class="fas fa-eye"></i> Under Review
+                            <span class="badge-count" th:text="${underReviewCount}">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="resolved-tab" data-bs-toggle="tab" data-bs-target="#resolved-reports" type="button" role="tab">
+                            <i class="fas fa-check"></i> Resolved
+                            <span class="badge-count" th:text="${resolvedCount}">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-reports" type="button" role="tab">
+                            <i class="fas fa-times"></i> Rejected
+                            <span class="badge-count" th:text="${rejectedCount}">0</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="reportTabsContent">
+                    <!-- Pending Reports Tab -->
+                    <div class="tab-pane fade show active" id="pending-reports" role="tabpanel">
+                        <div th:if="${pendingReports.empty}" class="empty-state">
+                            <i class="fas fa-flag"></i>
+                            <h3>No Pending Reports</h3>
+                            <p>All reports have been reviewed.</p>
+                        </div>
+                        <div th:if="${!pendingReports.empty}" class="reports-grid">
+                            <div th:each="report : ${pendingReports}" 
+                                 class="report-card pending searchable-item"
+                                 th:data-reason="${report.reason}"
+                                 th:data-user="${report.reportedUser}"
+                                 th:data-description="${report.description}">
+                                
+                                <div class="report-header">
+                                    <div>
+                                        <div class="report-id" th:text="'Report #' + ${report.id}">Report #1</div>
+                                        <div class="report-reason" th:text="${report.reason}">Report Reason</div>
+                                    </div>
+                                    <div class="priority-badge" th:text="${report.priority}">High</div>
+                                </div>
+
+                                <div class="report-body">
+                                    <div class="report-badges">
+                                        <span class="report-type-badge" 
+                                              th:classappend="${report.type == 'POST' ? 'post' : 'user'}"
+                                              th:text="${report.type}">POST</span>
+                                        <span class="status-badge pending">PENDING</span>
+                                    </div>
+
+                                    <div class="report-description" th:text="${report.description}">
+                                        Description of the report...
+                                    </div>
+
+                                    <div class="report-details">
+                                        <div class="detail-row">
+                                            <span class="detail-label">Reported By:</span>
+                                            <span class="detail-value" th:text="${report.reportedBy}">User Name</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Reported User:</span>
+                                            <span class="detail-value" th:text="${report.reportedUser}">Target User</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Reference:</span>
+                                            <span class="detail-value" th:text="${report.reference}">Ref</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Time:</span>
+                                            <span class="detail-value" th:text="${report.time}">Time</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="report-actions">
+                                        <button class="action-btn investigate" th:onclick="'investigateReport(' + ${report.id} + ')'">
+                                            <i class="fas fa-search"></i> Investigate
+                                        </button>
+                                        <button class="action-btn approve" th:onclick="'resolveReport(' + ${report.id} + ')'">
+                                            <i class="fas fa-check"></i> Resolve
+                                        </button>
+                                        <button class="action-btn reject" th:onclick="'rejectReport(' + ${report.id} + ')'">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Under Review Reports Tab -->
+                    <div class="tab-pane fade" id="review-reports" role="tabpanel">
+                        <div th:if="${underReviewReports.empty}" class="empty-state">
+                            <i class="fas fa-eye"></i>
+                            <h3>No Reports Under Review</h3>
+                            <p>No reports are currently being reviewed.</p>
+                        </div>
+                        <div th:if="${!underReviewReports.empty}" class="reports-grid">
+                            <div th:each="report : ${underReviewReports}" 
+                                 class="report-card under-review searchable-item"
+                                 th:data-reason="${report.reason}"
+                                 th:data-user="${report.reportedUser}">
+                                
+                                <div class="report-header">
+                                    <div>
+                                        <div class="report-id" th:text="'Report #' + ${report.id}">Report #1</div>
+                                        <div class="report-reason" th:text="${report.reason}">Report Reason</div>
+                                    </div>
+                                    <div class="priority-badge" th:text="${report.priority}">Medium</div>
+                                </div>
+
+                                <div class="report-body">
+                                    <div class="report-badges">
+                                        <span class="report-type-badge" 
+                                              th:classappend="${report.type == 'POST' ? 'post' : 'user'}"
+                                              th:text="${report.type}">POST</span>
+                                        <span class="status-badge under-review">UNDER REVIEW</span>
+                                    </div>
+
+                                    <div class="report-description" th:text="${report.description}">Description...</div>
+
+                                    <div class="report-details">
+                                        <div class="detail-row">
+                                            <span class="detail-label">Reported By:</span>
+                                            <span class="detail-value" th:text="${report.reportedBy}">User</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Reported User:</span>
+                                            <span class="detail-value" th:text="${report.reportedUser}">Target</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">Time:</span>
+                                            <span class="detail-value" th:text="${report.time}">Time</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="report-actions">
+                                        <button class="action-btn approve" th:onclick="'resolveReport(' + ${report.id} + ')'">
+                                            <i class="fas fa-check"></i> Resolve
+                                        </button>
+                                        <button class="action-btn reject" th:onclick="'rejectReport(' + ${report.id} + ')'">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resolved Reports Tab -->
+                    <div class="tab-pane fade" id="resolved-reports" role="tabpanel">
+                        <div th:if="${resolvedReports.empty}" class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>No Resolved Reports</h3>
+                            <p>No reports have been resolved yet.</p>
+                        </div>
+                        <div th:if="${!resolvedReports.empty}" class="reports-grid">
+                            <div th:each="report : ${resolvedReports}" class="report-card resolved searchable-item">
+                                <div class="report-header">
+                                    <div>
+                                        <div class="report-id" th:text="'Report #' + ${report.id}">Report #1</div>
+                                        <div class="report-reason" th:text="${report.reason}">Reason</div>
+                                    </div>
+                                </div>
+                                <div class="report-body">
+                                    <div class="report-badges">
+                                        <span class="report-type-badge" 
+                                              th:classappend="${report.type == 'POST' ? 'post' : 'user'}"
+                                              th:text="${report.type}">POST</span>
+                                        <span class="status-badge resolved">RESOLVED</span>
+                                    </div>
+                                    <div class="report-description" th:text="${report.description}">Description...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rejected Reports Tab -->
+                    <div class="tab-pane fade" id="rejected-reports" role="tabpanel">
+                        <div th:if="${rejectedReports.empty}" class="empty-state">
+                            <i class="fas fa-times-circle"></i>
+                            <h3>No Rejected Reports</h3>
+                            <p>No reports have been rejected yet.</p>
+                        </div>
+                        <div th:if="${!rejectedReports.empty}" class="reports-grid">
+                            <div th:each="report : ${rejectedReports}" class="report-card rejected searchable-item">
+                                <div class="report-header">
+                                    <div>
+                                        <div class="report-id" th:text="'Report #' + ${report.id}">Report #1</div>
+                                        <div class="report-reason" th:text="${report.reason}">Reason</div>
+                                    </div>
+                                </div>
+                                <div class="report-body">
+                                    <div class="report-badges">
+                                        <span class="report-type-badge" 
+                                              th:classappend="${report.type == 'POST' ? 'post' : 'user'}"
+                                              th:text="${report.type}">POST</span>
+                                        <span class="status-badge rejected">REJECTED</span>
+                                    </div>
+                                    <div class="report-description" th:text="${report.description}">Description...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.searchable-item');
+            
+            items.forEach(item => {
+                const reason = (item.dataset.reason || '').toLowerCase();
+                const user = (item.dataset.user || '').toLowerCase();
+                const description = (item.dataset.description || '').toLowerCase();
+                
+                const matches = reason.includes(searchTerm) || 
+                               user.includes(searchTerm) || 
+                               description.includes(searchTerm);
+                
+                item.style.display = matches ? 'block' : 'none';
+            });
+        });
+
+        // Report actions
+        function investigateReport(id) {
+            alert('Opening investigation panel for Report #' + id + '\n\nThis will show:\n- Full report details\n- Reported content/user profile\n- Evidence and screenshots\n- Previous reports history\n- Action recommendations');
+        }
+
+        function resolveReport(id) {
+            if (confirm('Resolve this report?\n\nThis will:\n- Mark the report as resolved\n- Take appropriate action on the content/user\n- Notify the reporter\n- Update the statistics')) {
+                alert('Report #' + id + ' has been resolved successfully!');
+            }
+        }
+
+        function rejectReport(id) {
+            if (confirm('Reject this report?\n\nThis will:\n- Mark the report as invalid\n- No action will be taken\n- Notify the reporter')) {
+                alert('Report #' + id + ' has been rejected!');
+            }
+        }
+
+        console.log('Reports Management page loaded successfully');
+    </script>
+</body>
+</html>

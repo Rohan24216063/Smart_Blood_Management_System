@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - LifeSaver BD</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Profile Cover */
+        .profile-cover {
+            background: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        
+        .cover-photo {
+            height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cover-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .cover-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .cover-btn:hover { background: white; }
+        
+        .profile-header-bottom {
+            padding: 16px 32px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        .profile-info-left {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            margin-top: -70px;
+        }
+        
+        .profile-picture {
+            width: 168px;
+            height: 168px;
+            border-radius: 50%;
+            border: 5px solid white;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        
+        .profile-picture .material-icons {
+            font-size: 100px;
+            color: #667eea;
+        }
+        
+        .edit-picture {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: #e4e6eb;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .profile-name-section h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .profile-stats-inline {
+            color: #65676b;
+            font-size: 15px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .profile-stats-inline a {
+            color: #65676b;
+            text-decoration: none;
+        }
+        
+        .profile-stats-inline a:hover {
+            text-decoration: underline;
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 9px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #1877f2;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #166fe5;
+        }
+        
+        .btn-secondary {
+            background: #e4e6eb;
+            color: #050505;
+        }
+        
+        .btn-secondary:hover {
+            background: #d8dadf;
+        }
+        
+        /* Badges */
+        .badge-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .badge.top-donor {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge.blood-group {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Navigation Tabs */
+        .profile-tabs {
+            background: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            padding: 0 16px;
+        }
+        
+        .tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #e4e6eb;
+            overflow-x: auto;
+        }
+        
+        .tab-item {
+            padding: 16px 16px;
+            color: #65676b;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-item:hover {
+            background: #f0f2f5;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .tab-item.active {
+            color: #1877f2;
+            border-bottom-color: #1877f2;
+        }
+        
+        /* Main Content Grid */
+        .profile-content {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+        }
+        
+        /* Left Column - About */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+        }
+        
+        .info-item .material-icons {
+            color: #65676b;
+            font-size: 20px;
+        }
+        
+        .info-content {
+            flex: 1;
+        }
+        
+        .info-label {
+            color: #65676b;
+            font-size: 13px;
+        }
+        
+        .info-value {
+            color: #050505;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        /* Friends Preview */
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .friend-card {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .friend-card:hover {
+            background: #e4e6eb;
+        }
+        
+        .friend-card .material-icons {
+            font-size: 40px;
+            color: #65676b;
+        }
+        
+        .friend-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        
+        /* Right Column - Posts */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        /* Create Post */
+        .create-post {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 12px 16px;
+        }
+        
+        .create-post-top {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .create-post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .create-post-input {
+            flex: 1;
+            padding: 10px 16px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 20px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        
+        .create-post-input:hover {
+            background: #e4e6eb;
+        }
+        
+        .create-post-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #e4e6eb;
+        }
+        
+        .post-action-btn {
+            flex: 1;
+            padding: 8px;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #65676b;
+        }
+        
+        .post-action-btn:hover {
+            background: #f0f2f5;
+        }
+        
+        /* Post Card */
+        .post {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 12px 16px 0;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e4e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .post-author-info h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .post-time {
+            font-size: 13px;
+            color: #65676b;
+        }
+        
+        .post-content {
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .post-stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-top: 1px solid #e4e6eb;
+            border-bottom: 1px solid #e4e6eb;
+            color: #65676b;
+            font-size: 15px;
+        }
+        
+        .post-actions {
+            display: flex;
+            padding: 4px 0;
+        }
+        
+        .post-actions button {
+            flex: 1;
+            padding: 8px;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #65676b;
+        }
+        
+        .post-actions button:hover {
+            background: #f0f2f5;
+        }
+        
+        /* Loading & Error */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #65676b;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .profile-content {
+                grid-template-columns: 1fr;
+            }
+            .left-column {
+                order: 2;
+            }
+            .right-column {
+                order: 1;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .cover-photo {
+                height: 240px;
+            }
+            .profile-info-left {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .profile-picture {
+                width: 120px;
+                height: 120px;
+            }
+            .profile-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loading" class="loading">
+            <p>Loading profile data...</p>
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="content" style="display: none;">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <h1 id="userName">Loading...</h1>
+                <div class="profile-meta">
+                    <span>
+                        <span class="material-icons">bloodtype</span>
+                        <strong id="userBlood">-</strong>
+                    </span>
+                    <span>
+                        <span class="material-icons">location_on</span>
+                        <span id="userDistrict">-</span>
+                    </span>
+                    <span>
+                        <span class="material-icons">cake</span>
+                        <span id="userAge">-</span> বছর
+                    </span>
+                    <span>
+                        <span class="material-icons">phone</span>
+                        <span id="userPhone">-</span>
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="statDonations">0</h3>
+                    <p>রক্তদান</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statFriends">0</h3>
+                    <p>বন্ধু</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statLives">0</h3>
+                    <p>জীবন বাঁচিয়েছে</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statAchievements">0</h3>
+                    <p>অর্জন</p>
+                </div>
+            </div>
+            
+            <!-- Info Section -->
+            <div class="info-section">
+                <h2>বিস্তারিত তথ্য</h2>
+                <div class="info-item">
+                    <span class="info-label">ইমেইল</span>
+                    <span class="info-value" id="userEmail">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">রক্তের গ্রুপ</span>
+                    <span class="info-value" id="userBloodFull">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">লিঙ্গ</span>
+                    <span class="info-value" id="userGender">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">জেলা</span>
+                    <span class="info-value" id="userDistrictFull">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load profile data via AJAX
+        fetch('/api/profile/data')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to load profile data');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                
+                // Populate user info
+                document.getElementById('userName').textContent = data.user.name || 'N/A';
+                document.getElementById('userEmail').textContent = data.user.email || 'N/A';
+                document.getElementById('userBlood').textContent = data.user.bloodGroup || '-';
+                document.getElementById('userBloodFull').textContent = data.user.bloodGroup || 'N/A';
+                document.getElementById('userDistrict').textContent = data.user.district || '-';
+                document.getElementById('userDistrictFull').textContent = data.user.district || 'N/A';
+                document.getElementById('userAge').textContent = data.user.age || '-';
+                document.getElementById('userPhone').textContent = data.user.phone || '-';
+                document.getElementById('userGender').textContent = data.user.gender || 'N/A';
+                
+                // Populate stats
+                document.getElementById('statDonations').textContent = data.stats.totalDonations || 0;
+                document.getElementById('statFriends').textContent = data.stats.totalFriends || 0;
+                document.getElementById('statLives').textContent = data.stats.livesSaved || 0;
+                document.getElementById('statAchievements').textContent = data.stats.achievementCount || 0;
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').textContent = 'Error: ' + error.message;
+                console.error('Error loading profile:', error);
+            });
+    </script>
+</body>
+</html>

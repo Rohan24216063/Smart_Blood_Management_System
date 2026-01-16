@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Total Events - LifeSaverBD</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Hospital Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/hospital-layout.css}">
+    
+    <style>
+        :root {
+            --hospital-primary: #dc2626;
+            --hospital-secondary: #b91c1c;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-secondary));
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.3);
+        }
+
+        .page-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+            opacity: 0.95;
+            margin-bottom: 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--hospital-primary), var(--hospital-secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--hospital-primary);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Event Types Grid */
+        .event-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .event-type-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-top: 4px solid;
+        }
+
+        .event-type-card:nth-child(1) { border-top-color: #ef4444; }
+        .event-type-card:nth-child(2) { border-top-color: #f59e0b; }
+        .event-type-card:nth-child(3) { border-top-color: #10b981; }
+        .event-type-card:nth-child(4) { border-top-color: #3b82f6; }
+        .event-type-card:nth-child(5) { border-top-color: #8b5cf6; }
+        .event-type-card:nth-child(6) { border-top-color: #ec4899; }
+
+        .event-type-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .event-type-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .event-type-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .event-type-card:nth-child(1) .event-type-icon { background: #ef4444; }
+        .event-type-card:nth-child(2) .event-type-icon { background: #f59e0b; }
+        .event-type-card:nth-child(3) .event-type-icon { background: #10b981; }
+        .event-type-card:nth-child(4) .event-type-icon { background: #3b82f6; }
+        .event-type-card:nth-child(5) .event-type-icon { background: #8b5cf6; }
+        .event-type-card:nth-child(6) .event-type-icon { background: #ec4899; }
+
+        .event-type-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .event-type-count {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--hospital-primary);
+            margin-bottom: 10px;
+        }
+
+        .event-type-desc {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Timeline */
+        .timeline-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .timeline-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .timeline-header i {
+            font-size: 24px;
+            color: var(--hospital-primary);
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-left: 3px solid #e5e7eb;
+            padding-left: 30px;
+            position: relative;
+            margin-left: 10px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 25px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--hospital-primary);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--hospital-primary);
+        }
+
+        .timeline-date {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--hospital-primary);
+            background: rgba(220, 38, 38, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .timeline-desc {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h4 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hospital Header Fragment -->
+    <div th:replace="~{fragments/hospital/hospital_header :: hospital_header}"></div>
+
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="left-sidebar-container">
+            <div th:replace="~{fragments/hospital/hospital_sidebar :: hospital_sidebar}"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2>
+                    <i class="fas fa-calendar-check"></i>
+                    Total Events
+                </h2>
+                <p>Overview of all hospital events, campaigns, and activities</p>
+            </div>
+
+            <!-- Statistics Summary -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-plus"></i>
+                    </div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-value">132</div>
+                    <div class="stat-label">Completed Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value">4,582</div>
+                    <div class="stat-label">Total Participants</div>
+                </div>
+            </div>
+
+            <!-- Event Types -->
+            <div class="event-types-grid">
+                <div class="event-type-card">
+                    <div class="event-type-header">
+                        <div class="event-type-icon">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <h3 class="event-type-title">Blood Donation Camps</h3>
+                    </div>
+                    <div class="event-type-count">42</div>
+                    <p class="event-type-desc">Regular blood donation drives organized to collect blood from voluntary donors</p>
+                </div>
+
+                <div class="event-type-card">
+                    <div class="event-type-header">
+                        <div class="event-type-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <h3 class="event-type-title">Awareness Programs</h3>
+                    </div>
+                    <div class="event-type-count">38</div>
+                    <p class="event-type-desc">Educational sessions to promote blood donation awareness in the community</p>
+                </div>
+
+                <div class="event-type-card">
+                    <div class="event-type-header">
+                        <div class="event-type-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h3 class="event-type-title">Health Checkup Camps</h3>
+                    </div>
+                    <div class="event-type-count">28</div>
+                    <p class="event-type-desc">Free health screening and checkup events for potential blood donors</p>
+                </div>
+
+                <div class="event-type-card">
+                    <div class="event-type-header">
+                        <div class="event-type-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <h3 class="event-type-title">Donor Recognition</h3>
+                    </div>
+                    <div class="event-type-count">15</div>
+                    <p class="event-type-desc">Events to honor and appreciate regular blood donors and volunteers</p>
+                </div>
+
+                <div class="event-type-card">
+                    <div class="event-type-header">
+                        <div class="event-type-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h3 class="event-type-title">Training Workshops</h3>
+                    </div>
+                    <div class="event-type-count">22</div>
+                    <p class="event-type-desc">Training sessions for staff and volunteers on blood donation procedures</p>
+                </div>
+
+                <div class="event-type-card">
+                    <div class="event-type-header">
+                        <div class="event-type-icon">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <h3 class="event-type-title">Community Outreach</h3>
+                    </div>
+                    <div class="event-type-count">11</div>
+                    <p class="event-type-desc">Community engagement programs to build blood donation network</p>
+                </div>
+            </div>
+
+            <!-- Recent Events Timeline -->
+            <div class="timeline-card">
+                <div class="timeline-header">
+                    <i class="fas fa-history"></i>
+                    <h3>Recent Events Timeline</h3>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 20, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Blood Donation Camp at City Hall</div>
+                        <div class="timeline-desc">Successfully collected 85 units of blood from 95 donors. Event duration: 8 hours</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 18, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Awareness Program at University</div>
+                        <div class="timeline-desc">Conducted blood donation awareness session with 200+ students participation</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 15, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Health Checkup Camp</div>
+                        <div class="timeline-desc">Free health screening for 150 potential donors with complete blood test</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 12, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Emergency Blood Drive</div>
+                        <div class="timeline-desc">Emergency campaign organized for road accident victims. Collected 45 units</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 10, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Donor Recognition Ceremony</div>
+                        <div class="timeline-desc">Honored 50 regular blood donors who have donated 10+ times</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 08, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Training Workshop for Volunteers</div>
+                        <div class="timeline-desc">Conducted training session on blood collection procedures for 30 volunteers</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 05, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Community Outreach Program</div>
+                        <div class="timeline-desc">Door-to-door campaign in local community to promote blood donation</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 01, 2025</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Monthly Blood Donation Camp</div>
+                        <div class="timeline-desc">Regular monthly camp at hospital premises. Collected 120 units from 135 donors</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

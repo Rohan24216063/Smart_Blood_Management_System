@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Organization Sidebar Fragment -->
+    <div th:fragment="organization_sidebar" class="left-sidebar">
+        <div class="hospital-profile" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);">
+            <div class="hospital-profile-img">
+                <i class="fas fa-building"></i>
+            </div>
+            <div class="hospital-name" th:text="${organization?.organizationName ?: 'Organization Name'}">Organization Name</div>
+            <div class="hospital-type">সংগঠন</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="/organization/dashboard" th:classappend="${currentPage == 'dashboard' ? 'active' : ''}">
+                <i class="material-icons">dashboard</i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/organization/newsfeed" th:classappend="${currentPage == 'newsfeed' ? 'active' : ''}">
+                <i class="material-icons">feed</i>
+                <span>Newsfeed</span>
+            </a>
+            <a href="/organization/profile" th:classappend="${currentPage == 'profile' ? 'active' : ''}">
+                <i class="material-icons">person</i>
+                <span>Profile</span>
+            </a>
+            <a href="/organization/connected" th:classappend="${currentPage == 'connected' ? 'active' : ''}">
+                <i class="material-icons">people</i>
+                <span>Connected</span>
+            </a>
+            <a href="/organization/messenger" th:classappend="${currentPage == 'messenger' ? 'active' : ''}">
+                <i class="material-icons">chat</i>
+                <span>Messenger</span>
+            </a>
+            <a href="/organization/events" th:classappend="${currentPage == 'events' ? 'active' : ''}">
+                <i class="material-icons">event</i>
+                <span>Events</span>
+            </a>
+            <a href="/organization/campaigns" th:classappend="${currentPage == 'campaigns' ? 'active' : ''}">
+                <i class="material-icons">campaign</i>
+                <span>Campaigns</span>
+            </a>
+            <a href="/organization/members" th:classappend="${currentPage == 'members' ? 'active' : ''}">
+                <i class="material-icons">groups</i>
+                <span>Members</span>
+            </a>
+            <a href="/organization/donors" th:classappend="${currentPage == 'donors' ? 'active' : ''}">
+                <i class="material-icons">group</i>
+                <span>Donors</span>
+            </a>
+            <a href="/organization/blood-requests" th:classappend="${currentPage == 'blood-requests' ? 'active' : ''}">
+                <i class="material-icons">bloodtype</i>
+                <span>Blood Requests</span>
+            </a>
+            <a href="/organization/find-blood" th:classappend="${currentPage == 'find-blood' ? 'active' : ''}">
+                <i class="material-icons">search</i>
+                <span>Find Blood</span>
+            </a>
+            <a href="/organization/volunteers" th:classappend="${currentPage == 'volunteers' ? 'active' : ''}">
+                <i class="material-icons">volunteer_activism</i>
+                <span>Volunteers</span>
+            </a>
+            <a href="/organization/analytics" th:classappend="${currentPage == 'analytics' ? 'active' : ''}">
+                <i class="material-icons">analytics</i>
+                <span>Analytics</span>
+            </a>
+            <a href="/organization/history" th:classappend="${currentPage == 'history' ? 'active' : ''}">
+                <i class="material-icons">history</i>
+                <span>Activity History</span>
+            </a>
+            <a href="/organization/ai-assistance" th:classappend="${currentPage == 'ai-assistance' ? 'active' : ''}">
+                <i class="material-icons">smart_toy</i>
+                <span>AI Assistance</span>
+            </a>
+            <a href="/organization/notifications" th:classappend="${currentPage == 'notifications' ? 'active' : ''}">
+                <i class="material-icons">notifications</i>
+                <span>Notification</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

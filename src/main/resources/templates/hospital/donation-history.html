@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation History - LifeSaverBD</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Hospital Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/hospital-layout.css}">
+    
+    <style>
+        :root {
+            --hospital-primary: #dc2626;
+            --hospital-secondary: #b91c1c;
+            --hospital-light: #fee2e2;
+            --hospital-dark: #991b1b;
+        }
+
+        * {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f9fafb;
+            overflow-x: hidden;
+        }
+
+        /* Layout Structure */
+        .main-container {
+            margin-top: 80px;
+            display: block;
+            min-height: calc(100vh - 80px);
+            position: relative;
+        }
+
+        .left-sidebar-container {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            width: 20%;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            z-index: 100;
+        }
+
+        .left-sidebar-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .left-sidebar-container::-webkit-scrollbar-track {
+            background: #f3f4f6;
+        }
+
+        .left-sidebar-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .main-content {
+            position: relative;
+            margin-left: 20%;
+            width: 80%;
+            padding: 20px;
+            background: #f3f4f6;
+            min-height: calc(100vh - 80px);
+            z-index: 1;
+        }
+
+        /* Statistics Cards */
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .stats-card.total { border-left-color: var(--hospital-primary); }
+        .stats-card.month { border-left-color: #3b82f6; }
+        .stats-card.year { border-left-color: #8b5cf6; }
+        .stats-card.units { border-left-color: #10b981; }
+
+        .stats-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stats-card.total .stats-icon { background: var(--hospital-primary); }
+        .stats-card.month .stats-icon { background: #3b82f6; }
+        .stats-card.year .stats-icon { background: #8b5cf6; }
+        .stats-card.units .stats-icon { background: #10b981; }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .filter-group {
+            margin-bottom: 16px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* Donation Table */
+        .donation-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-secondary));
+            color: white;
+        }
+
+        .table thead th {
+            border: none;
+            padding: 16px;
+            font-weight: 600;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--hospital-light);
+            transform: scale(1.01);
+        }
+
+        /* Blood Group Badge */
+        .blood-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-dark));
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-collected { background: #dbeafe; color: #1e40af; }
+        .status-tested { background: #e0e7ff; color: #4338ca; }
+        .status-processed { background: #f3e8ff; color: #7c3aed; }
+        .status-stored { background: #d1fae5; color: #065f46; }
+        .status-used { background: #fef3c7; color: #92400e; }
+
+        /* Donor Type Badge */
+        .donor-type-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .type-system { background: #dbeafe; color: #1e40af; }
+        .type-hospital { background: #fce7f3; color: #9f1239; }
+        .type-walkin { background: #fef3c7; color: #92400e; }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .btn-view {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .btn-edit {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #7c3aed;
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        /* Create Button */
+        .btn-create {
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-dark));
+            color: white;
+            padding: 12px 28px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--hospital-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal Enhancements */
+        .modal-header {
+            background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-secondary));
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .detail-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            color: #6b7280;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-section {
+                padding: 16px;
+            }
+
+            .table {
+                font-size: 13px;
+            }
+
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hospital Header Fragment -->
+    <div th:replace="~{fragments/hospital/hospital_header :: hospital_header}"></div>
+
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="left-sidebar-container">
+            <div th:replace="~{fragments/hospital/hospital_sidebar :: hospital_sidebar}"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">
+                            <i class="fas fa-history me-2" style="color: var(--hospital-primary);"></i>
+                            Donation History
+                        </h2>
+                        <p class="text-muted mb-0">Track and manage all blood donation records</p>
+                    </div>
+                    <button class="btn-create" data-bs-toggle="modal" data-bs-target="#createDonationModal">
+                        <i class="fas fa-plus"></i>
+                        Record New Donation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="stats-card total">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted mb-1">Total Donations</div>
+                                    <h3 class="mb-0" id="stat-total">0</h3>
+                                </div>
+                                <div class="stats-icon">
+                                    <i class="fas fa-droplet"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card month">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted mb-1">This Month</div>
+                                    <h3 class="mb-0" id="stat-month">0</h3>
+                                </div>
+                                <div class="stats-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card year">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted mb-1">This Year</div>
+                                    <h3 class="mb-0" id="stat-year">0</h3>
+                                </div>
+                                <div class="stats-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card units">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted mb-1">Total Units</div>
+                                    <h3 class="mb-0" id="stat-units">0</h3>
+                                </div>
+                                <div class="stats-icon">
+                                    <i class="fas fa-vial"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div>
+                <div class="filter-section">
+                    <h5 class="mb-3">
+                        <i class="fas fa-filter me-2"></i>
+                        Filter Donations
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="filter-group">
+                                <label>Blood Group</label>
+                                <select id="filter-blood-group" class="form-select">
+                                    <option value="">All Blood Groups</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="filter-group">
+                                <label>Donor Type</label>
+                                <select id="filter-donor-type" class="form-select">
+                                    <option value="">All Types</option>
+                                    <option value="SYSTEM_USER">System Users</option>
+                                    <option value="HOSPITAL_DONOR">Hospital Donors</option>
+                                    <option value="WALK_IN">Walk-in Donors</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="filter-group">
+                                <label>Start Date</label>
+                                <input type="date" id="filter-start-date" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="filter-group">
+                                <label>End Date</label>
+                                <input type="date" id="filter-end-date" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="filter-group">
+                                <label>Status</label>
+                                <select id="filter-status" class="form-select">
+                                    <option value="">All Status</option>
+                                    <option value="COLLECTED">Collected</option>
+                                    <option value="TESTED">Tested</option>
+                                    <option value="PROCESSED">Processed</option>
+                                    <option value="STORED">Stored</option>
+                                    <option value="USED">Used</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="filter-group">
+                                <label>Search (Donor Name or Phone)</label>
+                                <input type="text" id="filter-search" class="form-control" 
+                                       placeholder="Enter donor name or phone number...">
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button class="btn btn-primary w-100" onclick="loadDonations()">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donations Table -->
+            <div class="mt-4">
+                <div class="donation-table">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Donor Info</th>
+                                    <th>Blood Group</th>
+                                    <th>Type</th>
+                                    <th>Units</th>
+                                    <th>Patient/Purpose</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donations-tbody">
+                                <!-- Loading State -->
+                                <tr id="loading-row">
+                                    <td colspan="8" class="text-center py-5">
+                                        <div class="loading-spinner mx-auto"></div>
+                                        <p class="mt-3 text-muted">Loading donations...</p>
+                                    </td>
+                                </tr>
+                                <!-- Empty State -->
+                                <tr id="empty-row" style="display: none;">
+                                    <td colspan="8">
+                                        <div class="empty-state">
+                                            <i class="fas fa-inbox"></i>
+                                            <h5>No Donation Records Found</h5>
+                                            <p>Start recording donations by clicking "Record New Donation"</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Donation Modal -->
+    <div class="modal fade" id="createDonationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Record New Donation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="create-donation-form">
+                        <!-- Donor Information -->
+                        <h6 class="mb-3"><i class="fas fa-user me-2"></i>Donor Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Donor Type *</label>
+                                <select class="form-select" id="donor-type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="SYSTEM_USER">System User</option>
+                                    <option value="HOSPITAL_DONOR">Hospital Donor</option>
+                                    <option value="WALK_IN">Walk-in Donor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Donor Name *</label>
+                                <input type="text" class="form-control" id="donor-name" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="donor-phone" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Blood Group *</label>
+                                <select class="form-select" id="donor-blood-group" required>
+                                    <option value="">Select</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Age</label>
+                                <input type="number" class="form-control" id="donor-age" min="18" max="65">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Gender</label>
+                                <select class="form-select" id="donor-gender">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Donation Details -->
+                        <h6 class="mb-3"><i class="fas fa-droplet me-2"></i>Donation Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Donation Date *</label>
+                                <input type="date" class="form-control" id="donation-date" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Donation Time *</label>
+                                <input type="time" class="form-control" id="donation-time" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Units Collected *</label>
+                                <input type="number" class="form-control" id="units-collected" min="1" max="10" required>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Blood Component</label>
+                                <select class="form-select" id="blood-component">
+                                    <option value="Whole Blood">Whole Blood</option>
+                                    <option value="Plasma">Plasma</option>
+                                    <option value="Platelets">Platelets</option>
+                                    <option value="RBC">Red Blood Cells (RBC)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Medical Tests -->
+                        <h6 class="mb-3"><i class="fas fa-heartbeat me-2"></i>Medical Tests</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Hemoglobin (g/dL)</label>
+                                <input type="text" class="form-control" id="hemoglobin-level" placeholder="e.g., 13.5">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Blood Pressure</label>
+                                <input type="text" class="form-control" id="blood-pressure" placeholder="e.g., 120/80">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Weight (kg)</label>
+                                <input type="number" class="form-control" id="weight-kg" min="45">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Temperature (°F)</label>
+                                <input type="text" class="form-control" id="temperature" placeholder="e.g., 98.6">
+                            </div>
+                        </div>
+
+                        <!-- Purpose & Staff -->
+                        <h6 class="mb-3"><i class="fas fa-info-circle me-2"></i>Purpose & Staff Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Patient Name (if any)</label>
+                                <input type="text" class="form-control" id="patient-name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Collected By</label>
+                                <input type="text" class="form-control" id="collected-by" placeholder="Staff name">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Purpose/Notes</label>
+                                <textarea class="form-control" id="purpose" rows="2" 
+                                          placeholder="Purpose of donation or additional notes..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createDonation()">
+                        <i class="fas fa-save me-2"></i>Save Donation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div class="modal fade" id="viewDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-eye me-2"></i>
+                        Donation Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="donation-details-content">
+                    <!-- Details will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Load donations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            document.getElementById('donation-date').valueAsDate = new Date();
+            
+            // Load donations
+            loadDonations();
+        });
+
+        // Load Donations with Filters
+        function loadDonations() {
+            const bloodGroup = document.getElementById('filter-blood-group').value;
+            const donorType = document.getElementById('filter-donor-type').value;
+            const startDate = document.getElementById('filter-start-date').value;
+            const endDate = document.getElementById('filter-end-date').value;
+            const status = document.getElementById('filter-status').value;
+            const search = document.getElementById('filter-search').value;
+
+            const params = new URLSearchParams();
+            if (bloodGroup) params.append('bloodGroup', bloodGroup);
+            if (donorType) params.append('donorType', donorType);
+            if (startDate) params.append('startDate', startDate);
+            if (endDate) params.append('endDate', endDate);
+            if (status) params.append('status', status);
+            if (search) params.append('search', search);
+
+            fetch(`/hospital/api/donation-history?${params.toString()}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayDonations(data.donations);
+                        updateStatistics(data.statistics);
+                    } else {
+                        alert('Error loading donations: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to load donations');
+                });
+        }
+
+        // Display Donations in Table
+        function displayDonations(donations) {
+            const tbody = document.getElementById('donations-tbody');
+            const loadingRow = document.getElementById('loading-row');
+            const emptyRow = document.getElementById('empty-row');
+
+            loadingRow.style.display = 'none';
+
+            if (donations.length === 0) {
+                emptyRow.style.display = '';
+                return;
+            }
+
+            emptyRow.style.display = 'none';
+
+            tbody.innerHTML = donations.map(d => `
+                <tr>
+                    <td>
+                        <strong>${formatDate(d.donationDate)}</strong><br>
+                        <small class="text-muted">${d.donationTime || ''}</small>
+                    </td>
+                    <td>
+                        <strong>${d.donorName}</strong><br>
+                        <small class="text-muted">
+                            <i class="fas fa-phone"></i> ${d.donorPhone}
+                        </small>
+                    </td>
+                    <td>
+                        <span class="blood-badge">${d.donorBloodGroup}</span>
+                    </td>
+                    <td>
+                        <span class="donor-type-badge ${getDonorTypeClass(d.donorType)}">
+                            ${formatDonorType(d.donorType)}
+                        </span>
+                    </td>
+                    <td>
+                        <strong style="color: var(--hospital-primary);">${d.unitsCollected}</strong> 
+                        ${d.unitsCollected > 1 ? 'units' : 'unit'}
+                    </td>
+                    <td>
+                        ${d.patientName ? `<strong>${d.patientName}</strong><br>` : ''}
+                        <small class="text-muted">${d.purpose || 'General donation'}</small>
+                    </td>
+                    <td>
+                        <span class="status-badge ${getStatusClass(d.processingStatus)}">
+                            ${d.processingStatus || 'COLLECTED'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn btn-view me-1" onclick="viewDetails(${d.id})" 
+                                title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn btn-delete" onclick="deleteDonation(${d.id})" 
+                                title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update Statistics
+        function updateStatistics(stats) {
+            document.getElementById('stat-total').textContent = stats.total || 0;
+            document.getElementById('stat-month').textContent = stats.thisMonth || 0;
+            document.getElementById('stat-year').textContent = stats.thisYear || 0;
+            document.getElementById('stat-units').textContent = stats.totalUnits || 0;
+        }
+
+        // Create New Donation
+        function createDonation() {
+            const form = document.getElementById('create-donation-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const donationData = {
+                donorType: document.getElementById('donor-type').value,
+                donorName: document.getElementById('donor-name').value,
+                donorPhone: document.getElementById('donor-phone').value,
+                donorBloodGroup: document.getElementById('donor-blood-group').value,
+                donorAge: document.getElementById('donor-age').value || null,
+                donorGender: document.getElementById('donor-gender').value || null,
+                donationDate: document.getElementById('donation-date').value,
+                donationTime: document.getElementById('donation-time').value,
+                unitsCollected: document.getElementById('units-collected').value,
+                bloodComponent: document.getElementById('blood-component').value,
+                hemoglobinLevel: document.getElementById('hemoglobin-level').value || null,
+                bloodPressure: document.getElementById('blood-pressure').value || null,
+                weightKg: document.getElementById('weight-kg').value || null,
+                temperature: document.getElementById('temperature').value || null,
+                patientName: document.getElementById('patient-name').value || null,
+                purpose: document.getElementById('purpose').value || null,
+                collectedBy: document.getElementById('collected-by').value || null
+            };
+
+            fetch('/hospital/api/donation-history', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(donationData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Donation record created successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('createDonationModal')).hide();
+                    form.reset();
+                    loadDonations();
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to create donation record');
+            });
+        }
+
+        // View Donation Details
+        function viewDetails(id) {
+            fetch(`/hospital/api/donation-history/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayDonationDetails(data.donation);
+                    } else {
+                        alert('Error loading details: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to load donation details');
+                });
+        }
+
+        // Display Donation Details in Modal
+        function displayDonationDetails(d) {
+            const content = document.getElementById('donation-details-content');
+            content.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-user me-2"></i>Donor Name</div>
+                            <div class="detail-value">${d.donorName}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-phone me-2"></i>Phone Number</div>
+                            <div class="detail-value">${d.donorPhone}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-droplet me-2"></i>Blood Group</div>
+                            <div class="detail-value"><span class="blood-badge">${d.donorBloodGroup}</span></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-user-tag me-2"></i>Donor Type</div>
+                            <div class="detail-value">${formatDonorType(d.donorType)}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-vial me-2"></i>Units Collected</div>
+                            <div class="detail-value"><strong>${d.unitsCollected}</strong> unit(s)</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-calendar me-2"></i>Donation Date</div>
+                            <div class="detail-value">${formatDate(d.donationDate)} ${d.donationTime || ''}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-calendar-check me-2"></i>Next Eligible Date</div>
+                            <div class="detail-value">${d.nextEligibleDate ? formatDate(d.nextEligibleDate) : 'N/A'}</div>
+                        </div>
+                    </div>
+                    ${d.hemoglobinLevel ? `
+                    <div class="col-md-4">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-heartbeat me-2"></i>Hemoglobin</div>
+                            <div class="detail-value">${d.hemoglobinLevel} g/dL</div>
+                        </div>
+                    </div>` : ''}
+                    ${d.bloodPressure ? `
+                    <div class="col-md-4">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-heartbeat me-2"></i>Blood Pressure</div>
+                            <div class="detail-value">${d.bloodPressure}</div>
+                        </div>
+                    </div>` : ''}
+                    ${d.weightKg ? `
+                    <div class="col-md-4">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-weight me-2"></i>Weight</div>
+                            <div class="detail-value">${d.weightKg} kg</div>
+                        </div>
+                    </div>` : ''}
+                    ${d.patientName ? `
+                    <div class="col-md-6">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-user-injured me-2"></i>Patient Name</div>
+                            <div class="detail-value">${d.patientName}</div>
+                        </div>
+                    </div>` : ''}
+                    ${d.collectedBy ? `
+                    <div class="col-md-6">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-user-nurse me-2"></i>Collected By</div>
+                            <div class="detail-value">${d.collectedBy}</div>
+                        </div>
+                    </div>` : ''}
+                    ${d.purpose ? `
+                    <div class="col-12">
+                        <div class="detail-row">
+                            <div class="detail-label"><i class="fas fa-info-circle me-2"></i>Purpose</div>
+                            <div class="detail-value">${d.purpose}</div>
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('viewDetailsModal')).show();
+        }
+
+        // Delete Donation
+        function deleteDonation(id) {
+            if (!confirm('Are you sure you want to delete this donation record?')) {
+                return;
+            }
+
+            fetch(`/hospital/api/donation-history/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Donation record deleted successfully');
+                    loadDonations();
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to delete donation record');
+            });
+        }
+
+        // Helper Functions
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function getDonorTypeClass(type) {
+            switch(type) {
+                case 'SYSTEM_USER': return 'type-system';
+                case 'HOSPITAL_DONOR': return 'type-hospital';
+                case 'WALK_IN': return 'type-walkin';
+                default: return '';
+            }
+        }
+
+        function formatDonorType(type) {
+            switch(type) {
+                case 'SYSTEM_USER': return 'System User';
+                case 'HOSPITAL_DONOR': return 'Hospital Donor';
+                case 'WALK_IN': return 'Walk-in';
+                default: return type;
+            }
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'COLLECTED': return 'status-collected';
+                case 'TESTED': return 'status-tested';
+                case 'PROCESSED': return 'status-processed';
+                case 'STORED': return 'status-stored';
+                case 'USED': return 'status-used';
+                default: return 'status-collected';
+            }
+        }
+    </script>
+</body>
+</html>

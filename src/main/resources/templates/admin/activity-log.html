@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Log - LifeSaverBD Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin-layout.css}">
+    <style>
+        /* Activity Log Specific Styles */
+        .activity-log-container {
+            background: #f9fafb;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            opacity: 0.05;
+            font-family: 'Font Awesome 6 Free';
+            font-size: 80px;
+            font-weight: 900;
+        }
+
+        .stat-card.total { 
+            border-left-color: #7c3aed; 
+        }
+        .stat-card.total::before { content: '\f0ca'; }
+
+        .stat-card.today { 
+            border-left-color: #3b82f6; 
+        }
+        .stat-card.today::before { content: '\f017'; }
+
+        .stat-card.week { 
+            border-left-color: #10b981; 
+        }
+        .stat-card.week::before { content: '\f073'; }
+
+        .stat-card.month { 
+            border-left-color: #f59e0b; 
+        }
+        .stat-card.month::before { content: '\f133'; }
+
+        .stat-card.success { 
+            border-left-color: #10b981; 
+        }
+        .stat-card.success::before { content: '\f00c'; }
+
+        .stat-card.pending { 
+            border-left-color: #f59e0b; 
+        }
+        .stat-card.pending::before { content: '\f252'; }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-item label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .filter-item select,
+        .filter-item input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .filter-item select:focus,
+        .filter-item input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-btn.apply {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .filter-btn.apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .filter-btn.reset {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .filter-btn.reset:hover {
+            background: #e5e7eb;
+        }
+
+        .filter-btn.export {
+            background: #10b981;
+            color: white;
+            margin-left: auto;
+        }
+
+        .filter-btn.export:hover {
+            background: #059669;
+        }
+
+        /* Timeline */
+        .activity-timeline {
+            position: relative;
+        }
+
+        .timeline-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #e5e7eb;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            border-left-color: #7c3aed;
+        }
+
+        .timeline-item.category-user {
+            border-left-color: #3b82f6;
+        }
+
+        .timeline-item.category-blood-request {
+            border-left-color: #ef4444;
+        }
+
+        .timeline-item.category-donation {
+            border-left-color: #10b981;
+        }
+
+        .timeline-item.category-campaign {
+            border-left-color: #f59e0b;
+        }
+
+        .timeline-item.category-event {
+            border-left-color: #ec4899;
+        }
+
+        .timeline-item.category-system {
+            border-left-color: #6b7280;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .activity-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.user {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .activity-icon.blood-request {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .activity-icon.donation {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .activity-icon.campaign {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .activity-icon.event {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            color: white;
+        }
+
+        .activity-icon.system {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+        }
+
+        .activity-icon.post {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .activity-icon.verification {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+        }
+
+        .activity-icon.hospital {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            color: white;
+        }
+
+        .activity-icon.login {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .activity-icon.update {
+            background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+            color: white;
+        }
+
+        .activity-icon.delete {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            color: white;
+        }
+
+        .activity-icon.report {
+            background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+            color: white;
+        }
+
+        .activity-content {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-description {
+            color: #6b7280;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .activity-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .activity-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .activity-meta-item i {
+            color: #7c3aed;
+        }
+
+        .activity-status {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .activity-status.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .activity-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .activity-status.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .activity-status.cancelled {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .activity-status.fulfilled {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .blood-group-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px dashed #d1d5db;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+        }
+
+        /* Search Box */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <div class="mobile-menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="admin-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="admin-title">
+                <h1>LifeSaverBD Admin</h1>
+                <p>Blood Management System</p>
+            </div>
+        </div>
+
+        <div class="admin-header-center">
+            <div class="admin-search">
+                <input type="text" placeholder="Search activities...">
+                <i class="fas fa-search admin-search-icon"></i>
+            </div>
+        </div>
+
+        <div class="admin-header-right">
+            <div class="admin-header-icon">
+                <i class="fas fa-bell"></i>
+                <span class="admin-notification-badge">3</span>
+            </div>
+            <div class="admin-header-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="admin-profile-menu">
+                <div class="admin-profile-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="admin-profile-info">
+                    <p class="admin-profile-name" th:text="${adminName}">Super Admin</p>
+                    <p class="admin-profile-role">Administrator</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-profile">
+            <div class="admin-sidebar-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="admin-sidebar-name" th:text="${adminName}">Super Admin</div>
+            <div class="admin-sidebar-role">System Administrator</div>
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <!-- Main Menu -->
+            <div class="menu-section-title">Main Menu</div>
+            
+            <a th:href="@{/admin/newsfeed}" class="admin-menu-item">
+                <i class="fas fa-newspaper"></i>
+                <span>Newsfeed</span>
+            </a>
+
+            <a th:href="@{/admin/dashboard}" class="admin-menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a th:href="@{/admin/analytics}" class="admin-menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+
+            <!-- User Management -->
+            <div class="menu-section-title">User Management</div>
+
+            <a th:href="@{/admin/users}" class="admin-menu-item">
+                <i class="fas fa-users"></i>
+                <span>All Users</span>
+            </a>
+
+            <a th:href="@{/admin/donors}" class="admin-menu-item">
+                <i class="fas fa-hand-holding-heart"></i>
+                <span>Donors</span>
+            </a>
+
+            <a th:href="@{/admin/hospitals}" class="admin-menu-item">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </a>
+
+            <a th:href="@{/admin/organizations}" class="admin-menu-item">
+                <i class="fas fa-building"></i>
+                <span>Organizations</span>
+            </a>
+
+            <!-- Content Management -->
+            <div class="menu-section-title">Content Management</div>
+
+            <a th:href="@{/admin/posts}" class="admin-menu-item">
+                <i class="fas fa-file-alt"></i>
+                <span>Posts</span>
+            </a>
+
+            <a th:href="@{/admin/blood-requests}" class="admin-menu-item">
+                <i class="fas fa-tint"></i>
+                <span>Blood Requests</span>
+            </a>
+
+            <a th:href="@{/admin/campaigns}" class="admin-menu-item">
+                <i class="fas fa-bullhorn"></i>
+                <span>Campaigns</span>
+            </a>
+
+            <a th:href="@{/admin/events}" class="admin-menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+            </a>
+
+            <!-- Moderation -->
+            <div class="menu-section-title">Moderation</div>
+
+            <a th:href="@{/admin/reports}" class="admin-menu-item">
+                <i class="fas fa-flag"></i>
+                <span>Reports</span>
+            </a>
+
+            <a th:href="@{/admin/feedback}" class="admin-menu-item">
+                <i class="fas fa-comment-dots"></i>
+                <span>Feedback</span>
+            </a>
+
+            <a th:href="@{/admin/blocked-users}" class="admin-menu-item">
+                <i class="fas fa-user-slash"></i>
+                <span>Blocked Users</span>
+            </a>
+
+            <!-- System -->
+            <div class="menu-section-title">System</div>
+
+            <a th:href="@{/admin/settings}" class="admin-menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+            <a th:href="@{/admin/activity-log}" class="admin-menu-item active">
+                <i class="fas fa-history"></i>
+                <span>Activity Log</span>
+                <span class="menu-badge" th:text="${totalActivities}">0</span>
+            </a>
+
+            <a th:href="@{/admin/backups}" class="admin-menu-item">
+                <i class="fas fa-database"></i>
+                <span>Backups</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button class="admin-logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main-content">
+        <div class="activity-log-container">
+            <!-- Page Header -->
+            <div class="admin-card">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 16px; color: white; margin-bottom: 30px;">
+                    <h1 style="margin: 0 0 10px 0; font-size: 32px; font-weight: 700; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-history"></i>
+                        Activity Log
+                    </h1>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.9;">Track and monitor all system activities and user actions</p>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2 class="admin-card-title">
+                        <i class="fas fa-chart-bar"></i> Activity Statistics
+                    </h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-label">Total Activities</div>
+                        <div class="stat-value" th:text="${totalActivities}">0</div>
+                    </div>
+                    <div class="stat-card today">
+                        <div class="stat-label">Today</div>
+                        <div class="stat-value" th:text="${todayCount}">0</div>
+                    </div>
+                    <div class="stat-card week">
+                        <div class="stat-label">This Week</div>
+                        <div class="stat-value" th:text="${weekCount}">0</div>
+                    </div>
+                    <div class="stat-card month">
+                        <div class="stat-label">This Month</div>
+                        <div class="stat-value" th:text="${monthCount}">0</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-label">Successful</div>
+                        <div class="stat-value" th:text="${successCount}">0</div>
+                    </div>
+                    <div class="stat-card pending">
+                        <div class="stat-label">Pending</div>
+                        <div class="stat-value" th:text="${pendingCount}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="admin-card">
+                <div class="filter-section">
+                    <h3 style="margin: 0 0 1rem 0; font-weight: 700; color: #1f2937;">
+                        <i class="fas fa-filter"></i> Filter Activities
+                    </h3>
+                    <div class="filter-grid">
+                        <div class="filter-item">
+                            <label>Activity Type</label>
+                            <select id="activityType">
+                                <option value="">All Activities</option>
+                                <option value="user">User Activities</option>
+                                <option value="blood-request">Blood Requests</option>
+                                <option value="donation">Donations</option>
+                                <option value="campaign">Campaigns</option>
+                                <option value="event">Events</option>
+                                <option value="system">System</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>Status</label>
+                            <select id="activityStatus">
+                                <option value="">All Status</option>
+                                <option value="SUCCESS">Success</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="FAILED">Failed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>Date From</label>
+                            <input type="date" id="dateFrom">
+                        </div>
+                        <div class="filter-item">
+                            <label>Date To</label>
+                            <input type="date" id="dateTo">
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="filter-btn apply" onclick="applyFilters()">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <button class="filter-btn reset" onclick="resetFilters()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="filter-btn export" onclick="exportActivities()">
+                            <i class="fas fa-download"></i> Export to CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="admin-card">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search activities by user, description, location...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Timeline -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2 class="admin-card-title">
+                        <i class="fas fa-list-ul"></i> Recent Activities
+                    </h2>
+                </div>
+
+                <div class="activity-timeline">
+                    <div th:if="${activities.empty}" class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>No Activities Found</h3>
+                        <p>There are no activities matching your criteria.</p>
+                    </div>
+
+                    <div th:if="${!activities.empty}">
+                        <div th:each="activity : ${activities}" 
+                             th:class="'timeline-item category-' + ${activity.category} + ' searchable-item'"
+                             th:data-user="${activity.user}"
+                             th:data-description="${activity.description}"
+                             th:data-location="${activity.location}">
+                            
+                            <div class="activity-header">
+                                <div class="activity-content">
+                                    <div th:class="'activity-icon ' + ${activity.category}">
+                                        <i class="fas"
+                                           th:classappend="${activity.category == 'user' ? 'fa-user' : 
+                                                            activity.category == 'blood-request' ? 'fa-tint' :
+                                                            activity.category == 'donation' ? 'fa-hand-holding-heart' :
+                                                            activity.category == 'campaign' ? 'fa-bullhorn' :
+                                                            activity.category == 'event' ? 'fa-calendar-alt' :
+                                                            activity.category == 'post' ? 'fa-file-alt' :
+                                                            activity.category == 'verification' ? 'fa-check-circle' :
+                                                            activity.category == 'hospital' ? 'fa-hospital' :
+                                                            activity.category == 'login' ? 'fa-sign-in-alt' :
+                                                            activity.category == 'update' ? 'fa-edit' :
+                                                            activity.category == 'delete' ? 'fa-trash' :
+                                                            activity.category == 'report' ? 'fa-flag' : 'fa-cog'}"></i>
+                                    </div>
+
+                                    <div class="activity-details">
+                                        <div class="activity-title" th:text="${activity.title}">Activity Title</div>
+                                        <div class="activity-description" th:text="${activity.description}">Activity description goes here</div>
+                                        
+                                        <div class="activity-meta">
+                                            <div class="activity-meta-item">
+                                                <i class="fas fa-clock"></i>
+                                                <span th:text="${activity.time}">5 mins ago</span>
+                                            </div>
+                                            <div class="activity-meta-item" th:if="${activity.user}">
+                                                <i class="fas fa-user"></i>
+                                                <span th:text="${activity.user}">User Name</span>
+                                            </div>
+                                            <div class="activity-meta-item" th:if="${activity.location}">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                                <span th:text="${activity.location}">Location</span>
+                                            </div>
+                                            <div th:if="${activity.bloodGroup}">
+                                                <span class="blood-group-badge" th:text="${activity.bloodGroup}">A+</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <span class="activity-status" 
+                                          th:classappend="${activity.status == 'SUCCESS' ? 'success' : 
+                                                          (activity.status == 'PENDING' ? 'pending' : 
+                                                          (activity.status == 'FAILED' ? 'failed' : 
+                                                          (activity.status == 'CANCELLED' ? 'cancelled' : 'fulfilled')))}"
+                                          th:text="${activity.status}">SUCCESS</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.searchable-item');
+            
+            items.forEach(item => {
+                const user = (item.dataset.user || '').toLowerCase();
+                const description = (item.dataset.description || '').toLowerCase();
+                const location = (item.dataset.location || '').toLowerCase();
+                
+                const matches = user.includes(searchTerm) || 
+                               description.includes(searchTerm) || 
+                               location.includes(searchTerm);
+                
+                item.style.display = matches ? 'block' : 'none';
+            });
+        });
+
+        // Filter functions
+        function applyFilters() {
+            const activityType = document.getElementById('activityType').value;
+            const activityStatus = document.getElementById('activityStatus').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            console.log('Applying filters:', { activityType, activityStatus, dateFrom, dateTo });
+            
+            const items = document.querySelectorAll('.searchable-item');
+            items.forEach(item => {
+                let show = true;
+
+                // Filter by type
+                if (activityType && !item.classList.contains('category-' + activityType)) {
+                    show = false;
+                }
+
+                // Filter by status
+                if (activityStatus) {
+                    const statusBadge = item.querySelector('.activity-status');
+                    if (statusBadge && statusBadge.textContent !== activityStatus) {
+                        show = false;
+                    }
+                }
+
+                item.style.display = show ? 'block' : 'none';
+            });
+
+            alert('Filters applied successfully!');
+        }
+
+        function resetFilters() {
+            document.getElementById('activityType').value = '';
+            document.getElementById('activityStatus').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            document.getElementById('searchInput').value = '';
+
+            const items = document.querySelectorAll('.searchable-item');
+            items.forEach(item => {
+                item.style.display = 'block';
+            });
+
+            alert('Filters reset successfully!');
+        }
+
+        function exportActivities() {
+            alert('Export functionality will be implemented soon!\n\nThis will generate a CSV file with all activity log data including:\n- Date & Time\n- Activity Type\n- User\n- Description\n- Status\n- Location\n- Blood Group (if applicable)');
+        }
+
+        console.log('Activity Log page loaded successfully');
+    </script>
+</body>
+</html>

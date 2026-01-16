@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Life Saver BD</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        .gradient-red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tab-button.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+        }
+        
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #dc2626;
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            font-size: 32px;
+            cursor: pointer;
+        }
+        
+        .star {
+            color: #d1d5db;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .star.active,
+        .star:hover {
+            color: #fbbf24;
+            transform: scale(1.1);
+        }
+        
+        .emoji-selector {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .emoji-option {
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.5;
+            filter: grayscale(100%);
+        }
+        
+        .emoji-option:hover,
+        .emoji-option.selected {
+            opacity: 1;
+            filter: grayscale(0%);
+            transform: scale(1.2);
+        }
+        
+        .testimonial-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 10px 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .testimonial-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .testimonial-card::before {
+            content: '&quot;';
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            font-size: 80px;
+            color: #f59e0b;
+            opacity: 0.3;
+            font-family: Georgia, serif;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        
+        .success-animation {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .badge-positive {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .badge-neutral {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+        }
+        
+        .badge-negative {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+        
+        <!-- Main Content -->
+        <main class="flex-1 p-8">
+            <!-- Hero Section -->
+            <div class="gradient-red text-white rounded-2xl p-8 mb-8 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-icons" style="font-size: 48px;">feedback</span>
+                            <h1 class="text-4xl font-bold">Share Your Feedback</h1>
+                        </div>
+                        <p class="text-lg opacity-90">
+                            Your experience helps us improve our service. 
+                            Your opinion is extremely important to us!
+                        </p>
+                    </div>
+                    <div class="text-center">
+                        <span class="material-icons" style="font-size: 80px;">volunteer_activism</span>
+                        <p class="text-sm mt-2">Your feedback saves lives!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Total Feedback</p>
+                            <h3 class="text-3xl font-bold text-red-600" id="totalFeedbacks">0</h3>
+                        </div>
+                        <span class="material-icons text-red-500" style="font-size: 48px;">chat</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Average Rating</p>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-3xl font-bold text-yellow-500" id="avgRating">0.0</h3>
+                                <span class="material-icons text-yellow-500">star</span>
+                            </div>
+                        </div>
+                        <span class="material-icons text-yellow-500" style="font-size: 48px;">grade</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Would Donate Again</p>
+                            <h3 class="text-3xl font-bold text-green-600" id="wouldDonatePercent">0%</h3>
+                        </div>
+                        <span class="material-icons text-green-500" style="font-size: 48px;">thumb_up</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Would Recommend</p>
+                            <h3 class="text-3xl font-bold text-blue-600" id="wouldRecommendPercent">0%</h3>
+                        </div>
+                        <span class="material-icons text-blue-500" style="font-size: 48px;">recommend</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feedback Form Section -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <!-- Tab Buttons -->
+                <div class="flex gap-4 mb-8 border-b pb-4">
+                    <button class="tab-button active flex-1 py-4 px-6 rounded-lg font-semibold flex items-center justify-center gap-2"
+                            onclick="switchTab('donor')">
+                        <span class="material-icons">bloodtype</span>
+                        <span>Blood Donor Feedback</span>
+                    </button>
+                    <button class="tab-button flex-1 py-4 px-6 rounded-lg font-semibold flex items-center justify-center gap-2"
+                            onclick="switchTab('recipient')">
+                        <span class="material-icons">local_hospital</span>
+                        <span>Blood Recipient Feedback</span>
+                    </button>
+                </div>
+                
+                <!-- Donor Form -->
+                <div id="donorForm" class="feedback-form">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                        <span class="material-icons text-red-600">bloodtype</span>
+                        Blood Donor Feedback Form
+                    </h3>
+                    
+                    <!-- Emoji Mood Selector -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">How was your experience?</label>
+                        <div class="emoji-selector">
+                            <span class="emoji-option" data-mood="excellent" title="Excellent">😊</span>
+                            <span class="emoji-option" data-mood="good" title="Good">🙂</span>
+                            <span class="emoji-option" data-mood="neutral" title="Neutral">😐</span>
+                            <span class="emoji-option" data-mood="poor" title="Poor">😔</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Request ID (Optional) -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            <span class="material-icons text-sm align-middle">assignment</span>
+                            Request ID (Optional)
+                        </label>
+                        <input type="text" id="donorRequestId" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                               placeholder="If related to a specific request...">
+                    </div>
+                    
+                    <!-- Experience Textbox -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            <span class="material-icons text-sm align-middle">chat_bubble</span>
+                            Describe Your Experience in Detail *
+                        </label>
+                        <textarea id="donorExperience" rows="6" required
+                                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                  placeholder="How did you feel during blood donation? Any issues? Share your experience..."></textarea>
+                    </div>
+                    
+                    <!-- Rating -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">
+                            <span class="material-icons text-sm align-middle">star_rate</span>
+                            Give Rating (1-5 Stars) *
+                        </label>
+                        <div class="star-rating" id="donorStarRating">
+                            <span class="material-icons star" data-value="1">star</span>
+                            <span class="material-icons star" data-value="2">star</span>
+                            <span class="material-icons star" data-value="3">star</span>
+                            <span class="material-icons star" data-value="4">star</span>
+                            <span class="material-icons star" data-value="5">star</span>
+                        </div>
+                        <input type="hidden" id="donorRating" value="0">
+                    </div>
+                    
+                    <!-- Improvement Suggestion -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            <span class="material-icons text-sm align-middle">lightbulb</span>
+                            What improvements would you like to see?
+                        </label>
+                        <textarea id="donorImprovement" rows="3"
+                                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                  placeholder="Your suggestions to improve our service..."></textarea>
+                    </div>
+                    
+                    <!-- Would Donate Again -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">
+                            Would you donate blood again? *
+                        </label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="wouldDonateAgain" value="true" class="w-5 h-5 text-red-600">
+                                <span class="flex items-center gap-1">
+                                    <span class="material-icons text-green-600">check_circle</span>
+                                    Yes, Definitely
+                                </span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="wouldDonateAgain" value="false" class="w-5 h-5 text-red-600">
+                                <span class="flex items-center gap-1">
+                                    <span class="material-icons text-red-600">cancel</span>
+                                    No
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Anonymous Option -->
+                    <div class="mb-6">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="donorAnonymous" class="w-5 h-5 text-red-600">
+                            <span class="material-icons text-gray-600">visibility_off</span>
+                            <span class="text-gray-700">Keep my name anonymous</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button onclick="submitDonorFeedback()" 
+                            class="w-full gradient-red text-white py-4 px-6 rounded-lg font-bold text-lg flex items-center justify-center gap-2 hover:shadow-xl transition-all">
+                        <span class="material-icons">send</span>
+                        Submit Feedback
+                    </button>
+                </div>
+                
+                <!-- Recipient Form -->
+                <div id="recipientForm" class="feedback-form" style="display: none;">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                        <span class="material-icons text-red-600">local_hospital</span>
+                        Blood Recipient Feedback Form
+                    </h3>
+                    
+                    <!-- Emoji Mood Selector -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">How was your experience?</label>
+                        <div class="emoji-selector">
+                            <span class="emoji-option" data-mood="excellent" title="Excellent">😊</span>
+                            <span class="emoji-option" data-mood="good" title="Good">🙂</span>
+                            <span class="emoji-option" data-mood="neutral" title="Neutral">😐</span>
+                            <span class="emoji-option" data-mood="poor" title="Poor">😔</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Recipient Name (Optional) -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            <span class="material-icons text-sm align-middle">person</span>
+                            Donor's Name (Optional)
+                        </label>
+                        <input type="text" id="recipientDonorName" 
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                               placeholder="If you remember...">
+                    </div>
+                    
+                    <!-- Experience Textbox -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            <span class="material-icons text-sm align-middle">chat_bubble</span>
+                            Describe Your Experience in Detail *
+                        </label>
+                        <textarea id="recipientExperience" rows="6" required
+                                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                  placeholder="How was your experience receiving blood? Share your story..."></textarea>
+                    </div>
+                    
+                    <!-- Overall Rating -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">
+                            <span class="material-icons text-sm align-middle">star_rate</span>
+                            Overall Rating (1-5 Stars) *
+                        </label>
+                        <div class="star-rating" id="recipientStarRating">
+                            <span class="material-icons star" data-value="1">star</span>
+                            <span class="material-icons star" data-value="2">star</span>
+                            <span class="material-icons star" data-value="3">star</span>
+                            <span class="material-icons star" data-value="4">star</span>
+                            <span class="material-icons star" data-value="5">star</span>
+                        </div>
+                        <input type="hidden" id="recipientRating" value="0">
+                    </div>
+                    
+                    <!-- Donor Behavior Rating -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">
+                            <span class="material-icons text-sm align-middle">emoji_people</span>
+                            How was the donor's behavior? *
+                        </label>
+                        <div class="star-rating" id="donorBehaviorStarRating">
+                            <span class="material-icons star" data-value="1">star</span>
+                            <span class="material-icons star" data-value="2">star</span>
+                            <span class="material-icons star" data-value="3">star</span>
+                            <span class="material-icons star" data-value="4">star</span>
+                            <span class="material-icons star" data-value="5">star</span>
+                        </div>
+                        <input type="hidden" id="donorBehaviorRating" value="0">
+                    </div>
+                    
+                    <!-- Hospital Rating -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">
+                            <span class="material-icons text-sm align-middle">local_hospital</span>
+                            Hospital/Clinic Experience Rating
+                        </label>
+                        <div class="star-rating" id="hospitalStarRating">
+                            <span class="material-icons star" data-value="1">star</span>
+                            <span class="material-icons star" data-value="2">star</span>
+                            <span class="material-icons star" data-value="3">star</span>
+                            <span class="material-icons star" data-value="4">star</span>
+                            <span class="material-icons star" data-value="5">star</span>
+                        </div>
+                        <input type="hidden" id="hospitalRating" value="0">
+                    </div>
+                    
+                    <!-- Improvement Suggestion -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            <span class="material-icons text-sm align-middle">lightbulb</span>
+                            What improvements would you like to see?
+                        </label>
+                        <textarea id="recipientImprovement" rows="3"
+                                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                  placeholder="Your suggestions to improve our service..."></textarea>
+                    </div>
+                    
+                    <!-- Would Recommend -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-3">
+                            Would you recommend this app to others? *
+                        </label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="wouldRecommend" value="true" class="w-5 h-5 text-red-600">
+                                <span class="flex items-center gap-1">
+                                    <span class="material-icons text-green-600">check_circle</span>
+                                    Yes, Definitely
+                                </span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="wouldRecommend" value="false" class="w-5 h-5 text-red-600">
+                                <span class="flex items-center gap-1">
+                                    <span class="material-icons text-red-600">cancel</span>
+                                    No
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Anonymous Option -->
+                    <div class="mb-6">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="recipientAnonymous" class="w-5 h-5 text-red-600">
+                            <span class="material-icons text-gray-600">visibility_off</span>
+                            <span class="text-gray-700">Keep my name anonymous</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button onclick="submitRecipientFeedback()" 
+                            class="w-full gradient-red text-white py-4 px-6 rounded-lg font-bold text-lg flex items-center justify-center gap-2 hover:shadow-xl transition-all">
+                        <span class="material-icons">send</span>
+                        Submit Feedback
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Testimonials Section -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800 flex items-center gap-2">
+                        <span class="material-icons text-yellow-600" style="font-size: 36px;">format_quote</span>
+                        Inspiring Testimonials
+                    </h2>
+                    <span class="material-icons text-gray-400" style="font-size: 48px;">auto_stories</span>
+                </div>
+                
+                <div id="testimonialsContainer" class="space-y-4">
+                    <!-- Testimonials will be loaded here -->
+                    <div class="text-center py-8">
+                        <span class="material-icons text-gray-400" style="font-size: 48px;">hourglass_empty</span>
+                        <p class="text-gray-500 mt-2">Loading testimonials...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sentiment Analysis Chart -->
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                    <span class="material-icons text-blue-600">analytics</span>
+                    Feedback Trend (Last 6 Months)
+                </h2>
+                <canvas id="feedbackTrendChart" height="80"></canvas>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Success Animation -->
+    <div id="successAnimation" class="success-animation">
+        <div style="font-size: 80px;">🎉</div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Thank You!</h3>
+        <p class="text-gray-600">Your feedback has been submitted successfully</p>
+        <p class="text-red-600 font-semibold mt-2">Your feedback saves lives! 💝</p>
+    </div>
+    
+    <script>
+        let currentTab = 'donor';
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeedbackStats();
+            loadTestimonials();
+            loadFeedbackTrend();
+            initializeStarRatings();
+            initializeEmojiSelectors();
+        });
+        
+        // Switch between tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.tab-button').classList.add('active');
+            
+            // Show/hide forms
+            if (tab === 'donor') {
+                document.getElementById('donorForm').style.display = 'block';
+                document.getElementById('recipientForm').style.display = 'none';
+            } else {
+                document.getElementById('donorForm').style.display = 'none';
+                document.getElementById('recipientForm').style.display = 'block';
+            }
+        }
+        
+        // Initialize star ratings
+        function initializeStarRatings() {
+            const ratingContainers = ['donorStarRating', 'recipientStarRating', 'donorBehaviorStarRating', 'hospitalStarRating'];
+            
+            ratingContainers.forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const stars = container.querySelectorAll('.star');
+                const hiddenInput = container.nextElementSibling;
+                
+                stars.forEach((star, index) => {
+                    star.addEventListener('click', () => {
+                        const value = parseInt(star.dataset.value);
+                        hiddenInput.value = value;
+                        
+                        // Update star visuals
+                        stars.forEach((s, i) => {
+                            if (i < value) {
+                                s.classList.add('active');
+                            } else {
+                                s.classList.remove('active');
+                            }
+                        });
+                    });
+                    
+                    star.addEventListener('mouseenter', () => {
+                        const value = parseInt(star.dataset.value);
+                        stars.forEach((s, i) => {
+                            if (i < value) {
+                                s.style.color = '#fbbf24';
+                            }
+                        });
+                    });
+                });
+                
+                container.addEventListener('mouseleave', () => {
+                    const currentValue = parseInt(hiddenInput.value);
+                    stars.forEach((s, i) => {
+                        if (i >= currentValue) {
+                            s.style.color = '#d1d5db';
+                        }
+                    });
+                });
+            });
+        }
+        
+        // Initialize emoji selectors
+        function initializeEmojiSelectors() {
+            document.querySelectorAll('.emoji-selector').forEach(selector => {
+                selector.querySelectorAll('.emoji-option').forEach(emoji => {
+                    emoji.addEventListener('click', function() {
+                        // Remove selected class from siblings
+                        selector.querySelectorAll('.emoji-option').forEach(e => {
+                            e.classList.remove('selected');
+                        });
+                        // Add selected class to clicked emoji
+                        this.classList.add('selected');
+                    });
+                });
+            });
+        }
+        
+        // Load feedback statistics
+        async function loadFeedbackStats() {
+            try {
+                const response = await fetch('/user/api/feedback/stats');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    document.getElementById('totalFeedbacks').textContent = data.totalFeedbacks || 0;
+                    
+                    const avgRating = ((data.avgDonorRating || 0) + (data.avgRecipientRating || 0)) / 2;
+                    document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+                    
+                    document.getElementById('wouldDonatePercent').textContent = (data.wouldDonateAgainPercent || 0) + '%';
+                    document.getElementById('wouldRecommendPercent').textContent = (data.wouldRecommendPercent || 0) + '%';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Submit donor feedback
+        async function submitDonorFeedback() {
+            const rating = parseInt(document.getElementById('donorRating').value);
+            const experience = document.getElementById('donorExperience').value.trim();
+            const wouldDonateAgain = document.querySelector('input[name="wouldDonateAgain"]:checked');
+            
+            // Validation
+            if (rating === 0) {
+                alert('Please give a rating (click on stars)');
+                return;
+            }
+            
+            if (!experience) {
+                alert('Please describe your experience');
+                return;
+            }
+            
+            if (!wouldDonateAgain) {
+                alert('Please answer "Would you donate blood again?"');
+                return;
+            }
+            
+            const feedbackData = {
+                type: 'DONOR',
+                rating: rating,
+                experience: experience,
+                improvementSuggestion: document.getElementById('donorImprovement').value.trim(),
+                wouldDonateAgain: wouldDonateAgain.value === 'true',
+                requestId: document.getElementById('donorRequestId').value.trim(),
+                isAnonymous: document.getElementById('donorAnonymous').checked
+            };
+            
+            await submitFeedback(feedbackData);
+        }
+        
+        // Submit recipient feedback
+        async function submitRecipientFeedback() {
+            const rating = parseInt(document.getElementById('recipientRating').value);
+            const experience = document.getElementById('recipientExperience').value.trim();
+            const donorBehaviorRating = parseInt(document.getElementById('donorBehaviorRating').value);
+            const wouldRecommend = document.querySelector('input[name="wouldRecommend"]:checked');
+            
+            // Validation
+            if (rating === 0) {
+                alert('Please give an overall rating');
+                return;
+            }
+            
+            if (!experience) {
+                alert('Please describe your experience');
+                return;
+            }
+            
+            if (donorBehaviorRating === 0) {
+                alert('Please rate the donor\'s behavior');
+                return;
+            }
+            
+            if (!wouldRecommend) {
+                alert('Please answer "Would you recommend this app?"');
+                return;
+            }
+            
+            const feedbackData = {
+                type: 'RECIPIENT',
+                rating: rating,
+                experience: experience,
+                donorBehaviorRating: donorBehaviorRating,
+                hospitalRating: parseInt(document.getElementById('hospitalRating').value) || null,
+                improvementSuggestion: document.getElementById('recipientImprovement').value.trim(),
+                wouldRecommend: wouldRecommend.value === 'true',
+                recipientName: document.getElementById('recipientDonorName').value.trim(),
+                isAnonymous: document.getElementById('recipientAnonymous').checked
+            };
+            
+            await submitFeedback(feedbackData);
+        }
+        
+        // Submit feedback to server
+        async function submitFeedback(feedbackData) {
+            try {
+                const response = await fetch('/user/api/feedback/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(feedbackData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Show success animation
+                    showSuccessAnimation();
+                    
+                    // Reset form
+                    setTimeout(() => {
+                        resetForm();
+                        loadFeedbackStats();
+                        loadTestimonials();
+                    }, 2000);
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error submitting feedback:', error);
+                alert('There was a problem submitting feedback. Please try again.');
+            }
+        }
+        
+        // Show success animation
+        function showSuccessAnimation() {
+            const animation = document.getElementById('successAnimation');
+            animation.style.display = 'block';
+            
+            // Confetti effect (simplified)
+            setTimeout(() => {
+                animation.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Reset form
+        function resetForm() {
+            if (currentTab === 'donor') {
+                document.getElementById('donorExperience').value = '';
+                document.getElementById('donorImprovement').value = '';
+                document.getElementById('donorRequestId').value = '';
+                document.getElementById('donorRating').value = '0';
+                document.getElementById('donorAnonymous').checked = false;
+                document.querySelectorAll('input[name="wouldDonateAgain"]').forEach(r => r.checked = false);
+                document.querySelectorAll('#donorStarRating .star').forEach(s => s.classList.remove('active'));
+            } else {
+                document.getElementById('recipientExperience').value = '';
+                document.getElementById('recipientImprovement').value = '';
+                document.getElementById('recipientDonorName').value = '';
+                document.getElementById('recipientRating').value = '0';
+                document.getElementById('donorBehaviorRating').value = '0';
+                document.getElementById('hospitalRating').value = '0';
+                document.getElementById('recipientAnonymous').checked = false;
+                document.querySelectorAll('input[name="wouldRecommend"]').forEach(r => r.checked = false);
+                document.querySelectorAll('#recipientStarRating .star').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('#donorBehaviorStarRating .star').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('#hospitalStarRating .star').forEach(s => s.classList.remove('active'));
+            }
+            
+            // Reset emoji selectors
+            document.querySelectorAll('.emoji-option').forEach(e => e.classList.remove('selected'));
+        }
+        
+        // Load testimonials
+        async function loadTestimonials() {
+            try {
+                const response = await fetch('/user/api/feedback/testimonials?limit=10');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const container = document.getElementById('testimonialsContainer');
+                    
+                    if (result.data.length === 0) {
+                        container.innerHTML = 
+                            '<div class="text-center py-8">' +
+                                '<span class="material-icons text-gray-400" style="font-size: 48px;">speaker_notes_off</span>' +
+                                '<p class="text-gray-500 mt-2">No feedback yet. Be the first!</p>' +
+                            '</div>';
+                        return;
+                    }
+                    
+                    container.innerHTML = result.data.map(function(testimonial) {
+                        var stars = '★'.repeat(testimonial.rating) + '☆'.repeat(5 - testimonial.rating);
+                        var typeLabel = testimonial.type === 'DONOR' ? '🩸 Blood Donor' : '🏥 Recipient';
+                        var dateText = new Date(testimonial.date).toLocaleDateString('bn-BD');
+                        
+                        var photoHtml;
+                        if (testimonial.authorPhoto) {
+                            photoHtml = '<img src="' + testimonial.authorPhoto + '" class="w-16 h-16 rounded-full object-cover">';
+                        } else {
+                            photoHtml = '<div class="w-16 h-16 rounded-full bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center text-white text-2xl font-bold">' +
+                                testimonial.author.charAt(0) +
+                                '</div>';
+                        }
+                        
+                        return '<div class="testimonial-card">' +
+                            '<div class="flex items-start gap-4">' +
+                                '<div class="flex-shrink-0">' +
+                                    photoHtml +
+                                '</div>' +
+                                '<div class="flex-1">' +
+                                    '<p class="text-gray-800 text-lg mb-3 italic">"' + testimonial.text + '"</p>' +
+                                    '<div class="flex items-center justify-between">' +
+                                        '<div>' +
+                                            '<p class="font-bold text-gray-900">' + testimonial.author + '</p>' +
+                                            '<p class="text-sm text-gray-600">' + typeLabel + '</p>' +
+                                        '</div>' +
+                                        '<div class="text-right">' +
+                                            '<div class="flex gap-1 mb-1">' +
+                                                stars +
+                                            '</div>' +
+                                            '<p class="text-xs text-gray-500">' + dateText + '</p>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>';
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error loading testimonials:', error);
+            }
+        }
+        
+        // Load feedback trend chart
+        async function loadFeedbackTrend() {
+            try {
+                const response = await fetch('/user/api/feedback/monthly-trend');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const ctx = document.getElementById('feedbackTrendChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: result.data.months,
+                            datasets: [{
+                                label: 'Feedback Count',
+                                data: result.data.counts,
+                                borderColor: '#dc2626',
+                                backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading trend:', error);
+            }
+        }
+    </script>
+</body>
+</html>

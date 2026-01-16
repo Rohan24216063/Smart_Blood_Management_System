@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Saver BD - রক্তদান করুন, জীবন বাঁচান</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            overflow-x: hidden;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: bottom;
+        }
+        
+        .btn-primary-custom {
+            background: white;
+            color: #dc2626;
+            border: 2px solid white;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            background: transparent;
+            color: white;
+            border-color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+        }
+        
+        .btn-secondary-custom {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary-custom:hover {
+            background: white;
+            color: #dc2626;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+        }
+        
+        .feature-card {
+            border: none;
+            border-radius: 15px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(220,38,38,0.2);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: #dc2626;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(220,38,38,0.3);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .request-card {
+            border: 2px solid #fee2e2;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .request-card:hover {
+            border-color: #dc2626;
+            box-shadow: 0 8px 20px rgba(220,38,38,0.15);
+            transform: translateY(-5px);
+        }
+        
+        .request-card.urgent {
+            border: 2px solid #dc2626;
+            background: #fef2f2;
+        }
+        
+        .blood-group-badge {
+            background: #dc2626;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .donor-card {
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .donor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(220,38,38,0.2);
+        }
+        
+        .donor-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid #dc2626;
+            margin: 0 auto 15px;
+            object-fit: cover;
+        }
+        
+        .testimonial-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #dc2626;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #dc2626;
+            border-radius: 2px;
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-animate.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .step-circle {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 5px 20px rgba(220,38,38,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .step-circle:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 8px 30px rgba(220,38,38,0.5);
+        }
+        
+        .step-number {
+            color: #dc2626;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        
+        .benefit-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(220,38,38,0.2);
+        }
+        
+        .benefit-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        
+        .benefit-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .benefit-card ul li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .benefit-card ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #dc2626;
+            font-weight: bold;
+        }
+        
+        .eligibility-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .eligibility-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .eligibility-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .accordion-button {
+            background: white;
+            color: #1f2937;
+            font-weight: 600;
+            padding: 20px;
+            border-radius: 10px !important;
+        }
+        
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(220,38,38,0.3);
+        }
+        
+        .accordion-button:focus {
+            box-shadow: none;
+            border: none;
+        }
+        
+        .accordion-body {
+            padding: 20px;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+        
+        .table-bordered td, .table-bordered th {
+            padding: 15px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Include Header Fragment -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-center">
+        <div class="container position-relative" style="z-index: 1;">
+            <h1 class="display-3 fw-bold mb-3" style="font-size: 3.5rem;">
+                🩸 Welcome To Life Saver BD
+            </h1>
+            <p class="lead mb-4" style="font-size: 1.5rem;">
+                💬 Save Lives with Every Drop of Blood
+            </p>
+            <p class="mb-5" style="font-size: 1.1rem; opacity: 0.9;">
+                Connecting Donors, Hospitals & Organizations through Smart AI
+            </p>
+            
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="/login" class="btn btn-primary-custom btn-lg pulse-animation">
+                    <i class="fas fa-tint"></i> Request Blood Now
+                </a>
+                <a href="/login" class="btn btn-secondary-custom btn-lg">
+                    <i class="fas fa-hand-holding-heart"></i> Become a Donor
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Smart Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center section-title">🧠 Our Smart Features</h2>
+            
+            <div class="row g-4 mt-4">
+                <div class="col-md-4">
+                    <div class="feature-card text-center scroll-animate">
+                        <i class="fas fa-brain feature-icon"></i>
+                        <h4 class="fw-bold mb-3">AI Donor Matching</h4>
+                        <p class="text-muted">Finds nearest available donor within seconds using smart AI filters.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center scroll-animate" style="animation-delay: 0.1s;">
+                        <i class="fas fa-map-marked-alt feature-icon"></i>
+                        <h4 class="fw-bold mb-3">Live Map Tracking</h4>
+                        <p class="text-muted">See real-time location of donors, hospitals & organizations near you.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card text-center scroll-animate" style="animation-delay: 0.2s;">
+                        <i class="fas fa-mobile-alt feature-icon"></i>
+                        <h4 class="fw-bold mb-3">Emergency Blood Requests</h4>
+                        <p class="text-muted">Request or donate blood anytime, anywhere — within a few clicks.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title">💪 Together, We're Saving Lives</h2>
+            
+            <div class="row g-4 mt-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card scroll-animate">
+                        <i class="fas fa-users" style="font-size: 2.5rem;"></i>
+                        <div class="stat-number" th:text="${stats.totalDonors > 0 ? stats.totalDonors + '+' : '00'}">00</div>
+                        <h5>🩸 Total Blood Donors</h5>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card scroll-animate" style="animation-delay: 0.1s;">
+                        <i class="fas fa-hand-holding-medical" style="font-size: 2.5rem;"></i>
+                        <div class="stat-number" th:text="${stats.totalRequests > 0 ? stats.totalRequests + '+' : '00'}">00</div>
+                        <h5>💉 Total Blood Requests</h5>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card scroll-animate" style="animation-delay: 0.2s;">
+                        <i class="fas fa-hospital" style="font-size: 2.5rem;"></i>
+                        <div class="stat-number" th:text="${stats.hospitalsConnected > 0 ? stats.hospitalsConnected + '+' : '00'}">00</div>
+                        <h5>👨‍⚕️ Hospitals Connected</h5>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card scroll-animate" style="animation-delay: 0.3s;">
+                        <i class="fas fa-heart" style="font-size: 2.5rem;"></i>
+                        <div class="stat-number" th:text="${stats.livesSaved > 0 ? stats.livesSaved + '+' : '00'}">00</div>
+                        <h5>🕊️ Lives Saved</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Blood Requests Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center section-title">🚑 Recent Urgent Requests</h2>
+            
+            <div th:if="${recentRequests != null && !recentRequests.isEmpty()}">
+                <div class="row g-4 mt-4">
+                    <div class="col-md-6 col-lg-3" th:each="request : ${recentRequests}">
+                        <div class="request-card scroll-animate" th:classappend="${request.isUrgent ? 'urgent' : ''}">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="blood-group-badge" th:text="${request.bloodGroup}">A+</span>
+                                <span th:if="${request.isUrgent}" class="badge bg-danger">
+                                    <i class="fas fa-exclamation-triangle"></i> Urgent
+                                </span>
+                            </div>
+                            
+                            <h5 class="fw-bold mb-2" th:text="${request.patientName}">Patient Name</h5>
+                            
+                            <div class="mb-2">
+                                <i class="fas fa-calendar-alt text-danger"></i>
+                                <small class="text-muted">Needed:</small>
+                                <strong th:text="${#temporals.format(request.neededDate, 'dd MMM yyyy')}">Date</strong>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <i class="fas fa-hospital text-danger"></i>
+                                <small th:text="${request.hospitalName}">Hospital</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <i class="fas fa-map-marker-alt text-danger"></i>
+                                <small th:text="${request.location}">Location</small>
+                            </div>
+                            
+                            <a href="/login" class="btn btn-danger w-100" style="border-radius: 50px;">
+                                <i class="fas fa-phone"></i> Contact / Donate Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-5">
+                    <a href="/login" class="btn btn-danger btn-lg px-5" style="border-radius: 50px;">
+                        <i class="fas fa-list"></i> 🩸 View All Requests
+                    </a>
+                </div>
+            </div>
+            
+            <div th:if="${recentRequests == null || recentRequests.isEmpty()}" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h4>No Blood Requests Available</h4>
+                <p>Currently, there are no blood requests. Check back later!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Donors Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title">🌟 Top Donors of the Month</h2>
+            
+            <div th:if="${topDonors != null && !topDonors.isEmpty()}">
+                <div class="row g-4 mt-4">
+                    <div class="col-md-6 col-lg-2" th:each="donor, iterStat : ${topDonors}">
+                        <div class="donor-card scroll-animate" th:style="'animation-delay: ' + ${iterStat.index * 0.1} + 's;'">
+                            <div th:if="${iterStat.index < 3}" class="position-absolute top-0 end-0 m-2">
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-medal"></i> #<span th:text="${iterStat.index + 1}">1</span>
+                                </span>
+                            </div>
+                            
+                            <div class="donor-avatar bg-light d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user-circle text-danger" style="font-size: 3rem;"></i>
+                            </div>
+                            
+                            <h5 class="fw-bold mb-2" th:text="${donor.name}">Donor Name</h5>
+                            <span class="badge bg-danger mb-2" th:text="${donor.bloodGroup}">A+</span>
+                            
+                            <p class="mb-2">
+                                <i class="fas fa-hand-holding-heart text-danger"></i>
+                                <strong th:text="${donor.donationCount}">5</strong> Donations
+                            </p>
+                            
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span th:text="${donor.location}">Dhaka</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${topDonors == null || topDonors.isEmpty()}" class="empty-state">
+                <i class="fas fa-user-friends"></i>
+                <h4>No Donors Yet</h4>
+                <p>Be the first to donate and save lives!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center section-title">💬 Stories That Inspire</h2>
+            
+            <div class="row g-4 mt-4">
+                <div class="col-md-4">
+                    <div class="testimonial-card scroll-animate">
+                        <div class="mb-3">
+                            <i class="fas fa-quote-left text-danger" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                        <p class="mb-3 fst-italic">"I found my donor in just 5 minutes through Life Saver BD! This platform is truly life-saving."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="fas fa-user-circle text-danger" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Shima Akter</h6>
+                                <small class="text-muted">Dhaka</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="testimonial-card scroll-animate" style="animation-delay: 0.1s;">
+                        <div class="mb-3">
+                            <i class="fas fa-quote-left text-danger" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                        <p class="mb-3 fst-italic">"Amazing service! The AI matching system helped me find the right donor instantly during an emergency."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="fas fa-user-circle text-danger" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Rakib Hossain</h6>
+                                <small class="text-muted">Chattogram</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="testimonial-card scroll-animate" style="animation-delay: 0.2s;">
+                        <div class="mb-3">
+                            <i class="fas fa-quote-left text-danger" style="font-size: 2rem; opacity: 0.3;"></i>
+                        </div>
+                        <p class="mb-3 fst-italic">"As a regular donor, this platform makes it so easy to help people in need. Proud to be part of this community!"</p>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="fas fa-user-circle text-danger" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Farzana Rahman</h6>
+                                <small class="text-muted">Sylhet</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title">📖 How It Works</h2>
+            <p class="text-center text-muted mb-5">Get blood in 4 easy steps</p>
+            
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="text-center scroll-animate">
+                        <div class="step-circle mx-auto mb-3">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="step-number">Step 1</div>
+                        <h5 class="fw-bold mb-2">Register</h5>
+                        <p class="text-muted">Create your account in 2 minutes</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 col-sm-6">
+                    <div class="text-center scroll-animate" style="animation-delay: 0.1s;">
+                        <div class="step-circle mx-auto mb-3">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="step-number">Step 2</div>
+                        <h5 class="fw-bold mb-2">Search</h5>
+                        <p class="text-muted">Find donors by location & blood group</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 col-sm-6">
+                    <div class="text-center scroll-animate" style="animation-delay: 0.2s;">
+                        <div class="step-circle mx-auto mb-3">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="step-number">Step 3</div>
+                        <h5 class="fw-bold mb-2">Contact</h5>
+                        <p class="text-muted">Connect with verified donors</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 col-sm-6">
+                    <div class="text-center scroll-animate" style="animation-delay: 0.3s;">
+                        <div class="step-circle mx-auto mb-3">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <div class="step-number">Step 4</div>
+                        <h5 class="fw-bold mb-2">Donate</h5>
+                        <p class="text-muted">Save a life & make difference</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blood Group Compatibility Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center section-title">🩸 Blood Group Compatibility</h2>
+            <p class="text-center text-muted mb-5">Know who can donate to whom</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="table-responsive">
+                                <table class="table table-bordered text-center align-middle">
+                                    <thead class="table-danger">
+                                        <tr>
+                                            <th>Blood Group</th>
+                                            <th>Can Donate To</th>
+                                            <th>Can Receive From</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold text-danger">A+</td>
+                                            <td>A+, AB+</td>
+                                            <td>A+, A-, O+, O-</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">A-</td>
+                                            <td>A+, A-, AB+, AB-</td>
+                                            <td>A-, O-</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">B+</td>
+                                            <td>B+, AB+</td>
+                                            <td>B+, B-, O+, O-</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">B-</td>
+                                            <td>B+, B-, AB+, AB-</td>
+                                            <td>B-, O-</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">O+</td>
+                                            <td>A+, B+, O+, AB+</td>
+                                            <td>O+, O-</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">O-</td>
+                                            <td>All Blood Groups</td>
+                                            <td>O-</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">AB+</td>
+                                            <td>AB+</td>
+                                            <td>All Blood Groups</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-danger">AB-</td>
+                                            <td>AB+, AB-</td>
+                                            <td>A-, B-, O-, AB-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="alert alert-info mt-3 mb-0">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Universal Donor:</strong> O- can donate to all groups | 
+                                <strong>Universal Receiver:</strong> AB+ can receive from all groups
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Donate Blood Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title">❤️ Why Donate Blood?</h2>
+            <p class="text-center text-muted mb-5">Benefits of blood donation</p>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="benefit-card scroll-animate">
+                        <div class="benefit-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Health Benefits</h5>
+                        <ul class="text-muted">
+                            <li>Reduces risk of heart disease</li>
+                            <li>Helps maintain healthy iron levels</li>
+                            <li>Free health checkup</li>
+                            <li>Burns calories</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="benefit-card scroll-animate" style="animation-delay: 0.1s;">
+                        <div class="benefit-icon">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Save Lives</h5>
+                        <ul class="text-muted">
+                            <li>One donation saves 3 lives</li>
+                            <li>Help accident victims</li>
+                            <li>Support cancer patients</li>
+                            <li>Aid surgery patients</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="benefit-card scroll-animate" style="animation-delay: 0.2s;">
+                        <div class="benefit-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Personal Satisfaction</h5>
+                        <ul class="text-muted">
+                            <li>Feel good about helping</li>
+                            <li>Build community connection</li>
+                            <li>Set a positive example</li>
+                            <li>Earn recognition badges</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Eligibility Criteria Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center section-title">✅ Who Can Donate Blood?</h2>
+            
+            <div class="row g-4 mt-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h4 class="text-success mb-4">
+                                <i class="fas fa-check-circle"></i> You Can Donate If
+                            </h4>
+                            <ul class="eligibility-list">
+                                <li><i class="fas fa-check text-success"></i> Age: 18-65 years</li>
+                                <li><i class="fas fa-check text-success"></i> Weight: Above 50 kg</li>
+                                <li><i class="fas fa-check text-success"></i> Healthy & fit</li>
+                                <li><i class="fas fa-check text-success"></i> Normal blood pressure</li>
+                                <li><i class="fas fa-check text-success"></i> Hemoglobin: 12.5g/dL or more</li>
+                                <li><i class="fas fa-check text-success"></i> No recent illness</li>
+                                <li><i class="fas fa-check text-success"></i> 3 months gap from last donation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h4 class="text-danger mb-4">
+                                <i class="fas fa-times-circle"></i> You Cannot Donate If
+                            </h4>
+                            <ul class="eligibility-list">
+                                <li><i class="fas fa-times text-danger"></i> Pregnant or breastfeeding</li>
+                                <li><i class="fas fa-times text-danger"></i> Have HIV, Hepatitis B/C</li>
+                                <li><i class="fas fa-times text-danger"></i> Heart disease patient</li>
+                                <li><i class="fas fa-times text-danger"></i> Diabetes on insulin</li>
+                                <li><i class="fas fa-times text-danger"></i> Recent surgery/tattoo (6 months)</li>
+                                <li><i class="fas fa-times text-danger"></i> Taking antibiotics</li>
+                                <li><i class="fas fa-times text-danger"></i> Had malaria recently</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title">❓ Frequently Asked Questions</h2>
+            
+            <div class="row justify-content-center mt-4">
+                <div class="col-lg-8">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item border-0 shadow-sm mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    কত দিন পর পর রক্তদান করা যায়?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    একজন সুস্থ মানুষ প্রতি ৩ মাস পর পর রক্তদান করতে পারেন। পুরুষরা বছরে ৪ বার এবং মহিলারা বছরে ৩ বার রক্তদান করতে পারেন।
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0 shadow-sm mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    রক্তদানে কি কোন খরচ লাগে?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    না, রক্তদান সম্পূর্ণ বিনামূল্যে। Life Saver BD একটি সেবামূলক প্ল্যাটফর্ম যেখানে কোন ধরনের খরচ নেই।
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0 shadow-sm mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    রক্তদানে কতটা সময় লাগে?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    সম্পূর্ণ প্রক্রিয়ায় প্রায় ৩০-৪৫ মিনিট সময় লাগে। তবে প্রকৃত রক্ত সংগ্রহে মাত্র ৮-১০ মিনিট লাগে।
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0 shadow-sm mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    রক্তদানের পর কি খেতে হয়?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    রক্তদানের পর প্রচুর পানি, ফলের রস, এবং পুষ্টিকর খাবার খেতে হবে। লৌহ সমৃদ্ধ খাবার যেমন পালং শাক, ডিম, মাছ খাওয়া ভালো।
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0 shadow-sm mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                    রক্তদানে কি ব্যথা লাগে?
+                                </button>
+                            </h2>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    শুধুমাত্র সুই প্রবেশের সময় সামান্য চিমটি লাগার মতো অনুভূতি হয়। এরপর কোন ব্যথা থাকে না।
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item border-0 shadow-sm mb-3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                    প্রতিবার কত রক্ত দিতে হয়?
+                                </button>
+                            </h2>
+                            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    প্রতিবার ৪৫০ মিলিলিটার (প্রায় ১ পিন্ট) রক্ত দান করতে হয়। এটি শরীরের মোট রক্তের মাত্র ৮-১০% এবং ২৪-৪৮ ঘণ্টার মধ্যে পূরণ হয়ে যায়।
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emergency Contact Section -->
+    <section class="py-5 bg-danger text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8 text-center text-md-start">
+                    <h2 class="fw-bold mb-3">
+                        <i class="fas fa-phone-alt"></i> Need Blood Urgently?
+                    </h2>
+                    <p class="mb-0 fs-5">Call our 24/7 emergency hotline for immediate assistance</p>
+                </div>
+                <div class="col-md-4 text-center text-md-end mt-3 mt-md-0">
+                    <a href="tel:+880123456789" class="btn btn-light btn-lg px-5 py-3" style="border-radius: 50px;">
+                        <i class="fas fa-phone"></i> 📞 01234-567890
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5 bg-light">
+        <div class="container text-center">
+            <div class="py-4">
+                <h2 class="display-4 fw-bold mb-3">Join Our Life-Saving Community</h2>
+                <p class="lead text-muted mb-4">Over <strong class="text-danger">10,000+</strong> donors have already registered</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="/register" class="btn btn-danger btn-lg px-5 py-3" style="border-radius: 50px;">
+                        <i class="fas fa-user-plus"></i> Register as Donor
+                    </a>
+                    <a href="/login" class="btn btn-outline-danger btn-lg px-5 py-3" style="border-radius: 50px;">
+                        <i class="fas fa-hand-holding-medical"></i> Request Blood
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Counter Animation & Scroll Animation Script -->
+    <script>
+        // Counter Animation
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + '+';
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.ceil(current) + '+';
+                }
+            }, 20);
+        }
+        
+        // Scroll Animation Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    // Animate counters when they come into view
+                    if (entry.target.classList.contains('stat-card')) {
+                        const counterElement = entry.target.querySelector('.stat-number');
+                        const targetValue = parseInt(counterElement.textContent.replace(/[^0-9]/g, ''));
+                        if (targetValue > 0) {
+                            counterElement.textContent = '0';
+                            animateCounter(counterElement, targetValue);
+                        }
+                    }
+                }
+            });
+        }, observerOptions);
+        
+        // Observe all animated elements
+        document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        document.querySelectorAll('.stat-card').forEach(el => observer.observe(el));
+    </script>
+
+    <!-- Include Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

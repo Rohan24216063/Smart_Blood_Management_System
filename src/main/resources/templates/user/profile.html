@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf?.token}" th:if="${_csrf}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" th:if="${_csrf}"/>
+    <title>Profile - LifeSaver BD</title>
+    
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- User Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    
+    <style>
+        body {
+            background: #f9fafb;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Layout Structure */
+        .layout-container {
+            min-height: calc(100vh - 70px);
+            margin-top: 70px;
+            background-color: #f9fafb;
+            width: 100%;
+        }
+        
+        .content-wrapper {
+            width: 100%;
+            max-width: 100%;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        /* Profile Header */
+        .profile-header {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .profile-cover {
+            height: 200px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            position: relative;
+        }
+        
+        .profile-info {
+            padding: 0 2rem 2rem;
+            position: relative;
+        }
+        
+        .profile-avatar-section {
+            display: flex;
+            gap: 2rem;
+            margin-top: -5rem;
+        }
+        
+        .profile-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 6px solid white;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .profile-details {
+            flex: 1;
+            padding-top: 4rem;
+        }
+        
+        .profile-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: #6b7280;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .blood-badge {
+            display: inline-flex;
+            padding: 0.5rem 1.25rem;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(220, 38, 38, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .btn-secondary:hover {
+            background: #f9fafb;
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .stat-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .stat-icon.donations { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #16a34a; }
+        .stat-icon.friends { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #2563eb; }
+        .stat-icon.posts { background: linear-gradient(135deg, #fed7aa, #fdba74); color: #ea580c; }
+        .stat-icon.lives { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #db2777; }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        /* Info Section */
+        .info-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .section-title .material-icons {
+            color: #dc2626;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+        
+        .info-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+        
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .info-icon .material-icons {
+            color: #dc2626;
+            font-size: 1.25rem;
+        }
+        
+        .info-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            color: #1f2937;
+            font-weight: 600;
+        }
+        
+        /* ===== RESPONSIVE MEDIA QUERIES ===== */
+        
+        /* Tablet and below (1024px) */
+        @media (max-width: 1024px) {
+            .content-wrapper {
+                padding: 1.5rem;
+            }
+            
+            .main-content {
+                max-width: 100%;
+            }
+            
+            .profile-name {
+                font-size: 1.75rem;
+            }
+            
+            .profile-avatar {
+                width: 140px;
+                height: 140px;
+                font-size: 3.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .info-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+        
+        /* Mobile landscape and small tablets (768px) */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 1rem;
+            }
+            
+            .profile-cover {
+                height: 150px;
+            }
+            
+            .profile-avatar-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                margin-top: -4rem;
+                gap: 0 !important;
+            }
+            
+            .profile-avatar-section > div:first-child {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 1rem !important;
+            }
+            
+            .profile-avatar {
+                width: 120px;
+                height: 120px;
+                font-size: 3rem;
+            }
+            
+            .profile-details {
+                padding-top: 1rem !important;
+                width: 100%;
+            }
+            
+            .profile-name {
+                font-size: 1.5rem;
+                margin: 0 !important;
+                text-align: center !important;
+            }
+            
+            .profile-meta {
+                justify-content: center;
+                font-size: 0.875rem;
+                flex-wrap: wrap;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .stat-card {
+                padding: 1.5rem;
+            }
+            
+            .stat-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 1.75rem;
+            }
+            
+            .stat-value {
+                font-size: 1.75rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-info {
+                padding: 0 1.5rem 1.5rem;
+            }
+        }
+        
+        /* Mobile portrait (480px) */
+        @media (max-width: 480px) {
+            .content-wrapper {
+                padding: 0.75rem;
+            }
+            
+            .profile-header {
+                border-radius: 16px;
+                margin-bottom: 1rem;
+            }
+            
+            .profile-cover {
+                height: 120px;
+            }
+            
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+                border: 4px solid white;
+            }
+            
+            .profile-avatar-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                margin-top: -3rem;
+                gap: 0 !important;
+            }
+            
+            .profile-avatar-section > div:first-child {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 0.75rem !important;
+            }
+            
+            .profile-name {
+                font-size: 1.25rem;
+            }
+            
+            .profile-meta {
+                font-size: 0.8rem;
+                gap: 1rem;
+            }
+            
+            .blood-badge {
+                padding: 0.4rem 1rem;
+                font-size: 1.1rem;
+            }
+            
+            .btn {
+                padding: 0.625rem 1.25rem;
+                font-size: 0.875rem;
+            }
+            
+            .stat-card {
+                padding: 1.25rem;
+                gap: 1rem;
+            }
+            
+            .stat-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.5rem;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            
+            .stat-label {
+                font-size: 0.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.25rem;
+            }
+            
+            .info-section {
+                padding: 1.5rem;
+                border-radius: 12px;
+            }
+            
+            .info-item {
+                padding: 0.875rem;
+            }
+            
+            .profile-info {
+                padding: 0 1rem 1rem;
+            }
+        }
+        
+        /* Very small devices (360px) */
+        @media (max-width: 360px) {
+            .content-wrapper {
+                padding: 0.5rem;
+            }
+            
+            .profile-name {
+                font-size: 1.1rem;
+            }
+            
+            .profile-meta {
+                font-size: 0.75rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .stat-value {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+
+    <div class="layout-container">
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <div class="main-content">
+                
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <div class="profile-cover"></div>
+                    <div class="profile-info">
+                        <div class="profile-avatar-section">
+                            <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                                <div class="profile-avatar">
+                                    <span class="material-icons" th:if="${user.profilePhotoUrl == null}">person</span>
+                                    <img th:if="${user.profilePhotoUrl != null}" th:src="${user.profilePhotoUrl}" alt="Profile">
+                                </div>
+                                <h1 class="profile-name" th:text="${user.name}" style="margin: 0; text-align: center;">User Name</h1>
+                            </div>
+                            
+                            <div class="profile-details" style="padding-top: 4rem;">
+                                <div class="profile-meta">
+                                    <span><i class="material-icons" style="font-size:1.1rem">email</i> <span th:text="${user.email}">email</span></span>
+                                    <span th:if="${user.phone}"><i class="material-icons" style="font-size:1.1rem">phone</i> <span th:text="${user.phone}">phone</span></span>
+                                    <span th:if="${user.district}"><i class="material-icons" style="font-size:1.1rem">location_on</i> <span th:text="${user.district}">district</span></span>
+                                </div>
+                                
+                                <span class="blood-badge" th:text="${user.bloodGroup}">A+</span>
+                                
+                                <div class="action-buttons">
+                                    <a href="/user/profile/edit" class="btn btn-primary">
+                                        <span class="material-icons">edit</span> Edit Profile
+                                    </a>
+                                    <a href="/user/settings" class="btn btn-secondary">
+                                        <span class="material-icons">settings</span> Settings
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon donations">
+                            <span class="material-icons">bloodtype</span>
+                        </div>
+                        <div>
+                            <div class="stat-value" th:text="${stats.totalDonations ?: 0}">0</div>
+                            <div class="stat-label">Total Donations</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon friends">
+                            <span class="material-icons">people</span>
+                        </div>
+                        <div>
+                            <div class="stat-value" th:text="${stats.totalFriends ?: 0}">0</div>
+                            <div class="stat-label">Friends</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon posts">
+                            <span class="material-icons">post_add</span>
+                        </div>
+                        <div>
+                            <div class="stat-value" th:text="${stats.totalPosts ?: 0}">0</div>
+                            <div class="stat-label">Posts</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon lives">
+                            <span class="material-icons">favorite</span>
+                        </div>
+                        <div>
+                            <div class="stat-value" th:text="${stats.livesSaved ?: 0}">0</div>
+                            <div class="stat-label">Lives Saved</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Personal Info -->
+                <div class="info-section">
+                    <h2 class="section-title">
+                        <span class="material-icons">person</span> Personal Information
+                    </h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-icon"><span class="material-icons">badge</span></div>
+                            <div><div class="info-label">Full Name</div><div class="info-value" th:text="${user.name}">Name</div></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><span class="material-icons">email</span></div>
+                            <div><div class="info-label">Email</div><div class="info-value" th:text="${user.email}">Email</div></div>
+                        </div>
+                        <div class="info-item" th:if="${user.phone}">
+                            <div class="info-icon"><span class="material-icons">phone</span></div>
+                            <div><div class="info-label">Phone</div><div class="info-value" th:text="${user.phone}">Phone</div></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><span class="material-icons">bloodtype</span></div>
+                            <div><div class="info-label">Blood Group</div><div class="info-value" th:text="${user.bloodGroup}">A+</div></div>
+                        </div>
+                        <div class="info-item" th:if="${user.dateOfBirth}">
+                            <div class="info-icon"><span class="material-icons">cake</span></div>
+                            <div><div class="info-label">Date of Birth</div><div class="info-value" th:text="${#temporals.format(user.dateOfBirth, 'MMM dd, yyyy')}">DOB</div></div>
+                        </div>
+                        <div class="info-item" th:if="${user.gender}">
+                            <div class="info-icon"><span class="material-icons">wc</span></div>
+                            <div><div class="info-label">Gender</div><div class="info-value" th:text="${user.gender}">Gender</div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Location -->
+                <div class="info-section" th:if="${user.district || user.subDistrict || user.address}">
+                    <h2 class="section-title">
+                        <span class="material-icons">location_on</span> Location Details
+                    </h2>
+                    <div class="info-grid">
+                        <div class="info-item" th:if="${user.district}">
+                            <div class="info-icon"><span class="material-icons">location_city</span></div>
+                            <div><div class="info-label">District</div><div class="info-value" th:text="${user.district}">District</div></div>
+                        </div>
+                        <div class="info-item" th:if="${user.subDistrict}">
+                            <div class="info-icon"><span class="material-icons">place</span></div>
+                            <div><div class="info-label">Sub-District</div><div class="info-value" th:text="${user.subDistrict}">Sub-District</div></div>
+                        </div>
+                        <div class="info-item" th:if="${user.address}" style="grid-column: 1 / -1;">
+                            <div class="info-icon"><span class="material-icons">home</span></div>
+                            <div><div class="info-label">Full Address</div><div class="info-value" th:text="${user.address}">Address</div></div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle Sidebar Function
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const contentWrapper = document.getElementById('contentWrapper');
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            // Toggle classes
+            sidebar.classList.toggle('open');
+            contentWrapper.classList.toggle('sidebar-open');
+            hamburgerBtn.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+        
+        // Close Sidebar Function
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const contentWrapper = document.getElementById('contentWrapper');
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            // Remove classes
+            sidebar.classList.remove('open');
+            contentWrapper.classList.remove('sidebar-open');
+            hamburgerBtn.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+        
+        // Close sidebar when clicking on sidebar links
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar-wrapper a');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    closeSidebar();
+                });
+            });
+            
+            // Close sidebar on ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

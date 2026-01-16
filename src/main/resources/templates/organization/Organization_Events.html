@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Donation Events - LifeSaverBD</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Organization Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/organization-layout.css}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+            min-height: 100vh;
+            padding-top: 70px;
+        }
+
+        .events-wrapper {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.25);
+        }
+
+        .page-header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tabs-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.875rem 1.75rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            border-color: #16a34a;
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            border-color: #16a34a;
+        }
+
+        .tab-btn i {
+            font-size: 1.25rem;
+        }
+
+        /* Events Grid */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .event-banner {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-banner::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) translate(-25%, -25%); }
+            50% { transform: scale(1.1) translate(-25%, -25%); }
+        }
+
+        .event-icon {
+            font-size: 5rem;
+            color: white;
+            position: relative;
+            z-index: 1;
+            opacity: 0.9;
+        }
+
+        .event-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            color: #16a34a;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .badge-upcoming { color: #2563eb; }
+        .badge-ongoing { color: #16a34a; }
+        .badge-completed { color: #6b7280; }
+
+        .event-content {
+            padding: 1.75rem;
+        }
+
+        .event-title {
+            font-size: 1.375rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin: 0 0 0.75rem 0;
+            line-height: 1.3;
+        }
+
+        .event-organizer {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .organizer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .organizer-info {
+            flex: 1;
+        }
+
+        .organizer-name {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 0.95rem;
+        }
+
+        .organizer-type {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .event-details {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: #f0fdf4;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .detail-icon i {
+            color: #16a34a;
+            font-size: 1.25rem;
+        }
+
+        .detail-info {
+            flex: 1;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: #1f2937;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .event-actions {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f3f4f6;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .event-btn {
+            flex: 1;
+            padding: 0.875rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-details {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+        }
+
+        .btn-details:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Loading & Empty State */
+        .loading-spinner {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f4f6;
+            border-top-color: #16a34a;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .empty-icon {
+            font-size: 6rem;
+            color: #e5e7eb;
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+        }
+
+        .empty-text {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .events-wrapper {
+                padding: 1rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .event-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Organization Header -->
+<div th:replace="~{fragments/organization/organization_header :: organization_header}"></div>
+
+<!-- Organization Sidebar -->
+<div th:replace="~{fragments/organization/organization_sidebar :: organization_sidebar}"></div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="events-wrapper">
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="material-icons">event</i>
+                Blood Donation Events & Campaigns
+            </h1>
+            <p>Discover and participate in blood donation drives and awareness campaigns</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <div class="tabs-row">
+                <button class="tab-btn active" onclick="filterEvents('all')">
+                    <i class="material-icons">grid_view</i>
+                    All Events
+                </button>
+                <button class="tab-btn" onclick="filterEvents('upcoming')">
+                    <i class="material-icons">schedule</i>
+                    Upcoming
+                </button>
+                <button class="tab-btn" onclick="filterEvents('ongoing')">
+                    <i class="material-icons">play_circle</i>
+                    Ongoing
+                </button>
+                <button class="tab-btn" onclick="filterEvents('completed')">
+                    <i class="material-icons">check_circle</i>
+                    Completed
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner"></div>
+            <p style="color: #6b7280; font-weight: 600;">Loading events...</p>
+        </div>
+
+        <!-- Events Grid -->
+        <div class="events-grid" id="eventsGrid" style="display: none;"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">
+                <i class="material-icons" style="font-size: inherit;">event_busy</i>
+            </div>
+            <h3 class="empty-title">No Events Found</h3>
+            <p class="empty-text">There are currently no blood donation events available.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    let allEvents = [];
+    let currentFilter = 'all';
+
+    // Sample Events Data (Replace with API call)
+    const sampleEvents = [
+        {
+            id: 1,
+            title: "National Blood Donation Day 2025",
+            organizer: "Bangladesh Red Crescent Society",
+            organizerType: "Organization",
+            date: "2025-12-15",
+            time: "9:00 AM - 5:00 PM",
+            location: "Dhaka Medical College Hospital, Dhaka",
+            description: "Join us for the largest blood donation campaign of the year. Help save lives by donating blood.",
+            status: "upcoming",
+            participants: 450,
+            targetDonors: 1000
+        },
+        {
+            id: 2,
+            title: "Emergency Blood Drive - Chittagong",
+            organizer: "Chittagong Blood Bank",
+            organizerType: "Hospital",
+            date: "2025-11-25",
+            time: "8:00 AM - 4:00 PM",
+            location: "Chittagong Medical College, Chittagong",
+            description: "Urgent blood donation drive to meet the increased demand for emergency surgeries.",
+            status: "ongoing",
+            participants: 120,
+            targetDonors: 300
+        },
+        {
+            id: 3,
+            title: "World Blood Donor Day Celebration",
+            organizer: "Ministry of Health",
+            organizerType: "Organization",
+            date: "2025-06-14",
+            time: "10:00 AM - 6:00 PM",
+            location: "National Parliament, Dhaka",
+            description: "Celebrate World Blood Donor Day by donating blood and saving lives.",
+            status: "completed",
+            participants: 850,
+            targetDonors: 800
+        },
+        {
+            id: 4,
+            title: "Winter Blood Donation Camp",
+            organizer: "Dhaka University Blood Donors Club",
+            organizerType: "Organization",
+            date: "2025-12-01",
+            time: "9:00 AM - 3:00 PM",
+            location: "TSC, Dhaka University",
+            description: "Annual winter blood donation camp organized by DU Blood Donors Club.",
+            status: "upcoming",
+            participants: 200,
+            targetDonors: 500
+        },
+        {
+            id: 5,
+            title: "Mega Blood Donation Drive - Sylhet",
+            organizer: "Sylhet MAG Osmani Medical College",
+            organizerType: "Hospital",
+            date: "2025-11-28",
+            time: "8:30 AM - 5:00 PM",
+            location: "MAG Osmani Medical College, Sylhet",
+            description: "Large scale blood donation event to replenish blood bank reserves.",
+            status: "upcoming",
+            participants: 180,
+            targetDonors: 600
+        },
+        {
+            id: 6,
+            title: "Independence Day Blood Campaign",
+            organizer: "Bangladesh Armed Forces",
+            organizerType: "Organization",
+            date: "2025-03-26",
+            time: "7:00 AM - 7:00 PM",
+            location: "Savar Cantonment, Dhaka",
+            description: "Patriotic blood donation campaign on Independence Day.",
+            status: "completed",
+            participants: 1200,
+            targetDonors: 1000
+        }
+    ];
+
+    // Load events on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadEvents();
+    });
+
+    // Load Events Data
+    function loadEvents() {
+        document.getElementById('loadingSpinner').style.display = 'block';
+        document.getElementById('eventsGrid').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+
+        // Simulate API call with sample data
+        setTimeout(() => {
+            allEvents = sampleEvents;
+            displayEvents(allEvents);
+            
+            document.getElementById('loadingSpinner').style.display = 'none';
+            
+            if (allEvents.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+            } else {
+                document.getElementById('eventsGrid').style.display = 'grid';
+            }
+        }, 800);
+    }
+
+    // Display Events
+    function displayEvents(events) {
+        const grid = document.getElementById('eventsGrid');
+        grid.innerHTML = '';
+
+        events.forEach(event => {
+            const statusBadge = getStatusBadge(event.status);
+            const statusClass = `badge-${event.status}`;
+            
+            const card = `
+                <div class="event-card">
+                    <div class="event-banner">
+                        <i class="material-icons event-icon">volunteer_activism</i>
+                        <div class="event-badge ${statusClass}">
+                            <i class="material-icons" style="font-size: 1rem;">${getStatusIcon(event.status)}</i>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                    <div class="event-content">
+                        <h3 class="event-title">${event.title}</h3>
+                        
+                        <div class="event-organizer">
+                            <div class="organizer-avatar">${event.organizer.charAt(0)}</div>
+                            <div class="organizer-info">
+                                <div class="organizer-name">${event.organizer}</div>
+                                <div class="organizer-type">${event.organizerType}</div>
+                            </div>
+                        </div>
+
+                        <div class="event-details">
+                            <div class="detail-row">
+                                <div class="detail-icon">
+                                    <i class="material-icons">calendar_today</i>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Date & Time</div>
+                                    <div class="detail-value">${formatDate(event.date)}<br>${event.time}</div>
+                                </div>
+                            </div>
+
+                            <div class="detail-row">
+                                <div class="detail-icon">
+                                    <i class="material-icons">location_on</i>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Location</div>
+                                    <div class="detail-value">${event.location}</div>
+                                </div>
+                            </div>
+
+                            <div class="detail-row">
+                                <div class="detail-icon">
+                                    <i class="material-icons">groups</i>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Participation</div>
+                                    <div class="detail-value">${event.participants} / ${event.targetDonors} Donors</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="event-actions">
+                            <button class="event-btn btn-details" onclick="viewEventDetails(${event.id})">
+                                <i class="material-icons">info</i>
+                                View Details
+                            </button>
+                            ${event.status === 'upcoming' ? 
+                                `<button class="event-btn btn-register" onclick="registerForEvent(${event.id})">
+                                    <i class="material-icons">how_to_reg</i>
+                                    Register
+                                </button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            grid.insertAdjacentHTML('beforeend', card);
+        });
+    }
+
+    // Get Status Badge
+    function getStatusBadge(status) {
+        const badges = {
+            'upcoming': 'Upcoming',
+            'ongoing': 'Ongoing',
+            'completed': 'Completed'
+        };
+        return badges[status] || 'Unknown';
+    }
+
+    // Get Status Icon
+    function getStatusIcon(status) {
+        const icons = {
+            'upcoming': 'schedule',
+            'ongoing': 'play_circle',
+            'completed': 'check_circle'
+        };
+        return icons[status] || 'event';
+    }
+
+    // Format Date
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', { 
+            weekday: 'long',
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+    }
+
+    // Filter Events
+    function filterEvents(status) {
+        currentFilter = status;
+        
+        // Update active button
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.closest('.tab-btn').classList.add('active');
+
+        // Filter events
+        let filtered = allEvents;
+        if (status !== 'all') {
+            filtered = allEvents.filter(e => e.status === status);
+        }
+
+        displayEvents(filtered);
+
+        if (filtered.length === 0) {
+            document.getElementById('eventsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+        } else {
+            document.getElementById('eventsGrid').style.display = 'grid';
+            document.getElementById('emptyState').style.display = 'none';
+        }
+    }
+
+    // View Event Details
+    function viewEventDetails(eventId) {
+        const event = allEvents.find(e => e.id === eventId);
+        if (event) {
+            alert(`Event: ${event.title}\\n\\nDescription: ${event.description}\\n\\nOrganizer: ${event.organizer}\\n\\nDate: ${formatDate(event.date)}\\nTime: ${event.time}\\nLocation: ${event.location}\\n\\nParticipants: ${event.participants} / ${event.targetDonors}`);
+        }
+    }
+
+    // Register for Event
+    function registerForEvent(eventId) {
+        const event = allEvents.find(e => e.id === eventId);
+        if (event) {
+            if (confirm(`Register for "${event.title}"?\\n\\nDate: ${formatDate(event.date)}\\nLocation: ${event.location}`)) {
+                alert('Registration successful! You will receive a confirmation email shortly.');
+                // TODO: Implement actual registration API call
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

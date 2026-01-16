@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Request Offers - Life Saver BD</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- User Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+</head>
+<body style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); min-height: 100vh;">
+    
+    <!-- Header -->
+    <div th:replace="~{fragments/user_header :: header}"></div>
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper" style="margin-left: 280px; padding: 2rem; margin-top: 70px;">
+        
+        <!-- Back Button -->
+        <div style="margin-bottom: 2rem;">
+            <a href="/user/blood-requests" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #dc2626; font-weight: 600; text-decoration: none; transition: all 0.2s;">
+                <span class="material-icons">arrow_back</span>
+                Back to Blood Requests
+            </a>
+        </div>
+
+        <!-- Blood Request Details -->
+        <div id="requestDetails" style="background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+            <!-- Loading state -->
+            <div class="text-center py-8">
+                <div style="display: inline-block; width: 50px; height: 50px; border: 5px solid #fee2e2; border-top-color: #dc2626; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                <p style="margin-top: 1rem; color: #6b7280;">Loading request details...</p>
+            </div>
+        </div>
+
+        <!-- Donation Offers -->
+        <div style="background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; background: linear-gradient(135deg, #dc2626, #991b1b); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                🩸 Donation Offers
+            </h2>
+
+            <div id="offersList">
+                <!-- Loading state -->
+                <div class="text-center py-8">
+                    <div style="display: inline-block; width: 50px; height: 50px; border: 5px solid #fee2e2; border-top-color: #dc2626; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <p style="margin-top: 1rem; color: #6b7280;">Loading offers...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+        }
+
+        .status-accepted {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .status-confirmed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+        }
+
+        .action-btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                margin-left: 0 !important;
+                padding: 1rem !important;
+            }
+        }
+    </style>
+
+    <script>
+        const requestId = window.location.pathname.split('/').pop();
+
+        // Load blood request details
+        async function loadRequestDetails() {
+            try {
+                const response = await fetch(`/api/blood-requests/${requestId}`);
+                const request = await response.json();
+
+                const statusColors = {
+                    'PENDING': 'background: linear-gradient(135deg, #fbbf24, #f59e0b);',
+                    'IN_PROGRESS': 'background: linear-gradient(135deg, #3b82f6, #2563eb);',
+                    'COMPLETED': 'background: linear-gradient(135deg, #10b981, #059669);',
+                    'CANCELLED': 'background: linear-gradient(135deg, #6b7280, #4b5563);'
+                };
+
+                const urgencyColors = {
+                    'EMERGENCY': 'background: linear-gradient(135deg, #ef4444, #dc2626);',
+                    'URGENT': 'background: linear-gradient(135deg, #f97316, #ea580c);',
+                    'ROUTINE': 'background: linear-gradient(135deg, #10b981, #059669);'
+                };
+
+                document.getElementById('requestDetails').innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1.5rem;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                                <span class="status-badge" style="${statusColors[request.status] || ''} color: white;">
+                                    ${request.status}
+                                </span>
+                                <span class="status-badge" style="${urgencyColors[request.urgencyLevel] || ''} color: white;">
+                                    ${request.urgencyLevel}
+                                </span>
+                            </div>
+
+                            <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem; color: #1f2937;">
+                                Blood Request #${request.id}
+                            </h1>
+
+                            <div style="display: grid; gap: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span class="material-icons" style="color: #dc2626;">bloodtype</span>
+                                    <div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Blood Group</p>
+                                        <p style="font-weight: 600; color: #1f2937; margin: 0; font-size: 1.125rem;">${request.bloodGroup}</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span class="material-icons" style="color: #dc2626;">water_drop</span>
+                                    <div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Units Needed</p>
+                                        <p style="font-weight: 600; color: #1f2937; margin: 0; font-size: 1.125rem;">${request.unitsNeeded || 1} Bag(s)</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span class="material-icons" style="color: #dc2626;">location_on</span>
+                                    <div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Location</p>
+                                        <p style="font-weight: 600; color: #1f2937; margin: 0;">${request.hospital || 'N/A'}, ${request.city || 'N/A'}</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span class="material-icons" style="color: #dc2626;">event</span>
+                                    <div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Needed By</p>
+                                        <p style="font-weight: 600; color: #1f2937; margin: 0;">${formatDate(request.neededBy)}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="flex: 1; min-width: 300px; background: linear-gradient(135deg, #fef2f2, #fee2e2); padding: 1.5rem; border-radius: 16px;">
+                            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: #1f2937;">Patient Information</h3>
+                            
+                            <div style="display: grid; gap: 0.75rem;">
+                                <div>
+                                    <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Name</p>
+                                    <p style="font-weight: 600; color: #1f2937; margin: 0;">${request.patientName || 'N/A'}</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Age</p>
+                                    <p style="font-weight: 600; color: #1f2937; margin: 0;">${request.patientAge || 'N/A'} years</p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Reason</p>
+                                    <p style="font-weight: 600; color: #1f2937; margin: 0;">${request.reason || 'N/A'}</p>
+                                </div>
+                                ${request.additionalNotes ? `
+                                <div>
+                                    <p style="font-size: 0.875rem; color: #6b7280; margin: 0;">Additional Notes</p>
+                                    <p style="color: #1f2937; margin: 0;">${request.additionalNotes}</p>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading request details:', error);
+                document.getElementById('requestDetails').innerHTML = `
+                    <div class="text-center py-8">
+                        <p style="color: #dc2626; font-weight: 600;">❌ Failed to load request details</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Load donation offers
+        async function loadOffers() {
+            try {
+                const response = await fetch(`/user/blood-donation/offers/${requestId}`);
+                const result = await response.json();
+
+                if (!result.success || result.offers.length === 0) {
+                    document.getElementById('offersList').innerHTML = `
+                        <div class="text-center py-8">
+                            <span class="material-icons" style="font-size: 4rem; color: #d1d5db;">person_search</span>
+                            <p style="margin-top: 1rem; color: #6b7280; font-weight: 500;">No donation offers yet</p>
+                            <p style="color: #9ca3af; font-size: 0.875rem;">Donors will see your request and can offer to donate.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const offersHtml = result.offers.map(offer => `
+                    <div style="border: 2px solid #e5e7eb; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; transition: all 0.2s;" 
+                         onmouseover="this.style.borderColor='#dc2626'; this.style.boxShadow='0 4px 12px rgba(220, 38, 38, 0.1)'"
+                         onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none'">
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+                            <div style="display: flex; gap: 1rem; align-items: start; flex: 1;">
+                                <img src="${offer.donorProfilePic || '/images/default-avatar.png'}" alt="Donor"
+                                     style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid #dc2626;">
+                                
+                                <div style="flex: 1;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                                        <h3 style="font-size: 1.125rem; font-weight: 700; margin: 0; color: #1f2937;">${offer.donorName}</h3>
+                                        <span style="padding: 0.25rem 0.75rem; background: linear-gradient(135deg, #dc2626, #991b1b); color: white; border-radius: 12px; font-weight: 600; font-size: 0.875rem;">
+                                            ${offer.donorBloodGroup}
+                                        </span>
+                                    </div>
+
+                                    <div style="display: flex; gap: 1.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <span class="material-icons" style="font-size: 1.25rem; color: #6b7280;">phone</span>
+                                            <span style="color: #374151; font-weight: 500;">${offer.donorPhone}</span>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <span class="material-icons" style="font-size: 1.25rem; color: #6b7280;">location_on</span>
+                                            <span style="color: #374151;">${offer.donorLocation}</span>
+                                        </div>
+                                    </div>
+
+                                    ${offer.message ? `
+                                    <div style="background: #f9fafb; padding: 0.75rem; border-radius: 12px; border-left: 4px solid #dc2626;">
+                                        <p style="margin: 0; color: #374151; font-size: 0.9375rem;">${offer.message}</p>
+                                    </div>
+                                    ` : ''}
+
+                                    <p style="margin-top: 0.5rem; color: #9ca3af; font-size: 0.875rem;">
+                                        Offered on ${formatDate(offer.createdAt)}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-end;">
+                                <span class="status-badge status-${offer.status.toLowerCase()}">
+                                    ${offer.status}
+                                </span>
+
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    ${offer.status === 'PENDING' ? `
+                                        <button onclick="acceptOffer(${offer.id})" class="action-btn btn-accept">
+                                            ✓ Accept
+                                        </button>
+                                    ` : ''}
+                                    
+                                    ${offer.status === 'ACCEPTED' ? `
+                                        <button onclick="confirmDonation(${offer.id})" class="action-btn btn-confirm">
+                                            ✓ Confirm Donation
+                                        </button>
+                                        <button onclick="cancelOffer(${offer.id})" class="action-btn btn-cancel">
+                                            ✕ Cancel
+                                        </button>
+                                    ` : ''}
+
+                                    ${offer.status === 'CONFIRMED' ? `
+                                        <span style="color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 0.25rem;">
+                                            <span class="material-icons">check_circle</span>
+                                            Completed
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('offersList').innerHTML = offersHtml;
+
+            } catch (error) {
+                console.error('Error loading offers:', error);
+                document.getElementById('offersList').innerHTML = `
+                    <div class="text-center py-8">
+                        <p style="color: #dc2626; font-weight: 600;">❌ Failed to load offers</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Accept offer
+        async function acceptOffer(donationRequestId) {
+            if (!confirm('Accept this donor? The request will be marked as IN PROGRESS.')) return;
+
+            try {
+                const response = await fetch(`/user/blood-donation/accept/${donationRequestId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('✅ Donor accepted successfully! You can now contact them.', 'success');
+                    loadRequestDetails();
+                    loadOffers();
+                } else {
+                    showNotification('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error accepting offer:', error);
+                showNotification('❌ Failed to accept offer', 'error');
+            }
+        }
+
+        // Confirm donation completed
+        async function confirmDonation(donationRequestId) {
+            if (!confirm('Confirm that the blood donation has been completed?')) return;
+
+            try {
+                const response = await fetch(`/user/blood-donation/confirm/${donationRequestId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ feedback: 'Thank you for saving a life!' })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('✅ Donation confirmed! Thank you for using Life Saver BD.', 'success');
+                    loadRequestDetails();
+                    loadOffers();
+                } else {
+                    showNotification('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error confirming donation:', error);
+                showNotification('❌ Failed to confirm donation', 'error');
+            }
+        }
+
+        // Cancel offer
+        async function cancelOffer(donationRequestId) {
+            const reason = prompt('Why are you cancelling? (Optional)');
+            if (reason === null) return; // User clicked cancel
+
+            try {
+                const response = await fetch(`/user/blood-donation/cancel/${donationRequestId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('✅ Offer cancelled', 'success');
+                    loadRequestDetails();
+                    loadOffers();
+                } else {
+                    showNotification('❌ ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error cancelling offer:', error);
+                showNotification('❌ Failed to cancel offer', 'error');
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                background: ${type === 'success' ? 'linear-gradient(135deg, #10b981, #059669)' : 'linear-gradient(135deg, #ef4444, #dc2626)'};
+                color: white;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 10000;
+                animation: slideIn 0.3s ease-out;
+                font-weight: 500;
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRequestDetails();
+            loadOffers();
+        });
+    </script>
+
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(400px); opacity: 0; }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="bn" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends - Life Saver BD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding-top: 70px;
+            padding-left: 0;
+        }
+        
+        .friends-container {
+            max-width: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            padding: 40px 20px 0;
+            color: white;
+        }
+        
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .hero-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .hero-subtitle {
+            font-size: 16px;
+            opacity: 0.95;
+            margin-bottom: 30px;
+        }
+        
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        
+        .stat-box:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Main Tabs */
+        .main-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-top: 30px;
+        }
+        
+        .tab-item {
+            padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+        
+        .tab-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        
+        .tab-item.active {
+            background: white;
+            color: #dc2626;
+            border-bottom-color: #dc2626;
+        }
+        
+        .tab-item .material-icons {
+            vertical-align: middle;
+            margin-right: 8px;
+            font-size: 20px;
+        }
+        
+        /* Search Bar */
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e4e6eb;
+            border-radius: 25px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .search-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-chip {
+            padding: 8px 20px;
+            background: #f0f2f5;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-chip:hover, .filter-chip.active {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        /* Main Layout */
+        .friends-main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        /* Section Card */
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .section-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1c1e21;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .view-all-btn {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .view-all-btn:hover {
+            text-decoration: underline;
+        }
+        
+        /* Friend Card */
+        .friend-card {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        .friend-card:hover {
+            background: #fef2f2;
+            border-color: #dc2626;
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+        }
+        
+        .friend-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        
+        .friend-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .friend-name {
+            font-weight: 600;
+            color: #1c1e21;
+            margin-bottom: 4px;
+        }
+        
+        .friend-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #65676b;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        
+        .blood-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 2px solid #fecaca;
+            transition: all 0.2s ease;
+        }
+        
+        .blood-badge:hover {
+            background: #fecaca;
+        }
+        
+        .location-text {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .activity-text {
+            font-size: 12px;
+            color: #65676b;
+        }
+        
+        .friend-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary-custom::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-primary-custom:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+        }
+        
+        .btn-primary-custom:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        
+        .btn-secondary-custom {
+            background: #f0f2f5;
+            color: #1c1e21;
+        }
+        
+        .btn-secondary-custom:hover {
+            background: #e4e6eb;
+        }
+        
+        .btn-danger-custom {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+        
+        .btn-danger-custom:hover {
+            background: #fecaca;
+            color: #b91c1c;
+        }
+        
+        .btn-success {
+            background: #45bd62;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #3ba554;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        /* Suggestion Card */
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .suggestion-card {
+            background: white;
+            border: none;
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+        
+        .suggestion-card:hover {
+            box-shadow: 0 8px 30px rgba(220, 38, 38, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .suggestion-header {
+            position: relative;
+            height: 110px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            overflow: hidden;
+        }
+        
+        .suggestion-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 220px;
+            height: 220px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 50%;
+        }
+        
+        .suggestion-avatar {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            background: transparent;
+            border: 5px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+            z-index: 2;
+            overflow: hidden;
+        }
+        
+        .suggestion-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .suggestion-body {
+            padding: 50px 22px 22px;
+            text-align: center;
+        }
+        
+        .last-donation-badge {
+            display: inline-block;
+            font-size: 11px;
+            color: #059669;
+            background: #d1fae5;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .suggestion-name {
+            font-weight: 700;
+            font-size: 19px;
+            color: #111827;
+            margin-bottom: 12px;
+            letter-spacing: -0.4px;
+        }
+        
+        .suggestion-meta {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        
+        .suggestion-reason {
+            font-size: 12px;
+            color: #92400e;
+            margin-bottom: 14px;
+            padding: 6px 14px;
+            background: #fef3c7;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+        
+        .suggestion-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 14px 0;
+            border-top: 1px solid #f3f4f6;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-weight: 800;
+            color: #dc2626;
+            font-size: 20px;
+            display: block;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            color: #9ca3af;
+            margin-top: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .suggestion-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-text {
+            font-size: 14px;
+            color: #1c1e21;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        
+        .activity-text strong {
+            font-weight: 600;
+        }
+        
+        .activity-time {
+            font-size: 12px;
+            color: #65676b;
+        }
+        
+        .activity-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .icon-donation {
+            background: #fee;
+            color: #dc2626;
+        }
+        
+        .icon-request {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .icon-campaign {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        
+        /* Badge Icons */
+        .badge-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: #fef3c7;
+            color: #d97706;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #65676b;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .empty-state .material-icons {
+            font-size: 64px;
+            color: #e4e6eb;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Request Card */
+        .request-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #e4e6eb;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        .request-card:hover {
+            background: #fef2f2;
+            border-color: #dc2626;
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+        }
+        
+        .request-info {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .request-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            body {
+                padding-left: 0;
+            }
+            
+            .friends-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .hero-stats {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .stat-box {
+                padding: 15px 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 28px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .hero-subtitle {
+                font-size: 14px;
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .stat-box {
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .main-tabs {
+                flex-direction: column;
+                width: 100%;
+                gap: 0;
+            }
+            
+            .tab-item {
+                width: 100%;
+                padding: 12px 20px;
+                text-align: left;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .tab-item.active {
+                border-left: 4px solid white;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .friends-main-content {
+                padding: 15px;
+            }
+            
+            .friends-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .section-card {
+                border-radius: 0;
+                margin: 0 -15px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <!-- Left Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div class="friends-container">
+        <!-- Hero Banner with Tabs -->
+        <div class="hero-banner">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="material-icons" style="font-size: 42px;">groups</span>
+                    My Friends Network
+                </h1>
+                <p class="hero-subtitle">Connect with blood donors and save lives together</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-box">
+                        <span class="stat-number" th:text="${friendsCount}">0</span>
+                        <span class="stat-label">Total Friends</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" th:text="${#lists.size(incomingRequests)}">0</span>
+                        <span class="stat-label">Pending Requests</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" th:text="${#lists.size(friendSuggestions)}">20</span>
+                        <span class="stat-label">Suggestions</span>
+                    </div>
+                </div>
+                
+                <!-- Main Tabs -->
+                <div class="main-tabs">
+                    <button class="tab-item active" onclick="switchTab('suggestions', this)">
+                        <span class="material-icons">person_add</span>
+                        Friend Suggestions
+                    </button>
+                    <button class="tab-item" onclick="switchTab('requests', this)">
+                        <span class="material-icons">group_add</span>
+                        Friend Requests
+                    </button>
+                    <button class="tab-item" onclick="switchTab('pending', this)">
+                        <span class="material-icons">schedule</span>
+                        Pending Requests
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="friends-main-content">
+            
+            <!-- Tab 1: Friend Suggestions -->
+            <div class="tab-content active" id="suggestions-tab">
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="material-icons" style="color: #dc2626;">person_add</span>
+                            People You May Know
+                        </div>
+                    </div>
+                    
+                    <div th:if="${#lists.isEmpty(friendSuggestions)}" class="empty-state" style="padding: 60px 20px; text-align: center;">
+                        <span class="material-icons" style="font-size: 80px; color: #fca5a5;">group_off</span>
+                        <p style="color: #dc2626; font-weight: 600; font-size: 18px; margin-top: 15px;">No Friend Suggestions</p>
+                        <p style="color: #65676b; font-size: 14px;">Check back later for new suggestions</p>
+                    </div>
+                    
+                    <div class="friends-grid" th:unless="${#lists.isEmpty(friendSuggestions)}">
+                        <!-- Friend suggestion cards will be rendered here -->
+                        <div th:each="suggestion : ${friendSuggestions}" class="friend-card">
+                            <div class="friend-avatar">
+                                <span class="material-icons">account_circle</span>
+                            </div>
+                            <div class="friend-info">
+                                <div class="friend-name" th:text="${suggestion.name}">User Name</div>
+                                <div class="friend-meta">
+                                    <span class="blood-badge">
+                                        <span class="material-icons" style="font-size: 14px;">water_drop</span>
+                                        <span th:text="${suggestion.bloodGroup}">A+</span>
+                                    </span>
+                                </div>
+                                <div class="friend-actions">
+                                    <button class="action-btn btn-primary-custom" 
+                                            th:attr="data-friend-id=${suggestion.id}"
+                                            onclick="sendFriendRequest(this)">
+                                        <span class="material-icons" style="font-size: 16px;">person_add</span>
+                                        Add Friend
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 2: Friend Requests -->
+            <div class="tab-content" id="requests-tab">
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="material-icons" style="color: #dc2626;">group_add</span>
+                            Friend Requests
+                        </div>
+                    </div>
+                    
+                    <div th:if="${#lists.isEmpty(incomingRequests)}" class="empty-state" style="padding: 60px 20px; text-align: center;">
+                        <span class="material-icons" style="font-size: 80px; color: #fca5a5;">inbox</span>
+                        <p style="color: #dc2626; font-weight: 600; font-size: 18px; margin-top: 15px;">No Friend Requests</p>
+                        <p style="color: #65676b; font-size: 14px;">You don't have any pending friend requests</p>
+                    </div>
+                    
+                    <div class="friends-grid" th:unless="${#lists.isEmpty(incomingRequests)}">
+                        <div th:each="request : ${incomingRequests}" class="friend-card">
+                            <div class="friend-avatar">
+                                <span class="material-icons">account_circle</span>
+                            </div>
+                            <div class="friend-info">
+                                <div class="friend-name" th:text="${request.user.name}">User Name</div>
+                                <div class="friend-meta">
+                                    <span class="blood-badge">
+                                        <span class="material-icons" style="font-size: 14px;">water_drop</span>
+                                        <span th:text="${request.user.bloodGroup}">A+</span>
+                                    </span>
+                                </div>
+                                <div class="friend-actions">
+                                    <button class="action-btn btn-primary-custom" 
+                                            th:attr="data-requester-id=${request.user.id}"
+                                            onclick="acceptFriendRequest(this)">
+                                        <span class="material-icons" style="font-size: 16px;">check</span>
+                                        Accept
+                                    </button>
+                                    <button class="action-btn btn-secondary-custom" 
+                                            th:attr="data-requester-id=${request.user.id}"
+                                            onclick="declineFriendRequest(this)">
+                                        <span class="material-icons" style="font-size: 16px;">close</span>
+                                        Reject
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab 3: Pending Requests -->
+            <div class="tab-content" id="pending-tab">
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="material-icons" style="color: #dc2626;">schedule</span>
+                            Pending Requests
+                        </div>
+                    </div>
+                    
+                    <div th:if="${#lists.isEmpty(outgoingRequests)}" class="empty-state" style="padding: 60px 20px; text-align: center;">
+                        <span class="material-icons" style="font-size: 80px; color: #fca5a5;">send</span>
+                        <p style="color: #dc2626; font-weight: 600; font-size: 18px; margin-top: 15px;">No Pending Requests</p>
+                        <p style="color: #65676b; font-size: 14px;">You haven't sent any friend requests</p>
+                    </div>
+                    
+                    <div class="friends-grid" th:unless="${#lists.isEmpty(outgoingRequests)}">
+                        <div th:each="request : ${outgoingRequests}" class="friend-card">
+                            <div class="friend-avatar">
+                                <span class="material-icons">account_circle</span>
+                            </div>
+                            <div class="friend-info">
+                                <div class="friend-name" th:text="${request.friend.name}">User Name</div>
+                                <div class="friend-meta">
+                                    <span class="blood-badge">
+                                        <span class="material-icons" style="font-size: 14px;">water_drop</span>
+                                        <span th:text="${request.friend.bloodGroup}">A+</span>
+                                    </span>
+                                </div>
+                                <div class="friend-actions">
+                                    <button class="action-btn btn-secondary-custom" 
+                                            th:attr="data-friend-id=${request.friend.id}"
+                                            onclick="cancelFriendRequest(this)">
+                                        <span class="material-icons" style="font-size: 16px;">cancel</span>
+                                        Cancel Request
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tab switching function
+        function switchTab(tabName, element) {
+            console.log('Switching to tab:', tabName);
+            
+            // Remove active class from all tabs and content
+            document.querySelectorAll('.tab-item').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to clicked tab
+            if (element) {
+                element.classList.add('active');
+            }
+            
+            // Show corresponding content
+            const contentElement = document.getElementById(tabName + '-tab');
+            if (contentElement) {
+                contentElement.classList.add('active');
+                console.log('Tab content shown:', tabName + '-tab');
+            } else {
+                console.error('Tab content not found:', tabName + '-tab');
+            }
+        }
+        
+        // Search friends
+        let searchTimeout;
+        function searchFriends() {
+            const query = document.getElementById('friendSearch').value.trim();
+            console.log('=== SEARCH FRIENDS ===');
+            console.log('Search query:', query);
+            
+            if (query.length < 2) {
+                console.log('Query too short, hiding results');
+                const resultsDiv = document.getElementById('searchResults');
+                if (resultsDiv) resultsDiv.remove();
+                return;
+            }
+            
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                console.log('Fetching from:', `/api/friends/search?query=${encodeURIComponent(query)}`);
+                
+                fetch(`/api/friends/search?query=${encodeURIComponent(query)}`)
+                    .then(response => {
+                        console.log('Search response status:', response.status);
+                        return response.json();
+                    })
+                    .then(users => {
+                        console.log('Search results:', users);
+                        displaySearchResults(users);
+                    })
+                    .catch(error => {
+                        console.error('Search error:', error);
+                    });
+            }, 300);
+        }
+        
+        function displaySearchResults(users) {
+            const resultsDiv = document.getElementById('searchResults');
+            if (!resultsDiv) {
+                const div = document.createElement('div');
+                div.id = 'searchResults';
+                div.style.cssText = 'position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-height: 400px; overflow-y: auto; z-index: 1000;';
+                document.querySelector('.search-box').style.position = 'relative';
+                document.querySelector('.search-box').appendChild(div);
+            }
+            
+            const resultsDiv2 = document.getElementById('searchResults');
+            if (users.length === 0) {
+                resultsDiv2.innerHTML = '<div style="padding: 20px; text-align: center; color: #718096;">No users found</div>';
+                return;
+            }
+            
+            resultsDiv2.innerHTML = users.map(user => `
+                <div style="padding: 12px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="material-icons" style="font-size: 40px; color: #dc2626;">account_circle</span>
+                        <div>
+                            <div style="font-weight: 600;">${user.name}</div>
+                            <div style="font-size: 14px; color: #718096;">
+                                <span class="blood-badge">${user.bloodGroup}</span>
+                                ${user.address || ''}
+                            </div>
+                        </div>
+                    </div>
+                    <button class="action-btn btn-primary-custom" data-friend-id="${user.id}" onclick="sendFriendRequest(this)">
+                        <span class="material-icons" style="font-size: 16px;">person_add</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // Send friend request
+        function sendFriendRequest(button) {
+            const friendId = button.getAttribute('data-friend-id');
+            console.log('=== SEND FRIEND REQUEST ===');
+            console.log('Button:', button);
+            console.log('Friend ID:', friendId);
+            
+            if (!friendId) {
+                console.error('No friend ID found!');
+                alert('Error: Friend ID missing');
+                return;
+            }
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="material-icons" style="font-size: 16px;">hourglass_empty</span> Sending...';
+            
+            console.log('Sending request to:', `/api/friends/request/${friendId}`);
+            
+            fetch(`/api/friends/request/${friendId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    button.innerHTML = '<span class="material-icons" style="font-size: 16px;">check</span> Sent';
+                    button.style.background = '#10b981';
+                    setTimeout(() => {
+                        button.closest('.suggestion-card')?.remove();
+                    }, 1000);
+                } else {
+                    alert(data.message || 'Failed to send request');
+                    button.disabled = false;
+                    button.innerHTML = '<span class="material-icons" style="font-size: 16px;">person_add</span> Add Friend';
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                alert('Failed to send friend request');
+                button.disabled = false;
+                button.innerHTML = '<span class="material-icons" style="font-size: 16px;">person_add</span> Add Friend';
+            });
+        }
+        
+        // Accept friend request
+        function acceptFriendRequest(button) {
+            const requesterId = button.getAttribute('data-requester-id');
+            console.log('=== ACCEPT FRIEND REQUEST ===');
+            console.log('Button:', button);
+            console.log('Requester ID:', requesterId);
+            
+            if (!requesterId) {
+                console.error('No requester ID found!');
+                alert('Error: Requester ID missing');
+                return;
+            }
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="material-icons" style="font-size: 16px;">hourglass_empty</span> Accepting...';
+            
+            console.log('Sending request to:', `/api/friends/accept/${requesterId}`);
+            
+            fetch(`/api/friends/accept/${requesterId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => {
+                console.log('Accept response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Accept response data:', data);
+                if (data.success) {
+                    const card = button.closest('.request-card') || button.closest('.friend-card');
+                    if (card) {
+                        card.style.background = '#d1fae5';
+                        setTimeout(() => {
+                            card.remove();
+                            location.reload();
+                        }, 500);
+                    }
+                } else {
+                    alert(data.message || 'Failed to accept request');
+                    button.disabled = false;
+                    button.innerHTML = '<span class="material-icons" style="font-size: 16px;">check</span> Accept';
+                }
+            })
+            .catch(error => {
+                console.error('Accept Error:', error);
+                alert('Failed to accept request');
+                button.disabled = false;
+                button.innerHTML = '<span class="material-icons" style="font-size: 16px;">check</span> Accept';
+            });
+        }
+        
+        // Decline friend request
+        function declineFriendRequest(button) {
+            const requesterId = button.getAttribute('data-requester-id');
+            console.log('=== DECLINE FRIEND REQUEST ===');
+            console.log('Button:', button);
+            console.log('Requester ID:', requesterId);
+            
+            if (!requesterId) {
+                console.error('No requester ID found!');
+                alert('Error: Requester ID missing');
+                return;
+            }
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="material-icons" style="font-size: 16px;">hourglass_empty</span> Declining...';
+            
+            console.log('Sending request to:', `/api/friends/decline/${requesterId}`);
+            
+            fetch(`/api/friends/decline/${requesterId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => {
+                console.log('Decline response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Decline response data:', data);
+                if (data.success) {
+                    const card = button.closest('.request-card') || button.closest('.friend-card');
+                    if (card) {
+                        card.style.background = '#fee2e2';
+                        setTimeout(() => card.remove(), 500);
+                    }
+                } else {
+                    alert(data.message || 'Failed to decline request');
+                    button.disabled = false;
+                    button.innerHTML = '<span class="material-icons" style="font-size: 16px;">close</span> Reject';
+                }
+            })
+            .catch(error => {
+                console.error('Decline Error:', error);
+                alert('Failed to decline request');
+                button.disabled = false;
+                button.innerHTML = '<span class="material-icons" style="font-size: 16px;">close</span> Reject';
+            });
+        }
+        
+        // Remove friend
+        function removeFriend(button) {
+            if (!confirm('Are you sure you want to remove this friend?')) {
+                return;
+            }
+            
+            const friendId = button.getAttribute('data-friend-id');
+            button.disabled = true;
+            
+            fetch(`/api/friends/remove/${friendId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const card = button.closest('.friend-card');
+                    card.style.background = '#fee2e2';
+                    setTimeout(() => {
+                        card.remove();
+                        location.reload();
+                    }, 500);
+                } else {
+                    alert(data.message || 'Failed to remove friend');
+                    button.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to remove friend');
+                button.disabled = false;
+            });
+        }
+        
+        // Cancel outgoing friend request
+        function cancelFriendRequest(button) {
+            const friendId = button.getAttribute('data-friend-id');
+            console.log('=== CANCEL FRIEND REQUEST ===');
+            console.log('Friend ID:', friendId);
+            
+            if (!confirm('Are you sure you want to cancel this friend request?')) {
+                return;
+            }
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="material-icons" style="font-size: 14px;">hourglass_empty</span> Cancelling...';
+            
+            fetch(`/api/friends/cancel/${friendId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => {
+                console.log('Cancel response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Cancel response data:', data);
+                if (data.success) {
+                    const card = button.closest('.request-card') || button.closest('.friend-card');
+                    if (card) {
+                        card.style.background = '#fee2e2';
+                        setTimeout(() => {
+                            card.remove();
+                            location.reload();
+                        }, 500);
+                    }
+                } else {
+                    alert(data.message || 'Failed to cancel request');
+                    button.disabled = false;
+                    button.innerHTML = '<span class="material-icons" style="font-size: 14px;">close</span> Cancel';
+                }
+            })
+            .catch(error => {
+                console.error('Cancel Error:', error);
+                alert('Failed to cancel friend request');
+                button.disabled = false;
+                button.innerHTML = '<span class="material-icons" style="font-size: 14px;">close</span> Cancel';
+            });
+        }
+        
+        // Filter friends functionality
+        function filterFriends(filterType) {
+            console.log('=== FILTER FRIENDS ===');
+            console.log('Filter type:', filterType);
+            
+            // Remove active class from all chips
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            
+            // Add active class to clicked chip
+            const clickedChip = event?.target?.closest('.filter-chip');
+            if (clickedChip) {
+                clickedChip.classList.add('active');
+            }
+            
+            // Remove previous empty message if exists
+            const oldEmptyMessage = document.querySelector('.filter-empty-message');
+            if (oldEmptyMessage) {
+                oldEmptyMessage.remove();
+            }
+            
+            // Get all friend cards
+            const friendCards = document.querySelectorAll('.friend-card');
+            console.log('Total friend cards:', friendCards.length);
+            
+            if (friendCards.length === 0) {
+                console.log('No friend cards found');
+                return;
+            }
+            
+            // Show all friends first
+            friendCards.forEach(card => {
+                card.style.display = 'flex';
+            });
+            
+            // Apply filters based on type
+            switch(filterType) {
+                case 'all':
+                    // Show all friends - already done above
+                    console.log('Showing all friends');
+                    break;
+                    
+                case 'nearby':
+                    console.log('Filtering nearby friends');
+                    friendCards.forEach(card => {
+                        const location = (card.getAttribute('data-location') || '').toLowerCase();
+                        const friendDetails = card.querySelector('.friend-details')?.textContent.toLowerCase() || '';
+                        
+                        // Check if friend has location info
+                        const hasLocation = location && location !== 'null' && location !== '' ||
+                                           friendDetails.includes('dhaka') || 
+                                           friendDetails.includes('chittagong') || 
+                                           friendDetails.includes('sylhet') || 
+                                           friendDetails.includes('rajshahi') ||
+                                           friendDetails.includes('khulna') ||
+                                           friendDetails.includes('barisal') ||
+                                           friendDetails.includes('rangpur') ||
+                                           friendDetails.includes('mymensingh');
+                        
+                        if (!hasLocation) {
+                            card.style.display = 'none';
+                        }
+                    });
+                    break;
+                    
+                case 'donors':
+                    console.log('Filtering top donors');
+                    // Sort by donation count (you can add data-donations attribute to cards)
+                    const cardsArray = Array.from(friendCards);
+                    cardsArray.sort((a, b) => {
+                        const donationsA = parseInt(a.getAttribute('data-donations') || '0');
+                        const donationsB = parseInt(b.getAttribute('data-donations') || '0');
+                        return donationsB - donationsA;
+                    });
+                    
+                    // Show top 10 donors
+                    cardsArray.forEach((card, index) => {
+                        if (index >= 10) {
+                            card.style.display = 'none';
+                        }
+                    });
+                    break;
+                    
+                case 'active':
+                    console.log('Filtering recently active friends');
+                    // Filter by last active time (you can add data-last-active attribute)
+                    const now = new Date().getTime();
+                    const dayInMs = 24 * 60 * 60 * 1000;
+                    
+                    friendCards.forEach(card => {
+                        const lastActive = card.getAttribute('data-last-active');
+                        if (lastActive) {
+                            const lastActiveTime = new Date(lastActive).getTime();
+                            if (now - lastActiveTime > 7 * dayInMs) { // Not active in last 7 days
+                                card.style.display = 'none';
+                            }
+                        }
+                    });
+                    break;
+                    
+                case 'compatible':
+                    console.log('Filtering blood compatible friends');
+                    // Get user's blood group from page
+                    const userBloodGroup = document.querySelector('.friends-container')?.getAttribute('data-user-blood') || 'A+';
+                    console.log('User blood group:', userBloodGroup);
+                    
+                    // Define compatible blood groups (who can donate to user)
+                    const compatibilityMap = {
+                        'A+': ['A+', 'A-', 'O+', 'O-'],
+                        'A-': ['A-', 'O-'],
+                        'B+': ['B+', 'B-', 'O+', 'O-'],
+                        'B-': ['B-', 'O-'],
+                        'AB+': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], // Universal receiver
+                        'AB-': ['A-', 'B-', 'AB-', 'O-'],
+                        'O+': ['O+', 'O-'],
+                        'O-': ['O-']
+                    };
+                    
+                    const compatibleGroups = compatibilityMap[userBloodGroup] || [];
+                    console.log('Compatible blood groups:', compatibleGroups);
+                    
+                    friendCards.forEach(card => {
+                        const bloodGroup = card.getAttribute('data-blood-group') || 
+                                          card.querySelector('.blood-badge span:last-child')?.textContent.trim() || '';
+                        console.log('Friend blood group:', bloodGroup, 'Compatible:', compatibleGroups.includes(bloodGroup));
+                        if (!compatibleGroups.includes(bloodGroup)) {
+                            card.style.display = 'none';
+                        }
+                    });
+                    break;
+                    
+                default:
+                    console.log('Unknown filter type:', filterType);
+            }
+            
+            // Count visible friends
+            const visibleCards = Array.from(friendCards).filter(card => card.style.display !== 'none');
+            console.log('Visible friends after filter:', visibleCards.length);
+            
+            // Smooth scroll to friends section after filter
+            setTimeout(() => {
+                const friendsSection = document.querySelector('.section-card');
+                if (friendsSection) {
+                    friendsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 100);
+            
+            // Show message if no friends match filter
+            if (visibleCards.length === 0) {
+                const container = friendCards[0]?.parentElement;
+                if (container && !document.querySelector('.filter-empty-message')) {
+                    const message = document.createElement('div');
+                    message.className = 'filter-empty-message';
+                    message.style.cssText = 'text-align: center; padding: 40px; color: #718096; animation: fadeIn 0.5s ease-out;';
+                    message.innerHTML = `
+                        <span class="material-icons" style="font-size: 64px; color: #fca5a5;">filter_list_off</span>
+                        <p style="margin-top: 16px; font-size: 16px; font-weight: 600; color: #dc2626;">No friends match this filter</p>
+                        <p style="margin-top: 8px; font-size: 14px;">Try a different filter option</p>
+                    `;
+                    container.appendChild(message);
+                }
+            } else {
+                // Remove empty message if exists
+                const emptyMessage = document.querySelector('.filter-empty-message');
+                if (emptyMessage) {
+                    emptyMessage.remove();
+                }
+            }
+        }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

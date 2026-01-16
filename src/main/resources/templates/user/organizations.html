@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Organizations - Life Saver BD</title>
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        }
+        
+        .org-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 5px solid #dc2626;
+        }
+        
+        .org-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.15);
+        }
+        
+        .org-card.featured {
+            border-color: #f59e0b;
+            background: linear-gradient(to bottom, #fffbeb, white);
+        }
+        
+        .org-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #dc2626;
+        }
+        
+        .org-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .type-voluntary {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .type-club {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .type-ngo {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .type-college {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .verified-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .join-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 24px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .join-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border-radius: 24px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            margin: 4px;
+        }
+        
+        .filter-btn:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #dc2626;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .search-box .material-icons {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 16px;
+        }
+        
+        .empty-icon {
+            font-size: 80px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div style="padding-top: 70px;">
+        <div style="width: 100%; padding: 24px; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); min-height: calc(100vh - 70px);">
+            <div style="max-width: 1200px; margin: 0 auto;">
+                
+                <!-- Header Section -->
+                <div class="bg-white rounded-xl p-6 mb-6 shadow-lg">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-800 flex items-center">
+                                <span class="material-icons text-4xl text-red-600 mr-3">business</span>
+                                Join Organizations
+                            </h1>
+                            <p class="text-gray-600 mt-2">Connect with blood donation organizations and contribute to saving lives</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-total">0</div>
+                            <div class="text-sm text-gray-600 mt-1">Total Organizations</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-members">0</div>
+                            <div class="text-sm text-gray-600 mt-1">Total Members</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-voluntary">0</div>
+                            <div class="text-sm text-gray-600 mt-1">Voluntary Groups</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-clubs">0</div>
+                            <div class="text-sm text-gray-600 mt-1">Blood Clubs</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filters Section -->
+                <div class="bg-white rounded-xl p-4 mb-6 shadow">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap">
+                            <button class="filter-btn active" onclick="filterOrganizations('ALL')">
+                                All Organizations
+                            </button>
+                            <button class="filter-btn" onclick="filterOrganizations('TYPE', 'VOLUNTARY')">
+                                🩸 Voluntary Groups
+                            </button>
+                            <button class="filter-btn" onclick="filterOrganizations('TYPE', 'CLUB')">
+                                🏅 Blood Clubs
+                            </button>
+                            <button class="filter-btn" onclick="filterOrganizations('TYPE', 'NGO')">
+                                🏢 NGOs
+                            </button>
+                            <button class="filter-btn" onclick="filterOrganizations('TYPE', 'COLLEGE_CLUB')">
+                                🎓 College Clubs
+                            </button>
+                            <button class="filter-btn" onclick="filterOrganizations('CAMPAIGNS', true)">
+                                ⚡ Active Campaigns
+                            </button>
+                        </div>
+                        
+                        <div class="search-box" style="width: 300px;">
+                            <span class="material-icons">search</span>
+                            <input type="text" id="searchInput" placeholder="Search organizations..." onkeyup="searchOrganizations()">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Organizations List -->
+                <div id="organizationsList" class="grid grid-cols-1 gap-6">
+                    <!-- Organizations will be loaded here -->
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allOrganizations = [];
+        
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOrganizations();
+            loadStats();
+        });
+        
+        // Load all organizations
+        async function loadOrganizations() {
+            try {
+                const response = await fetch('/user/api/organizations/all');
+                const result = await response.json();
+                
+                if (result.success && result.organizations) {
+                    allOrganizations = result.organizations;
+                    displayOrganizations(allOrganizations);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading organizations:', error);
+                showEmptyState();
+            }
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/user/api/organizations/stats');
+                const result = await response.json();
+                
+                if (result.success && result.stats) {
+                    document.getElementById('stat-total').textContent = result.stats.totalOrganizations || 0;
+                    document.getElementById('stat-members').textContent = result.stats.totalMembers || 0;
+                    document.getElementById('stat-voluntary').textContent = result.stats.voluntaryGroups || 0;
+                    document.getElementById('stat-clubs').textContent = result.stats.clubs || 0;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Display organizations
+        function displayOrganizations(organizations) {
+            const container = document.getElementById('organizationsList');
+            
+            if (organizations.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            container.innerHTML = organizations.map(function(org) {
+                const featuredClass = org.isFeatured ? ' featured' : '';
+                const typeClass = 'type-' + (org.organizationType || 'voluntary').toLowerCase();
+                
+                const logoHtml = org.logoUrl && org.logoUrl !== '/images/default-org-logo.png' 
+                    ? '<img src="' + org.logoUrl + '" class="org-logo" alt="' + escapeHtml(org.name) + '">'
+                    : '<div class="org-logo">🏢</div>';
+                
+                return '<div class="org-card' + featuredClass + '">' +
+                    '<div class="p-6">' +
+                        '<div class="flex gap-6">' +
+                            logoHtml +
+                            '<div class="flex-1">' +
+                                '<div class="flex items-start justify-between mb-3">' +
+                                    '<div>' +
+                                        '<h3 class="text-2xl font-bold text-gray-800 mb-2">' + escapeHtml(org.name) + '</h3>' +
+                                        '<div class="flex items-center gap-2 mb-2">' +
+                                            '<span class="org-type-badge ' + typeClass + '">' + (org.organizationTypeName || 'Organization') + '</span>' +
+                                            (org.isVerified ? '<span class="verified-badge">✓ Verified</span>' : '') +
+                                            (org.isFeatured ? '<span class="verified-badge" style="background: #fef3c7; color: #92400e;">⭐ Featured</span>' : '') +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>' +
+                                
+                                (org.description ? '<p class="text-gray-600 mb-4">' + escapeHtml(org.description) + '</p>' : '') +
+                                
+                                '<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">' +
+                                    '<div class="flex items-center text-gray-700">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px; color: #dc2626;">place</span>' +
+                                        '<span class="text-sm">' + escapeHtml(org.location || org.district || 'Bangladesh') + '</span>' +
+                                    '</div>' +
+                                    '<div class="flex items-center text-gray-700">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px; color: #dc2626;">people</span>' +
+                                        '<span class="text-sm">' + (org.membersCount || 0) + ' Members</span>' +
+                                    '</div>' +
+                                    '<div class="flex items-center text-gray-700">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px; color: #dc2626;">campaign</span>' +
+                                        '<span class="text-sm">' + (org.activeCampaignsCount || 0) + ' Active Campaigns</span>' +
+                                    '</div>' +
+                                    '<div class="flex items-center text-gray-700">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px; color: #dc2626;">favorite</span>' +
+                                        '<span class="text-sm">' + (org.totalDonations || 0) + ' Donations</span>' +
+                                    '</div>' +
+                                '</div>' +
+                                
+                                '<div class="flex items-center justify-between pt-4 border-t border-gray-200">' +
+                                    '<button class="join-btn" onclick="viewOrganization(' + org.id + ')">' +
+                                        'View Details →' +
+                                    '</button>' +
+                                    (org.approvalRequired ? 
+                                        '<span class="text-sm text-gray-500">⏳ Requires Approval</span>' : 
+                                        '<span class="text-sm text-green-600">✓ Instant Join</span>') +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+        
+        // Filter organizations
+        async function filterOrganizations(filterType, filterValue) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (filterType === 'ALL') {
+                displayOrganizations(allOrganizations);
+            } else if (filterType === 'TYPE') {
+                try {
+                    const response = await fetch('/user/api/organizations/filter?type=' + filterValue);
+                    const result = await response.json();
+                    if (result.success && result.organizations) {
+                        displayOrganizations(result.organizations);
+                    }
+                } catch (error) {
+                    console.error('Error filtering:', error);
+                }
+            } else if (filterType === 'CAMPAIGNS') {
+                try {
+                    const response = await fetch('/user/api/organizations/filter?hasActiveCampaigns=' + filterValue);
+                    const result = await response.json();
+                    if (result.success && result.organizations) {
+                        displayOrganizations(result.organizations);
+                    }
+                } catch (error) {
+                    console.error('Error filtering:', error);
+                }
+            }
+        }
+        
+        // Search organizations
+        async function searchOrganizations() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            
+            if (keyword === '') {
+                displayOrganizations(allOrganizations);
+                return;
+            }
+            
+            try {
+                const response = await fetch('/user/api/organizations/search?keyword=' + encodeURIComponent(keyword));
+                const result = await response.json();
+                
+                if (result.success && result.organizations) {
+                    displayOrganizations(result.organizations);
+                }
+            } catch (error) {
+                console.error('Error searching:', error);
+            }
+        }
+        
+        // View organization details
+        function viewOrganization(orgId) {
+            window.location.href = '/user/organization/' + orgId;
+        }
+        
+        // Show empty state
+        function showEmptyState() {
+            const container = document.getElementById('organizationsList');
+            container.innerHTML = '<div class="empty-state">' +
+                '<div class="empty-icon">🏢</div>' +
+                '<h3 class="text-xl font-semibold text-gray-700 mb-2">No Organizations Found</h3>' +
+                '<p class="text-gray-500">Check back later for blood donation organizations in your area.</p>' +
+            '</div>';
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

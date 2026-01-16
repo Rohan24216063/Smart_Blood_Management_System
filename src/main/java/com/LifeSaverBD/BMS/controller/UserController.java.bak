@@ -1,0 +1,298 @@
+package com.LifeSaverBD.BMS.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.LifeSaverBD.BMS.entity.Achievement;
+import com.LifeSaverBD.BMS.entity.BloodRequest;
+import com.LifeSaverBD.BMS.entity.Donation;
+import com.LifeSaverBD.BMS.entity.Friendship;
+import com.LifeSaverBD.BMS.entity.Post;
+import com.LifeSaverBD.BMS.entity.User;
+import com.LifeSaverBD.BMS.repository.AchievementRepository;
+import com.LifeSaverBD.BMS.repository.BloodRequestRepository;
+import com.LifeSaverBD.BMS.repository.DonationRepository;
+import com.LifeSaverBD.BMS.repository.UserRepository;
+import com.LifeSaverBD.BMS.service.FriendService;
+import com.LifeSaverBD.BMS.service.PostService;
+
+import jakarta.servlet.http.HttpSession;
+
+@Controller
+@RequestMapping("/user")
+public class UserController {
+    
+    @Autowired
+    private UserRepository userRepository;
+    
+    @Autowired
+    private FriendService friendService;
+    
+    @Autowired
+    private PostService postService;
+    
+    @Autowired
+    private DonationRepository donationRepository;
+    
+    @Autowired
+    private BloodRequestRepository bloodRequestRepository;
+    
+    @Autowired
+    private AchievementRepository achievementRepository;
+    
+    // Blood request methods moved to BloodRequestController
+    
+    @GetMapping("/newsfeed")
+        public String submitMakeRequest(HttpSession session,
+                                        @RequestParam String patientName,
+                                        @RequestParam String bloodGroup,
+                                        @RequestParam String hospitalName,
+                                        @RequestParam String hospitalAddress,
+                                        @RequestParam String date,
+                                        @RequestParam String time,
+                                        @RequestParam String contactInfo,
+                                        @RequestParam(required = false) String reason,
+                                        @RequestParam(required = false) MultipartFile attachment,
+                                        Model model) {
+            // Basic login check
+            Long userId = (Long) session.getAttribute("userId");
+            if (userId == null) {
+                return "redirect:/login";
+            }
+
+            // Create and save BloodRequest
+            try {
+                com.LifeSaverBD.BMS.entity.BloodRequest br = new com.LifeSaverBD.BMS.entity.BloodRequest();
+                br.setPatientName(patientName);
+                br.setBloodGroup(bloodGroup);
+                br.setHospitalName(hospitalName);
+                br.setHospitalAddress(hospitalAddress);
+                br.setContactNumber(contactInfo);
+                if (reason != null) br.setReason(reason);
+                // parse date/time
+                if (date != null && !date.isEmpty()) {
+                    br.setRequiredDate(java.time.LocalDate.parse(date));
+                }
+                if (time != null && !time.isEmpty()) {
+                    br.setRequiredTime(time);
+                }
+
+                // handle attachment save (optional)
+                if (attachment != null && !attachment.isEmpty()) {
+                    String uploadsDir = System.getProperty("user.dir") + "\\src\\main\\resources\\static\\uploads\\blood-attachments";
+                    java.io.File dir = new java.io.File(uploadsDir);
+                    if (!dir.exists()) dir.mkdirs();
+                    String original = attachment.getOriginalFilename();
+                    String savedName = System.currentTimeMillis() + "_" + (original != null ? original.replaceAll("\\s+", "_") : "file");
+                    java.io.File out = new java.io.File(dir, savedName);
+                    attachment.transferTo(out);
+                    // you might want to store the path in the entity (add field if needed)
+                }
+
+                // associate user if available
+                com.LifeSaverBD.BMS.entity.User user = null;
+                try {
+                    Long uid = (Long) session.getAttribute("userId");
+                    if (uid != null) {
+                        user = userRepository.findById(uid).orElse(null);
+                        if (user != null) br.setUser(user);
+                    }
+                } catch (Exception ignored) {}
+
+                bloodRequestRepository.save(br);
+
+                model.addAttribute("successMessage", "রিকুয়েস্ট সফলভাবে জমা হয়েছে। আমরা আপনাকে দ্রুত আপডেট দেব।");
+                return "user/make-blood-request";
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                model.addAttribute("errorMessage", "রিকুয়েস্ট জমা দেওয়ার সময় ত্রুটি হয়েছে: " + ex.getMessage());
+                return "user/make-blood-request";
+            }
+        }
+    
+    @GetMapping("/newsfeed")
+    public String showNewsfeed(HttpSession session, Model model) {
+        // Check if user is logged in
+        String accountType = (String) session.getAttribute("accountType");
+        
+        if (accountType == null) {
+            return "redirect:/login";
+        }
+        
+        // Add user info to model based on account type
+        if ("USER".equals(accountType)) {
+            model.addAttribute("userName", session.getAttribute("userName"));
+            model.addAttribute("userEmail", session.getAttribute("userEmail"));
+            model.addAttribute("accountType", "USER");
+        } else if ("HOSPITAL".equals(accountType)) {
+            model.addAttribute("userName", session.getAttribute("hospitalName"));
+            model.addAttribute("userEmail", session.getAttribute("hospitalEmail"));
+            model.addAttribute("accountType", "HOSPITAL");
+        } else if ("ORGANIZATION".equals(accountType)) {
+            model.addAttribute("userName", session.getAttribute("organizationName"));
+            model.addAttribute("userEmail", session.getAttribute("organizationEmail"));
+            model.addAttribute("accountType", "ORGANIZATION");
+        }
+        
+        return "user/newsfeed";
+    }
+
+    @GetMapping("/become-donor")
+    public String becomeDonor(HttpSession session, Model model) {
+        // Check if user is logged in
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        
+        String accountType = (String) session.getAttribute("accountType");
+        if (accountType == null) {
+            return "redirect:/login";
+        }
+        
+        // Add user info to model
+        model.addAttribute("userName", session.getAttribute("userName"));
+        model.addAttribute("userEmail", session.getAttribute("userEmail"));
+        model.addAttribute("accountType", accountType);
+        
+        return "user/donor-registration";
+    }
+    
+    @GetMapping("/profile")
+    public String profile(@RequestParam(required = false) Long id, HttpSession session, Model model) {
+        return profileView(id, session, model);
+    }
+    
+    @GetMapping("/profile/{id}")
+    public String profileById(@PathVariable Long id, HttpSession session, Model model) {
+        return profileView(id, session, model);
+    }
+    
+    private String profileView(Long id, HttpSession session, Model model) {
+        // Get logged-in user
+        Long loggedInUserId = (Long) session.getAttribute("userId");
+        if (loggedInUserId == null) {
+            return "redirect:/login";
+        }
+        
+        // Get logged-in user object
+        User loggedInUser = userRepository.findById(loggedInUserId).orElse(null);
+        
+        // Determine which user's profile to show
+        Long profileUserId = (id != null) ? id : loggedInUserId;
+        
+        User profileUser = userRepository.findById(profileUserId).orElse(null);
+        if (profileUser == null) {
+            return "redirect:/user/friends";
+        }
+        
+        // Check if viewing own profile or friend's profile
+        boolean isOwnProfile = profileUserId.equals(loggedInUserId);
+        
+        // ===== REAL DATA FROM DATABASE =====
+        
+        // 1. Get Donation Statistics
+        Long totalDonations = donationRepository.countByDonor(profileUser);
+        Integer totalUnits = donationRepository.getTotalUnitsDonatedByDonor(profileUser);
+        // Calculate lives saved (1 unit = 3 lives approximately)
+        Integer livesSaved = (totalUnits != null ? totalUnits : 0) * 3;
+        
+        // 2. Get Friend Count
+        Long friendCount = friendService.getFriendsCount(profileUserId);
+        
+        // 3. Get Active Blood Requests Count (PENDING status means active)
+        Long activeRequests = bloodRequestRepository.countByUserAndStatus(profileUser, BloodRequest.RequestStatus.PENDING);
+        
+        // 4. Prepare Stats Map
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalDonations", totalDonations);
+        stats.put("totalUnits", totalUnits != null ? totalUnits : 0);
+        stats.put("livesSaved", livesSaved);
+        stats.put("totalFriends", friendCount);
+        stats.put("activeRequests", activeRequests);
+        
+        // 5. Get User's Posts for Timeline (limit to 50 for performance)
+        List<Post> userPosts = postService.getPostsByUser(profileUserId);
+        
+        // 6. Get Donations History for Donations Tab
+        List<Donation> donations = donationRepository.findTop10ByDonorOrderByDonationDateDesc(profileUser);
+        
+        // 7. Get Blood Requests for Requests Tab
+        List<BloodRequest> bloodRequests = bloodRequestRepository.findByUserOrderByCreatedAtDesc(profileUser);
+        
+        // 8. Get Friends List for Friends Tab
+        List<User> friends = friendService.getFriends(profileUserId);
+        
+        // 9. Get Achievements for Achievements Tab
+        List<Achievement> achievements = achievementRepository.findByUserOrderByEarnedAtDesc(profileUser);
+        Long achievementCount = achievementRepository.countByUser(profileUser);
+        
+        // Calculate achievement level (1 level per 10 donations)
+        int level = (int) Math.floor(totalDonations / 10.0) + 1;
+        int nextLevelProgress = (int) (totalDonations % 10);
+        
+        // 10. Add all data to model
+        model.addAttribute("user", profileUser);
+        model.addAttribute("loggedInUser", loggedInUser);
+        model.addAttribute("stats", stats);
+        model.addAttribute("isOwnProfile", isOwnProfile);
+        
+        // Tab-specific data
+        model.addAttribute("posts", userPosts);
+        model.addAttribute("donations", donations);
+        model.addAttribute("bloodRequests", bloodRequests);
+        model.addAttribute("friends", friends);
+        model.addAttribute("achievements", achievements);
+        model.addAttribute("achievementCount", achievementCount);
+        model.addAttribute("level", level);
+        model.addAttribute("nextLevelProgress", nextLevelProgress);
+        
+        return "user/profile-new";  // Using new Facebook-style template
+    }
+    
+    @GetMapping("/friends")
+    public String friends(HttpSession session, Model model) {
+        // Get logged-in user
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return "redirect:/login";
+        }
+        
+        // Fetch real data from database
+        List<User> friendSuggestions = friendService.getFriendSuggestions(userId, 20);
+        List<Friendship> incomingRequests = friendService.getIncomingRequests(userId);
+        List<Friendship> outgoingRequests = friendService.getOutgoingRequests(userId);
+        List<User> friends = friendService.getFriends(userId);
+        Long friendsCount = friendService.getFriendsCount(userId);
+        
+        // Add data to model
+        model.addAttribute("user", user);
+        model.addAttribute("loggedInUser", user); // For accessing blood group
+        model.addAttribute("friendSuggestions", friendSuggestions);
+        model.addAttribute("incomingRequests", incomingRequests);
+        model.addAttribute("outgoingRequests", outgoingRequests);
+        model.addAttribute("friends", friends);
+        model.addAttribute("friendsCount", friendsCount);
+        model.addAttribute("friendService", friendService); // For checking friendship status
+        
+        // Add user's blood group to session for filter
+        session.setAttribute("bloodGroup", user.getBloodGroup());
+        
+        return "user/friends";
+    }
+}

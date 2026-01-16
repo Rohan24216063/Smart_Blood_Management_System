@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩸 Smart Registration — Life Saver BD</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        main {
+            flex: 1;
+            padding: 60px 20px;
+        }
+        
+        .register-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(220, 38, 38, 0.15);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .register-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .register-header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            margin: 0;
+        }
+        
+        .blood-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .register-body {
+            padding: 50px 40px;
+        }
+        
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active .step-number {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .step-label {
+            font-weight: 500;
+            color: #6b7280;
+        }
+        
+        .step.active .step-label {
+            color: #dc2626;
+        }
+        
+        .step-arrow {
+            color: #d1d5db;
+            font-size: 1.2rem;
+        }
+        
+        /* Account Type Cards */
+        .account-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .account-card {
+            border: 3px solid #e5e7eb;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .account-card:hover {
+            border-color: #dc2626;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.15);
+        }
+        
+        .account-card.selected {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 50%);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.2);
+        }
+        
+        .account-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .account-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        
+        .account-desc {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin: 0;
+        }
+        
+        /* Form Styles */
+        .form-section {
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #dc2626;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #fee2e2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-label {
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .required {
+            color: #dc2626;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 18px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.1);
+            outline: none;
+        }
+        
+        .password-wrapper {
+            position: relative;
+        }
+        
+        .password-wrapper .form-control {
+            padding-right: 45px;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+        
+        .password-toggle:hover {
+            color: #dc2626;
+        }
+        
+        .btn-detect-location {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-detect-location:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+        
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.3);
+            color: white;
+        }
+        
+        .btn-back {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+            color: white;
+        }
+        
+        .form-check-input:checked {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .radio-option {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+        
+        .radio-label {
+            display: block;
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .radio-option input[type="radio"]:checked + .radio-label {
+            border-color: #dc2626;
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .file-upload-wrapper {
+            border: 2px dashed #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload-wrapper:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .login-link a {
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .login-link a:hover {
+            color: #991b1b;
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .register-body {
+                padding: 30px 20px;
+            }
+            
+            .account-types {
+                grid-template-columns: 1fr;
+            }
+            
+            .step-indicator {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .step-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Fragment -->
+    <div th:replace="~{fragments/header :: header}"></div>
+    
+    <!-- Main Content -->
+    <main>
+        <div class="register-container">
+            <div class="register-card">
+                <div class="register-header">
+                    <div class="blood-icon">🩸</div>
+                    <h1>Life Saver BD — Smart Registration Portal</h1>
+                    <p>Join our life-saving community today</p>
+                </div>
+                
+                <div class="register-body">
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active" id="step1-indicator">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Account Type</div>
+                        </div>
+                        <div class="step-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="step" id="step2-indicator">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Registration Form</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 1: Account Type Selection -->
+                    <div id="step1" class="form-section active">
+                        <h3 class="text-center mb-4" style="color: #1f2937; font-weight: 700;">
+                            👉 Select Your Account Type
+                        </h3>
+                        
+                        <div class="account-types">
+                            <div class="account-card" onclick="selectAccountType('user')">
+                                <span class="account-icon">🧍‍♂️</span>
+                                <h4 class="account-title">User</h4>
+                                <p class="account-desc">Individual Donor / Receiver Account</p>
+                            </div>
+                            
+                            <div class="account-card" onclick="selectAccountType('hospital')">
+                                <span class="account-icon">🏥</span>
+                                <h4 class="account-title">Hospital</h4>
+                                <p class="account-desc">Authorized Blood Bank / Medical Center</p>
+                            </div>
+                            
+                            <div class="account-card" onclick="selectAccountType('organization')">
+                                <span class="account-icon">🩸</span>
+                                <h4 class="account-title">Organization / Club</h4>
+                                <p class="account-desc">Volunteer Blood Donor Group / NGO / University Club</p>
+                            </div>
+                        </div>
+                        
+                        <div class="login-link">
+                            <p class="mb-0">Already have an account? <a href="/login">🔑 Login Here</a></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: User Registration Form -->
+                    <div id="userForm" class="form-section">
+                        <form th:action="@{/register}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="accountType" value="USER">
+                            
+                            <!-- Personal Information -->
+                            <div class="section-title">
+                                <i class="fas fa-user"></i> Personal Information
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label">First Name <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="firstName" name="firstName" required placeholder="Enter first name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label">Last Name <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="lastName" name="lastName" required placeholder="Enter last name">
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="userEmail" class="form-label">Email Address <span class="required">*</span></label>
+                                    <input type="email" class="form-control" id="userEmail" name="email" required placeholder="your@email.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="userPhone" class="form-label">Phone Number <span class="required">*</span></label>
+                                    <input type="tel" class="form-control" id="userPhone" name="phone" required placeholder="01XXXXXXXXX">
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label for="dateOfBirth" class="form-label">Date of Birth <span class="required">*</span></label>
+                                    <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="gender" class="form-label">Gender <span class="required">*</span></label>
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="userBloodGroup" class="form-label">Blood Group <span class="required">*</span></label>
+                                    <select class="form-select" id="userBloodGroup" name="bloodGroup" required>
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Location -->
+                            <div class="section-title">
+                                <i class="fas fa-map-marker-alt"></i> Location
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="userAddress" class="form-label">Full Address <span class="required">*</span></label>
+                                <textarea class="form-control" id="userAddress" name="address" rows="3" required placeholder="Enter your full address"></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <button type="button" class="btn btn-detect-location w-100">
+                                    <i class="fas fa-location-arrow me-2"></i>Auto Detect My Location
+                                </button>
+                            </div>
+                            
+                            <!-- Verification -->
+                            <div class="section-title">
+                                <i class="fas fa-id-card"></i> Verification
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">ID Proof (NID / Passport / Staff ID) <span class="required">*</span></label>
+                                <div class="file-upload-wrapper" onclick="document.getElementById('userIdProof').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #dc2626;"></i>
+                                    <p class="mb-0">Click to upload or drag and drop</p>
+                                    <small class="text-muted">PDF, JPG, PNG (Max 5MB)</small>
+                                    <input type="file" id="userIdProof" name="idProof" accept=".pdf,.jpg,.jpeg,.png" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Account Security -->
+                            <div class="section-title">
+                                <i class="fas fa-lock"></i> Account Security
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="userPassword" class="form-label">Password <span class="required">*</span></label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control" id="userPassword" name="password" required placeholder="Enter password">
+                                        <i class="fas fa-eye password-toggle" onclick="togglePassword('userPassword')"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="userConfirmPassword" class="form-label">Confirm Password <span class="required">*</span></label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control" id="userConfirmPassword" name="confirmPassword" required placeholder="Confirm password">
+                                        <i class="fas fa-eye password-toggle" onclick="togglePassword('userConfirmPassword')"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Agreement -->
+                            <div class="section-title">
+                                <i class="fas fa-check-circle"></i> Agreement & Confirmation
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="userTerms" required>
+                                    <label class="form-check-label" for="userTerms">
+                                        I agree to the <a href="/privacy-policy" target="_blank">Terms & Conditions</a>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="userVerify" required>
+                                    <label class="form-check-label" for="userVerify">
+                                        All provided information is true and verifiable
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Buttons -->
+                            <div class="d-flex gap-3 justify-content-between">
+                                <button type="button" class="btn btn-back" onclick="goToStep1()">
+                                    <i class="fas fa-arrow-left me-2"></i>Back
+                                </button>
+                                <button type="submit" class="btn btn-submit">
+                                    <i class="fas fa-user-plus me-2"></i>Register Now
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Step 2: Hospital Registration Form -->
+                    <div id="hospitalForm" class="form-section">
+                        <form th:action="@{/register}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="accountType" value="HOSPITAL">
+                            
+                            <!-- Hospital Information -->
+                            <div class="section-title">
+                                <i class="fas fa-hospital"></i> Hospital Information
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="hospitalName" class="form-label">Hospital Name <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="hospitalName" name="hospitalName" required placeholder="e.g., Dhaka Medical College Hospital">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Hospital Type <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="govHospital" name="hospitalType" value="Government" required>
+                                        <label class="radio-label" for="govHospital">🏛️ Government</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="privateHospital" name="hospitalType" value="Private" required>
+                                        <label class="radio-label" for="privateHospital">🏢 Private</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="ngoHospital" name="hospitalType" value="NGO" required>
+                                        <label class="radio-label" for="ngoHospital">🤝 NGO / Clinic</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="hospitalLicense" class="form-label">Registration / License Number <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="hospitalLicense" name="licenseNumber" required placeholder="Enter license number">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="hospitalEmail" class="form-label">Hospital Email <span class="required">*</span></label>
+                                    <input type="email" class="form-control" id="hospitalEmail" name="hospitalEmail" required placeholder="info@hospital.com">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="hospitalPhone" class="form-label">Official Phone Number <span class="required">*</span></label>
+                                <input type="tel" class="form-control" id="hospitalPhone" name="hospitalPhone" required placeholder="01XXXXXXXXX">
+                            </div>
+                            
+                            <!-- Contact Person Details -->
+                            <div class="section-title">
+                                <i class="fas fa-user-tie"></i> Contact Person Details
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="contactPersonName" class="form-label">Full Name <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="contactPersonName" name="contactPersonName" required placeholder="Enter contact person name">
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="contactDesignation" class="form-label">Designation / Role <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="contactDesignation" name="designation" required placeholder="e.g., Blood Bank Officer">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="contactPhone" class="form-label">Personal Contact Number <span class="required">*</span></label>
+                                    <input type="tel" class="form-control" id="contactPhone" name="contactPhone" required placeholder="01XXXXXXXXX">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="contactEmail" class="form-label">Email (Optional)</label>
+                                <input type="email" class="form-control" id="contactEmail" name="contactEmail" placeholder="contact@email.com">
+                            </div>
+                            
+            <!-- Location -->
+            <div class="section-title">
+                <i class="fas fa-map-marker-alt"></i> Location
+            </div>
+            
+            <div class="mb-4">
+                <label for="hospitalAddress" class="form-label">Full Address <span class="required">*</span></label>
+                <textarea class="form-control" id="hospitalAddress" name="fullAddress" rows="3" required placeholder="Enter hospital full address"></textarea>
+            </div>                            <div class="mb-4">
+                                <button type="button" class="btn btn-detect-location w-100">
+                                    <i class="fas fa-location-arrow me-2"></i>Auto Detect Location
+                                </button>
+                            </div>
+                            
+                            <!-- Account Security -->
+                            <div class="section-title">
+                                <i class="fas fa-lock"></i> Account Security
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="hospitalPassword" class="form-label">Password <span class="required">*</span></label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control" id="hospitalPassword" name="password" required placeholder="Enter password">
+                                        <i class="fas fa-eye password-toggle" onclick="togglePassword('hospitalPassword')"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="hospitalConfirmPassword" class="form-label">Confirm Password <span class="required">*</span></label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control" id="hospitalConfirmPassword" name="confirmPassword" required placeholder="Confirm password">
+                                        <i class="fas fa-eye password-toggle" onclick="togglePassword('hospitalConfirmPassword')"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Document Upload -->
+                            <div class="section-title">
+                                <i class="fas fa-file-upload"></i> Document Upload
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Hospital License / Registration Certificate <span class="required">*</span></label>
+                                <div class="file-upload-wrapper" onclick="document.getElementById('hospitalLicenseFile').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #dc2626;"></i>
+                                    <p class="mb-0">Upload Hospital License</p>
+                                    <small class="text-muted">PDF, JPG, PNG (Max 5MB)</small>
+                                    <input type="file" id="hospitalLicenseFile" name="licenseFile" accept=".pdf,.jpg,.jpeg,.png" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Contact Person ID Proof <span class="required">*</span></label>
+                                <div class="file-upload-wrapper" onclick="document.getElementById('hospitalContactIdProof').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #dc2626;"></i>
+                                    <p class="mb-0">Upload ID Proof (NID / Passport / Staff ID)</p>
+                                    <small class="text-muted">PDF, JPG, PNG (Max 5MB)</small>
+                                    <input type="file" id="hospitalContactIdProof" name="contactIdProof" accept=".pdf,.jpg,.jpeg,.png" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Agreement -->
+                            <div class="section-title">
+                                <i class="fas fa-check-circle"></i> Agreement & Confirmation
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="hospitalTerms" required>
+                                    <label class="form-check-label" for="hospitalTerms">
+                                        I agree to the <a href="/privacy-policy" target="_blank">Terms & Conditions</a>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="hospitalVerify" required>
+                                    <label class="form-check-label" for="hospitalVerify">
+                                        All provided information is true and verifiable
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Buttons -->
+                            <div class="d-flex gap-3 justify-content-between">
+                                <button type="button" class="btn btn-back" onclick="goToStep1()">
+                                    <i class="fas fa-arrow-left me-2"></i>Back
+                                </button>
+                                <button type="submit" class="btn btn-submit">
+                                    <i class="fas fa-hospital-user me-2"></i>Register Hospital
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Step 2: Organization Registration Form -->
+                    <div id="organizationForm" class="form-section">
+                        <form th:action="@{/register}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="accountType" value="ORGANIZATION">
+                            
+                            <!-- Organization Information -->
+                            <div class="section-title">
+                                <i class="fas fa-building"></i> Organization Information
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="orgName" class="form-label">Organization / Club Name <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="orgName" name="organizationName" required placeholder="e.g., Life Saver Youth Club">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Organization Type <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <div class="radio-option">
+                                        <input type="radio" id="voluntaryGroup" name="organizationType" value="Voluntary Blood Donor Group" required>
+                                        <label class="radio-label" for="voluntaryGroup">🤝 Voluntary Group</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="collegeClub" name="organizationType" value="College/University Club" required>
+                                        <label class="radio-label" for="collegeClub">🎓 College / University</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="ngoCharity" name="organizationType" value="NGO/Charity" required>
+                                        <label class="radio-label" for="ngoCharity">❤️ NGO / Charity</label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" id="otherOrg" name="organizationType" value="Other" required>
+                                        <label class="radio-label" for="otherOrg">📋 Other</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="orgRegistration" class="form-label">Registration / Approval Number</label>
+                                    <input type="text" class="form-control" id="orgRegistration" name="registrationNumber" placeholder="If available">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="orgEmail" class="form-label">Official Email <span class="required">*</span></label>
+                                    <input type="email" class="form-control" id="orgEmail" name="organizationEmail" required placeholder="info@organization.org">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="orgPhone" class="form-label">Official Phone Number <span class="required">*</span></label>
+                                <input type="tel" class="form-control" id="orgPhone" name="organizationPhone" required placeholder="01XXXXXXXXX">
+                            </div>
+                            
+                            <!-- Contact Person Details -->
+                            <div class="section-title">
+                                <i class="fas fa-user-tie"></i> Contact Person Details
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="orgContactName" class="form-label">Full Name <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="orgContactName" name="contactPersonName" required placeholder="President / Secretary name">
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="orgContactRole" class="form-label">Designation / Role <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="orgContactRole" name="designation" required placeholder="e.g., President">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="orgContactPhone" class="form-label">Phone Number <span class="required">*</span></label>
+                                    <input type="tel" class="form-control" id="orgContactPhone" name="contactPhone" required placeholder="01XXXXXXXXX">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="orgContactEmail" class="form-label">Email (Optional)</label>
+                                <input type="email" class="form-control" id="orgContactEmail" name="contactEmail" placeholder="contact@email.com">
+                            </div>
+                            
+                            <!-- Address & Location -->
+                            <div class="section-title">
+                                <i class="fas fa-map"></i> Address & Location
+                            </div>
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label for="division" class="form-label">Division <span class="required">*</span></label>
+                                    <select class="form-select" id="division" name="division" required>
+                                        <option value="">Select Division</option>
+                                        <option value="Dhaka">Dhaka</option>
+                                        <option value="Chattogram">Chattogram</option>
+                                        <option value="Rajshahi">Rajshahi</option>
+                                        <option value="Khulna">Khulna</option>
+                                        <option value="Barishal">Barishal</option>
+                                        <option value="Sylhet">Sylhet</option>
+                                        <option value="Rangpur">Rangpur</option>
+                                        <option value="Mymensingh">Mymensingh</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="district" class="form-label">District <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="district" name="district" required placeholder="Enter district">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="upazila" class="form-label">Upazila / Thana <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="upazila" name="upazila" required placeholder="Enter upazila">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="orgAddress" class="form-label">Full Address / Office Location <span class="required">*</span></label>
+                                <textarea class="form-control" id="orgAddress" name="fullAddress" rows="3" required placeholder="Enter full address"></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <button type="button" class="btn btn-detect-location w-100">
+                                    <i class="fas fa-location-arrow me-2"></i>Auto Detect Location
+                                </button>
+                            </div>
+                            
+                            <!-- Account Security -->
+                            <div class="section-title">
+                                <i class="fas fa-lock"></i> Account Security
+                            </div>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="orgPassword" class="form-label">Password <span class="required">*</span></label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control" id="orgPassword" name="password" required placeholder="Enter password">
+                                        <i class="fas fa-eye password-toggle" onclick="togglePassword('orgPassword')"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="orgConfirmPassword" class="form-label">Confirm Password <span class="required">*</span></label>
+                                    <div class="password-wrapper">
+                                        <input type="password" class="form-control" id="orgConfirmPassword" name="confirmPassword" required placeholder="Confirm password">
+                                        <i class="fas fa-eye password-toggle" onclick="togglePassword('orgConfirmPassword')"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Document Upload -->
+                            <div class="section-title">
+                                <i class="fas fa-file-upload"></i> Document Upload
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Organization Registration Certificate <span class="required">*</span></label>
+                                <div class="file-upload-wrapper" onclick="document.getElementById('orgCertificate').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #dc2626;"></i>
+                                    <p class="mb-0">Upload Registration Certificate</p>
+                                    <small class="text-muted">PDF, JPG, PNG (Max 5MB)</small>
+                                    <input type="file" id="orgCertificate" name="certificate" accept=".pdf,.jpg,.jpeg,.png" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Contact Person ID Proof <span class="required">*</span></label>
+                                <div class="file-upload-wrapper" onclick="document.getElementById('orgContactId').click()">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #dc2626;"></i>
+                                    <p class="mb-0">Upload ID (NID / Passport / Student ID)</p>
+                                    <small class="text-muted">PDF, JPG, PNG (Max 5MB)</small>
+                                    <input type="file" id="orgContactId" name="contactIdProof" accept=".pdf,.jpg,.jpeg,.png" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Organization Logo (Optional)</label>
+                                <div class="file-upload-wrapper" onclick="document.getElementById('orgLogo').click()">
+                                    <i class="fas fa-image fa-2x mb-2" style="color: #10b981;"></i>
+                                    <p class="mb-0">Upload Organization Logo</p>
+                                    <small class="text-muted">JPG, PNG (Max 2MB)</small>
+                                    <input type="file" id="orgLogo" name="logo" accept=".jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                            
+                            <!-- Agreement -->
+                            <div class="section-title">
+                                <i class="fas fa-check-circle"></i> Agreement & Confirmation
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="orgTerms" required>
+                                    <label class="form-check-label" for="orgTerms">
+                                        I agree to the <a href="/privacy-policy" target="_blank">Terms & Conditions</a>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="orgVerify" required>
+                                    <label class="form-check-label" for="orgVerify">
+                                        I confirm that the organization information is accurate
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Buttons -->
+                            <div class="d-flex gap-3 justify-content-between">
+                                <button type="button" class="btn btn-back" onclick="goToStep1()">
+                                    <i class="fas fa-arrow-left me-2"></i>Back
+                                </button>
+                                <button type="submit" class="btn btn-submit">
+                                    <i class="fas fa-users me-2"></i>Register Organization
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let selectedAccountType = null;
+        
+        // Select Account Type
+        function selectAccountType(type) {
+            selectedAccountType = type;
+            
+            // Remove selected class from all cards
+            document.querySelectorAll('.account-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked card
+            event.currentTarget.classList.add('selected');
+            
+            // Wait for animation then show form
+            setTimeout(() => {
+                goToStep2(type);
+            }, 300);
+        }
+        
+        // Go to Step 2
+        function goToStep2(type) {
+            // Hide step 1
+            document.getElementById('step1').classList.remove('active');
+            
+            // Update step indicators
+            document.getElementById('step1-indicator').classList.remove('active');
+            document.getElementById('step2-indicator').classList.add('active');
+            
+            // Show appropriate form
+            if (type === 'user') {
+                document.getElementById('userForm').classList.add('active');
+            } else if (type === 'hospital') {
+                document.getElementById('hospitalForm').classList.add('active');
+            } else if (type === 'organization') {
+                document.getElementById('organizationForm').classList.add('active');
+            }
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Go back to Step 1
+        function goToStep1() {
+            // Hide all forms
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show step 1
+            document.getElementById('step1').classList.add('active');
+            
+            // Update step indicators
+            document.getElementById('step1-indicator').classList.add('active');
+            document.getElementById('step2-indicator').classList.remove('active');
+            
+            // Remove selected state from cards
+            document.querySelectorAll('.account-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            selectedAccountType = null;
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Toggle Password Visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = event.currentTarget;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+        
+        // Auto Detect Location (Placeholder - implement with Geolocation API)
+        document.querySelectorAll('.btn-detect-location').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (navigator.geolocation) {
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Detecting Location...';
+                    
+                    navigator.geolocation.getCurrentPosition(
+                        function(position) {
+                            btn.innerHTML = '<i class="fas fa-check me-2"></i>Location Detected';
+                            btn.classList.remove('btn-detect-location');
+                            btn.classList.add('btn-success');
+                            
+                            // Here you would typically reverse geocode the coordinates
+                            console.log('Latitude:', position.coords.latitude);
+                            console.log('Longitude:', position.coords.longitude);
+                        },
+                        function(error) {
+                            btn.innerHTML = '<i class="fas fa-times me-2"></i>Location Detection Failed';
+                            btn.classList.remove('btn-detect-location');
+                            btn.classList.add('btn-danger');
+                            setTimeout(() => {
+                                btn.innerHTML = '<i class="fas fa-location-arrow me-2"></i>Try Again';
+                                btn.classList.remove('btn-danger');
+                                btn.classList.add('btn-detect-location');
+                            }, 2000);
+                        }
+                    );
+                } else {
+                    alert('Geolocation is not supported by your browser');
+                }
+            });
+        });
+        
+        // File Upload Preview
+        document.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const wrapper = this.closest('.file-upload-wrapper');
+                if (this.files.length > 0) {
+                    const fileName = this.files[0].name;
+                    const fileSize = (this.files[0].size / 1024 / 1024).toFixed(2);
+                    wrapper.style.borderColor = '#10b981';
+                    wrapper.style.background = '#f0fdf4';
+                    wrapper.querySelector('p').textContent = `✓ ${fileName} (${fileSize} MB)`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

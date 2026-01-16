@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events Management - LifeSaverBD Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin-layout.css}">
+    <style>
+        /* Page Specific Styles */
+        .events-container {
+            background: #f9fafb;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Statistics Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.total { border-left-color: #7c3aed; }
+        .stat-card.upcoming { border-left-color: #3b82f6; }
+        .stat-card.ongoing { border-left-color: #f59e0b; }
+        .stat-card.completed { border-left-color: #10b981; }
+        .stat-card.featured { border-left-color: #ec4899; }
+        .stat-card.views { border-left-color: #6366f1; }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            opacity: 0.2;
+            float: right;
+        }
+
+        /* Search Container */
+        .search-container {
+            padding: 0;
+            margin-bottom: 0;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+            padding: 0;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6b7280;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 15px;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            background: transparent;
+            border: none;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+        }
+
+        .badge-count {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.7rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+        }
+
+        .tab-content {
+            padding: 0.5rem 0;
+        }
+
+        .tab-pane {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Event Cards */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .event-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+            overflow: hidden;
+        }
+
+        .event-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+
+        .event-card.featured {
+            border-color: #ec4899;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+        }
+
+        .event-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .event-card.featured .event-header {
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+        }
+
+        .featured-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            padding-right: 80px;
+        }
+
+        .event-organizer {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .event-body {
+            padding: 1.5rem;
+        }
+
+        .event-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        .meta-item i {
+            color: #7c3aed;
+            width: 20px;
+        }
+
+        .event-details {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .detail-value {
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .status-badges {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.upcoming {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.ongoing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .type-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .type-badge.blood-donation {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .type-badge.awareness {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .type-badge.health-camp {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .type-badge.orientation {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .organizer-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .organizer-badge.hospital {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .organizer-badge.organization {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .organizer-badge.blood-club {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn.view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-btn.view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn.edit {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .action-btn.edit:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.feature {
+            background: #ec4899;
+            color: white;
+        }
+
+        .action-btn.feature:hover {
+            background: #db2777;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px dashed #d1d5db;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+        }
+
+        /* Event Description */
+        .event-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <div class="mobile-menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="admin-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="admin-title">
+                <h1>LifeSaverBD Admin</h1>
+                <p>Blood Management System</p>
+            </div>
+        </div>
+
+        <div class="admin-header-center">
+            <div class="admin-search">
+                <input type="text" placeholder="Search anything...">
+                <i class="fas fa-search admin-search-icon"></i>
+            </div>
+        </div>
+
+        <div class="admin-header-right">
+            <div class="admin-header-icon">
+                <i class="fas fa-bell"></i>
+                <span class="admin-notification-badge">3</span>
+            </div>
+            <div class="admin-header-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="admin-profile-menu">
+                <div class="admin-profile-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="admin-profile-info">
+                    <p class="admin-profile-name" th:text="${adminName}">Super Admin</p>
+                    <p class="admin-profile-role">Administrator</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-profile">
+            <div class="admin-sidebar-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="admin-sidebar-name" th:text="${adminName}">Super Admin</div>
+            <div class="admin-sidebar-role">System Administrator</div>
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <!-- Main Menu -->
+            <div class="menu-section-title">Main Menu</div>
+            
+            <a th:href="@{/admin/newsfeed}" class="admin-menu-item">
+                <i class="fas fa-newspaper"></i>
+                <span>Newsfeed</span>
+            </a>
+
+            <a th:href="@{/admin/dashboard}" class="admin-menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a th:href="@{/admin/analytics}" class="admin-menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+
+            <!-- User Management -->
+            <div class="menu-section-title">User Management</div>
+
+            <a th:href="@{/admin/users}" class="admin-menu-item">
+                <i class="fas fa-users"></i>
+                <span>All Users</span>
+            </a>
+
+            <a th:href="@{/admin/donors}" class="admin-menu-item">
+                <i class="fas fa-hand-holding-heart"></i>
+                <span>Donors</span>
+            </a>
+
+            <a th:href="@{/admin/hospitals}" class="admin-menu-item">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </a>
+
+            <a th:href="@{/admin/organizations}" class="admin-menu-item">
+                <i class="fas fa-building"></i>
+                <span>Organizations</span>
+            </a>
+
+            <!-- Content Management -->
+            <div class="menu-section-title">Content Management</div>
+
+            <a th:href="@{/admin/posts}" class="admin-menu-item">
+                <i class="fas fa-file-alt"></i>
+                <span>Posts</span>
+            </a>
+
+            <a th:href="@{/admin/blood-requests}" class="admin-menu-item">
+                <i class="fas fa-tint"></i>
+                <span>Blood Requests</span>
+            </a>
+
+            <a th:href="@{/admin/campaigns}" class="admin-menu-item">
+                <i class="fas fa-bullhorn"></i>
+                <span>Campaigns</span>
+            </a>
+
+            <a th:href="@{/admin/events}" class="admin-menu-item active">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+                <span class="menu-badge" th:text="${totalEvents}">0</span>
+            </a>
+
+            <!-- Moderation -->
+            <div class="menu-section-title">Moderation</div>
+
+            <a th:href="@{/admin/reports}" class="admin-menu-item">
+                <i class="fas fa-flag"></i>
+                <span>Reports</span>
+            </a>
+
+            <a th:href="@{/admin/feedback}" class="admin-menu-item">
+                <i class="fas fa-comment-dots"></i>
+                <span>Feedback</span>
+            </a>
+
+            <a th:href="@{/admin/blocked-users}" class="admin-menu-item">
+                <i class="fas fa-user-slash"></i>
+                <span>Blocked Users</span>
+            </a>
+
+            <!-- System -->
+            <div class="menu-section-title">System</div>
+
+            <a th:href="@{/admin/settings}" class="admin-menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+            <a th:href="@{/admin/activity-log}" class="admin-menu-item">
+                <i class="fas fa-history"></i>
+                <span>Activity Log</span>
+            </a>
+
+            <a th:href="@{/admin/backups}" class="admin-menu-item">
+                <i class="fas fa-database"></i>
+                <span>Backups</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button class="admin-logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main-content">
+        <div class="events-container">
+            <!-- Page Header -->
+            <div class="admin-card">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 16px; color: white; margin-bottom: 30px;">
+                    <h1 style="margin: 0 0 10px 0; font-size: 32px; font-weight: 700; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-calendar-alt"></i>
+                        Events Management
+                    </h1>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.9;">Manage and monitor all blood donation and awareness events</p>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h2 class="admin-card-title">
+                        <i class="fas fa-chart-bar"></i> Overview Statistics
+                    </h2>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-card total">
+                        <i class="fas fa-calendar-alt stat-icon"></i>
+                        <div class="stat-label">Total Events</div>
+                        <div class="stat-value" th:text="${totalEvents}">0</div>
+                    </div>
+                    <div class="stat-card upcoming">
+                        <i class="fas fa-clock stat-icon"></i>
+                        <div class="stat-label">Upcoming</div>
+                        <div class="stat-value" th:text="${upcomingCount}">0</div>
+                    </div>
+                    <div class="stat-card ongoing">
+                        <i class="fas fa-play-circle stat-icon"></i>
+                        <div class="stat-label">Ongoing</div>
+                        <div class="stat-value" th:text="${ongoingCount}">0</div>
+                    </div>
+                    <div class="stat-card completed">
+                        <i class="fas fa-check-circle stat-icon"></i>
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value" th:text="${completedCount}">0</div>
+                    </div>
+                    <div class="stat-card featured">
+                        <i class="fas fa-star stat-icon"></i>
+                        <div class="stat-label">Featured</div>
+                        <div class="stat-value" th:text="${featuredCount}">0</div>
+                    </div>
+                    <div class="stat-card views">
+                        <i class="fas fa-eye stat-icon"></i>
+                        <div class="stat-label">Total Views</div>
+                        <div class="stat-value" th:text="${totalViews}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="admin-card">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by event title, organizer, venue, location...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="admin-card">
+                <ul class="nav nav-tabs" id="eventTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-events" type="button" role="tab">
+                            <i class="fas fa-list"></i> All Events
+                            <span class="badge-count" th:text="${totalEvents}">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming-events" type="button" role="tab">
+                            <i class="fas fa-clock"></i> Upcoming
+                            <span class="badge-count" th:text="${upcomingCount}">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="ongoing-tab" data-bs-toggle="tab" data-bs-target="#ongoing-events" type="button" role="tab">
+                            <i class="fas fa-play-circle"></i> Ongoing
+                            <span class="badge-count" th:text="${ongoingCount}">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed-events" type="button" role="tab">
+                            <i class="fas fa-check-circle"></i> Completed
+                            <span class="badge-count" th:text="${completedCount}">0</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="eventTabsContent">
+                    <!-- All Events Tab -->
+                    <div class="tab-pane fade show active" id="all-events" role="tabpanel">
+                        <div th:if="${allEvents.empty}" class="empty-state">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h3>No Events</h3>
+                            <p>There are currently no events scheduled.</p>
+                        </div>
+                        <div th:if="${!allEvents.empty}" class="events-grid">
+                            <div th:each="event : ${allEvents}" 
+                                 th:class="${event.isFeatured} ? 'event-card featured searchable-item' : 'event-card searchable-item'"
+                                 th:data-title="${event.title}"
+                                 th:data-organizer="${event.organizerName}"
+                                 th:data-venue="${event.venue}"
+                                 th:data-location="${event.location}">
+                                
+                                <div class="event-header">
+                                    <span th:if="${event.isFeatured}" class="featured-badge">
+                                        <i class="fas fa-star"></i> FEATURED
+                                    </span>
+                                    <h3 class="event-title" th:text="${event.title}">Event Title</h3>
+                                    <div class="event-organizer">
+                                        <i class="fas fa-user"></i>
+                                        <span th:text="${event.organizerName}">Organizer Name</span>
+                                    </div>
+                                </div>
+
+                                <div class="event-body">
+                                    <div class="status-badges">
+                                        <span class="status-badge" 
+                                              th:classappend="${event.status == 'UPCOMING'} ? 'upcoming' : (${event.status == 'ONGOING'} ? 'ongoing' : (${event.status == 'COMPLETED'} ? 'completed' : 'cancelled'))"
+                                              th:text="${event.status}">UPCOMING</span>
+                                        <span class="type-badge" 
+                                              th:classappend="${event.eventType == 'BLOOD_DONATION'} ? 'blood-donation' : (${event.eventType == 'AWARENESS'} ? 'awareness' : (${event.eventType == 'HEALTH_CAMP'} ? 'health-camp' : 'orientation'))"
+                                              th:text="${event.eventType}">EVENT TYPE</span>
+                                        <span class="organizer-badge" 
+                                              th:classappend="${event.organizerType == 'HOSPITAL'} ? 'hospital' : (${event.organizerType == 'ORGANIZATION'} ? 'organization' : 'blood-club')"
+                                              th:text="${event.organizerType}">ORGANIZER</span>
+                                    </div>
+
+                                    <div class="event-description" th:if="${event.description}" th:text="${event.description}">
+                                        Event description goes here...
+                                    </div>
+
+                                    <div class="event-meta">
+                                        <div class="meta-item">
+                                            <i class="fas fa-calendar"></i>
+                                            <span th:text="${#temporals.format(event.startDateTime, 'dd MMM yyyy')}">01 Jan 2024</span>
+                                        </div>
+                                        <div class="meta-item">
+                                            <i class="fas fa-clock"></i>
+                                            <span th:text="${#temporals.format(event.startDateTime, 'HH:mm')}">10:00</span>
+                                        </div>
+                                        <div class="meta-item" th:if="${event.venue}">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span th:text="${event.venue}">Venue</span>
+                                        </div>
+                                        <div class="meta-item" th:if="${event.city}">
+                                            <i class="fas fa-city"></i>
+                                            <span th:text="${event.city}">City</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="event-details">
+                                        <div class="detail-row" th:if="${event.expectedDonors != null}">
+                                            <span class="detail-label">Expected Donors</span>
+                                            <span class="detail-value" th:text="${event.expectedDonors}">50</span>
+                                        </div>
+                                        <div class="detail-row" th:if="${event.contactPerson}">
+                                            <span class="detail-label">Contact Person</span>
+                                            <span class="detail-value" th:text="${event.contactPerson}">Contact</span>
+                                        </div>
+                                        <div class="detail-row" th:if="${event.contactPhone}">
+                                            <span class="detail-label">Phone</span>
+                                            <span class="detail-value" th:text="${event.contactPhone}">+880...</span>
+                                        </div>
+                                        <div class="detail-row" th:if="${event.viewsCount != null}">
+                                            <span class="detail-label">Views</span>
+                                            <span class="detail-value" th:text="${event.viewsCount}">0</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="event-actions">
+                                        <button class="action-btn view" th:onclick="'viewEvent(' + ${event.id} + ')'">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                        <button class="action-btn edit" th:onclick="'editEvent(' + ${event.id} + ')'">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="action-btn feature" th:onclick="'toggleFeature(' + ${event.id} + ',' + ${event.isFeatured} + ')'">
+                                            <i class="fas fa-star"></i> <span th:text="${event.isFeatured} ? 'Unfeature' : 'Feature'">Feature</span>
+                                        </button>
+                                        <button class="action-btn delete" th:onclick="'deleteEvent(' + ${event.id} + ')'">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Events Tab -->
+                    <div class="tab-pane fade" id="upcoming-events" role="tabpanel">
+                        <div th:if="${upcomingEvents.empty}" class="empty-state">
+                            <i class="fas fa-clock"></i>
+                            <h3>No Upcoming Events</h3>
+                            <p>There are no upcoming events scheduled.</p>
+                        </div>
+                        <div th:if="${!upcomingEvents.empty}" class="events-grid">
+                            <div th:each="event : ${upcomingEvents}" 
+                                 th:class="${event.isFeatured} ? 'event-card featured searchable-item' : 'event-card searchable-item'"
+                                 th:data-title="${event.title}"
+                                 th:data-organizer="${event.organizerName}"
+                                 th:data-venue="${event.venue}"
+                                 th:data-location="${event.location}">
+                                
+                                <div class="event-header">
+                                    <span th:if="${event.isFeatured}" class="featured-badge">
+                                        <i class="fas fa-star"></i> FEATURED
+                                    </span>
+                                    <h3 class="event-title" th:text="${event.title}">Event Title</h3>
+                                    <div class="event-organizer">
+                                        <i class="fas fa-user"></i>
+                                        <span th:text="${event.organizerName}">Organizer Name</span>
+                                    </div>
+                                </div>
+
+                                <div class="event-body">
+                                    <div class="status-badges">
+                                        <span class="status-badge upcoming">UPCOMING</span>
+                                        <span class="type-badge" 
+                                              th:classappend="${event.eventType == 'BLOOD_DONATION'} ? 'blood-donation' : (${event.eventType == 'AWARENESS'} ? 'awareness' : (${event.eventType == 'HEALTH_CAMP'} ? 'health-camp' : 'orientation'))"
+                                              th:text="${event.eventType}">EVENT TYPE</span>
+                                        <span class="organizer-badge" 
+                                              th:classappend="${event.organizerType == 'HOSPITAL'} ? 'hospital' : (${event.organizerType == 'ORGANIZATION'} ? 'organization' : 'blood-club')"
+                                              th:text="${event.organizerType}">ORGANIZER</span>
+                                    </div>
+
+                                    <div class="event-description" th:if="${event.description}" th:text="${event.description}">
+                                        Event description goes here...
+                                    </div>
+
+                                    <div class="event-meta">
+                                        <div class="meta-item">
+                                            <i class="fas fa-calendar"></i>
+                                            <span th:text="${#temporals.format(event.startDateTime, 'dd MMM yyyy')}">01 Jan 2024</span>
+                                        </div>
+                                        <div class="meta-item">
+                                            <i class="fas fa-clock"></i>
+                                            <span th:text="${#temporals.format(event.startDateTime, 'HH:mm')}">10:00</span>
+                                        </div>
+                                        <div class="meta-item" th:if="${event.venue}">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span th:text="${event.venue}">Venue</span>
+                                        </div>
+                                        <div class="meta-item" th:if="${event.city}">
+                                            <i class="fas fa-city"></i>
+                                            <span th:text="${event.city}">City</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="event-details">
+                                        <div class="detail-row" th:if="${event.expectedDonors != null}">
+                                            <span class="detail-label">Expected Donors</span>
+                                            <span class="detail-value" th:text="${event.expectedDonors}">50</span>
+                                        </div>
+                                        <div class="detail-row" th:if="${event.contactPerson}">
+                                            <span class="detail-label">Contact Person</span>
+                                            <span class="detail-value" th:text="${event.contactPerson}">Contact</span>
+                                        </div>
+                                        <div class="detail-row" th:if="${event.viewsCount != null}">
+                                            <span class="detail-label">Views</span>
+                                            <span class="detail-value" th:text="${event.viewsCount}">0</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="event-actions">
+                                        <button class="action-btn view" th:onclick="'viewEvent(' + ${event.id} + ')'">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                        <button class="action-btn edit" th:onclick="'editEvent(' + ${event.id} + ')'">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="action-btn feature" th:onclick="'toggleFeature(' + ${event.id} + ',' + ${event.isFeatured} + ')'">
+                                            <i class="fas fa-star"></i> <span th:text="${event.isFeatured} ? 'Unfeature' : 'Feature'">Feature</span>
+                                        </button>
+                                        <button class="action-btn delete" th:onclick="'deleteEvent(' + ${event.id} + ')'">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ongoing Events Tab -->
+                    <div class="tab-pane fade" id="ongoing-events" role="tabpanel">
+                        <div th:if="${ongoingEvents.empty}" class="empty-state">
+                            <i class="fas fa-play-circle"></i>
+                            <h3>No Ongoing Events</h3>
+                            <p>There are no events currently ongoing.</p>
+                        </div>
+                        <div th:if="${!ongoingEvents.empty}" class="events-grid">
+                            <!-- Similar structure as above for ongoing events -->
+                            <div th:each="event : ${ongoingEvents}" class="event-card searchable-item"
+                                 th:data-title="${event.title}"
+                                 th:data-organizer="${event.organizerName}">
+                                <!-- Event card content similar to All Events -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Completed Events Tab -->
+                    <div class="tab-pane fade" id="completed-events" role="tabpanel">
+                        <div th:if="${completedEvents.empty}" class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>No Completed Events</h3>
+                            <p>There are no completed events yet.</p>
+                        </div>
+                        <div th:if="${!completedEvents.empty}" class="events-grid">
+                            <!-- Similar structure for completed events -->
+                            <div th:each="event : ${completedEvents}" class="event-card searchable-item"
+                                 th:data-title="${event.title}"
+                                 th:data-organizer="${event.organizerName}">
+                                <!-- Event card content -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.searchable-item');
+            
+            items.forEach(item => {
+                const title = (item.dataset.title || '').toLowerCase();
+                const organizer = (item.dataset.organizer || '').toLowerCase();
+                const venue = (item.dataset.venue || '').toLowerCase();
+                const location = (item.dataset.location || '').toLowerCase();
+                
+                const matches = title.includes(searchTerm) || 
+                               organizer.includes(searchTerm) || 
+                               venue.includes(searchTerm) || 
+                               location.includes(searchTerm);
+                
+                item.style.display = matches ? 'block' : 'none';
+            });
+        });
+
+        // Event actions
+        function viewEvent(id) {
+            alert('View event details functionality to be implemented. Event ID: ' + id);
+        }
+
+        function editEvent(id) {
+            alert('Edit event functionality to be implemented. Event ID: ' + id);
+        }
+
+        function toggleFeature(id, isFeatured) {
+            const action = isFeatured ? 'unfeature' : 'feature';
+            if (confirm('Are you sure you want to ' + action + ' this event?')) {
+                alert('Toggle feature functionality to be implemented. Event ID: ' + id);
+            }
+        }
+
+        function deleteEvent(id) {
+            if (confirm('Are you sure you want to delete this event?')) {
+                alert('Delete event functionality to be implemented. Event ID: ' + id);
+            }
+        }
+
+        console.log('Events Management page loaded successfully');
+    </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!--  Fragment -->
+    <div th:fragment="hospital_sidebar" class="left-sidebar">
+        <div class="hospital-profile">
+            <div class="hospital-profile-img">
+                <i class="fas fa-hospital"></i>
+            </div>
+            <div class="hospital-name" th:text="${session.user?.name ?: 'Hospital Name'}">Hospital Name</div>
+            <div class="hospital-type">হাসপাতাল</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="/hospital/dashboard" th:classappend="${currentPage == 'dashboard' ? 'active' : ''}">
+                <i class="material-icons">dashboard</i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/hospital/newsfeed" th:classappend="${currentPage == 'newsfeed' ? 'active' : ''}">
+                <i class="material-icons">feed</i>
+                <span>Newsfeed</span>
+            </a>
+            <a href="/hospital/profile" th:classappend="${currentPage == 'profile' ? 'active' : ''}">
+                <i class="material-icons">person</i>
+                <span>Profile</span>
+            </a>
+            <a href="/hospital/connected" th:classappend="${currentPage == 'connected' ? 'active' : ''}">
+                <i class="material-icons">people</i>
+                <span>Connected</span>
+            </a>
+            <a href="/hospital/messenger" th:classappend="${currentPage == 'messenger' ? 'active' : ''}">
+                <i class="material-icons">chat</i>
+                <span>Messenger</span>
+            </a>
+            <a href="/hospital/find-blood" th:classappend="${currentPage == 'find-blood' ? 'active' : ''}">
+                <i class="material-icons">bloodtype</i>
+                <span>Find Blood</span>
+            </a>
+            <a href="/hospital/blood-requests" th:classappend="${currentPage == 'blood-requests' ? 'active' : ''}">
+                <i class="material-icons">volunteer_activism</i>
+                <span>Blood Request</span>
+            </a>
+            <a href="/hospital/make-blood-request" th:classappend="${currentPage == 'make-blood-request' ? 'active' : ''}">
+                <i class="material-icons">add_circle</i>
+                <span>Make a Blood Request</span>
+            </a>
+            <a href="/hospital/donor-registration" th:classappend="${currentPage == 'donor-registration' ? 'active' : ''}">
+                <i class="material-icons">person_add</i>
+                <span>Donor Registration</span>
+            </a>
+            <a href="/hospital/donor-leaderboard" th:classappend="${currentPage == 'donor-leaderboard' ? 'active' : ''}">
+                <i class="material-icons">emoji_events</i>
+                <span>Donor Leaderboard</span>
+            </a>
+            <a href="/hospital/donation-history" th:classappend="${currentPage == 'donation-history' ? 'active' : ''}">
+                <i class="material-icons">history</i>
+                <span>Donation History</span>
+            </a>
+            <a href="/hospital/create-campaign" th:classappend="${currentPage == 'create-campaign' ? 'active' : ''}">
+                <i class="material-icons">campaign</i>
+                <span>Campaign Management</span>
+            </a>
+            <a href="/hospital/total-events" th:classappend="${currentPage == 'total-events' ? 'active' : ''}">
+                <i class="material-icons">event</i>
+                <span>Total Event</span>
+            </a>
+            <a href="/hospital/inventory" th:classappend="${currentPage == 'inventory' ? 'active' : ''}">
+                <i class="material-icons">inventory_2</i>
+                <span>Blood Inventory</span>
+            </a>
+            <a href="/hospital/ai-assistance" th:classappend="${currentPage == 'ai-assistance' ? 'active' : ''}">
+                <i class="material-icons">smart_toy</i>
+                <span>AI Assistance</span>
+            </a>
+            <a href="/hospital/notifications" th:classappend="${currentPage == 'notifications' ? 'active' : ''}">
+                <i class="material-icons">notifications</i>
+                <span>Notification</span>
+            </a>
+        </div>
+    </div>
+
+    <style>
+        .left-sidebar {
+            background: linear-gradient(to bottom, #ffffff 0%, #f8fafc 100%);
+            padding: 0;
+            height: 100%;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+            position: relative;
+            top: 0;
+            border-radius: 0;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .hospital-profile {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-bottom: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hospital-profile::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            animation: pulse-bg 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-bg {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .hospital-profile-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: white;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #dc2626;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+            border: 4px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .hospital-profile-img:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 15px 40px rgba(220, 38, 38, 0.4);
+        }
+
+        .hospital-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hospital-type {
+            color: rgba(255,255,255,0.95);
+            font-size: 13px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 14px;
+            border-radius: 20px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .sidebar-menu {
+            margin-top: 0;
+            padding: 15px 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            margin: 4px 12px;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            font-size: 14.5px;
+        }
+        
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 5px;
+            background: linear-gradient(to bottom, #dc2626, #991b1b);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .sidebar-menu a::after {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%) scale(0);
+            width: 8px;
+            height: 8px;
+            background: #dc2626;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
+            color: #dc2626;
+            transform: translateX(8px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.2);
+        }
+        
+        .sidebar-menu a:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .sidebar-menu a:hover::after {
+            transform: translateY(-50%) scale(1);
+        }
+        
+        .sidebar-menu a.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+            transform: translateX(8px);
+        }
+        
+        .sidebar-menu a.active::before {
+            transform: scaleY(1);
+            background: white;
+            width: 6px;
+        }
+        
+        .sidebar-menu a.active::after {
+            background: white;
+            transform: translateY(-50%) scale(1.2);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        
+        .sidebar-menu a.active i {
+            animation: icon-bounce 0.6s ease;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+        
+        @keyframes icon-bounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.15) rotate(-5deg); }
+            75% { transform: scale(1.15) rotate(5deg); }
+        }
+
+        .sidebar-menu i {
+            font-size: 1.4rem;
+            width: 28px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-menu a:hover i {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .sidebar-menu span {
+            flex: 1;
+            letter-spacing: 0.2px;
+        }
+        
+        /* Divider between sections */
+        .sidebar-menu a:nth-child(6)::after,
+        .sidebar-menu a:nth-child(10)::after,
+        .sidebar-menu a:nth-child(13)::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+        }
+        
+        /* Scrollbar styling */
+        .left-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .left-sidebar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .left-sidebar::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #cbd5e1, #94a3b8);
+            border-radius: 10px;
+        }
+        
+        .left-sidebar::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, #94a3b8, #64748b);
+        }
+    </style>
+</body>
+</html>

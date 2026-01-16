@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Admin Header Fragment -->
+    <header th:fragment="admin_header" class="admin-header">
+        <div class="admin-header-left">
+            <div class="mobile-menu-toggle" onclick="toggleMobileSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="admin-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="admin-title">
+                <h1>LifeSaverBD Admin</h1>
+                <p>Administrative Control Panel</p>
+            </div>
+        </div>
+
+        <div class="admin-header-center">
+            <div class="admin-search">
+                <input type="text" placeholder="Search users, posts, reports...">
+                <i class="fas fa-search admin-search-icon"></i>
+            </div>
+        </div>
+
+        <div class="admin-header-right">
+            <div class="admin-header-icon">
+                <i class="fas fa-bell"></i>
+                <span class="admin-notification-badge">5</span>
+            </div>
+            <div class="admin-header-icon">
+                <i class="fas fa-envelope"></i>
+                <span class="admin-notification-badge">12</span>
+            </div>
+            <div class="admin-header-icon">
+                <i class="fas fa-cog"></i>
+            </div>
+            <div class="admin-profile-menu">
+                <div class="admin-profile-avatar">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="admin-profile-info">
+                    <p class="admin-profile-name" th:text="${adminName ?: 'LifeSaverBD'}">LifeSaverBD</p>
+                    <p class="admin-profile-role">LifeSaverBD Admin</p>
+                </div>
+                <i class="fas fa-chevron-down" style="color: white; font-size: 12px;"></i>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        function toggleMobileSidebar() {
+            const sidebar = document.querySelector('.admin-sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf?.token}" th:if="${_csrf}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" th:if="${_csrf}"/>
+    <title>Find Blood - Life Saver BD</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&libraries=places,geometry"></script>
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            padding-top: 70px;
+        }
+        
+        .gradient-red {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        
+        .gradient-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .blood-badge {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.125rem;
+        }
+        
+        .availability-online {
+            color: #059669;
+            background: #d1fae5;
+        }
+        
+        .availability-busy {
+            color: #d97706;
+            background: #fef3c7;
+        }
+        
+        .availability-offline {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+        
+        #map {
+            height: 500px;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .donor-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            border-left: 4px solid #dc2626;
+            height: fit-content;
+        }
+        
+        .donor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px rgba(220, 38, 38, 0.15);
+            border-left-width: 6px;
+        }
+        
+        .match-rank {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .perfect-match {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+        
+        .excellent-match {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+            color: white;
+        }
+        
+        .good-match {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+        
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .filter-chip:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        .filter-chip.active {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        
+        .view-toggle {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+        
+        .view-toggle.active {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .message-btn {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .message-btn:active {
+            transform: translateY(0);
+        }
+        
+        .message-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .message-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .location-search {
+            position: relative;
+        }
+        
+        .location-search input {
+            width: 100%;
+            padding: 14px 48px 14px 48px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .location-search input:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        
+        .location-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #dc2626;
+        }
+        
+        .current-location-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .current-location-btn:hover {
+            background: #dc2626;
+            color: white;
+        }
+        
+        /* Donor Modal Styles */
+        .donor-modal-container {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .contact-info-card {
+            transition: all 0.3s ease;
+        }
+        
+        .contact-info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-action-btn {
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
+            
+            main {
+                padding: 1rem !important;
+            }
+            
+            .donor-card {
+                padding: 12px;
+                border-left-width: 3px;
+                border-radius: 12px;
+            }
+            
+            .donor-card:hover {
+                transform: translateY(-2px);
+                border-left-width: 4px;
+            }
+            
+            /* Mobile Card Layout - Compact & Beautiful */
+            .donor-card .flex.items-start.gap-4 {
+                gap: 0.75rem;
+            }
+            
+            .donor-card img {
+                width: 60px !important;
+                height: 60px !important;
+                border-width: 3px !important;
+            }
+            
+            .donor-card h3 {
+                font-size: 0.95rem;
+                line-height: 1.3;
+            }
+            
+            .donor-card .grid.grid-cols-2 {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            
+            .donor-card .grid .flex.items-center {
+                background: #f9fafb;
+                padding: 0.5rem;
+                border-radius: 0.5rem;
+            }
+            
+            .donor-card .grid .w-8.h-8 {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            
+            .donor-card .grid p {
+                font-size: 0.75rem;
+            }
+            
+            .donor-card .grid .font-semibold {
+                font-size: 0.8rem;
+            }
+            
+            .blood-badge {
+                font-size: 0.8rem !important;
+                padding: 0.3rem 0.6rem !important;
+            }
+            
+            .filter-chip {
+                padding: 0.4rem 0.8rem;
+                font-size: 12px;
+            }
+            
+            .match-rank {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.6rem;
+                top: 0.5rem;
+                right: 0.5rem;
+            }
+            
+            .message-btn {
+                padding: 0.6rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .message-btn .material-icons {
+                font-size: 16px;
+            }
+            
+            /* AI Score Section Mobile */
+            .donor-card .bg-gradient-to-r {
+                padding: 0.6rem !important;
+            }
+            
+            .donor-card .bg-gradient-to-r p {
+                font-size: 0.65rem !important;
+            }
+            
+            .donor-card .bg-gradient-to-r .text-sm {
+                font-size: 0.75rem !important;
+            }
+            
+            .donor-card .bg-gradient-to-r .text-lg {
+                font-size: 1rem !important;
+            }
+            
+            /* Buttons Mobile */
+            .donor-card .grid.grid-cols-2.gap-3 {
+                gap: 0.5rem;
+            }
+            
+            .donor-card button {
+                padding: 0.6rem 0.5rem !important;
+                font-size: 0.8rem !important;
+            }
+            
+            .donor-card button .material-icons {
+                font-size: 16px !important;
+            }
+            
+            .donor-card button span:not(.material-icons) {
+                font-size: 0.75rem;
+            }
+            
+            /* View Details Link Mobile */
+            .donor-card .text-center.mt-3 {
+                margin-top: 0.5rem;
+                padding-top: 0.5rem;
+            }
+            
+            .donor-card .text-center span {
+                font-size: 0.7rem !important;
+            }
+            
+            #map {
+                height: 350px;
+            }
+            
+            .location-search input {
+                padding: 12px 42px 12px 42px;
+                font-size: 14px;
+            }
+            
+            .current-location-btn {
+                padding: 6px;
+                right: 6px;
+            }
+            
+            .current-location-btn .material-icons {
+                font-size: 16px;
+            }
+            
+            /* Mobile: Stack grid to single column */
+            #listView {
+                grid-template-columns: 1fr !important;
+                gap: 1rem;
+            }
+            
+            /* Hero section mobile */
+            .gradient-red h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            .gradient-red p {
+                font-size: 0.8rem !important;
+            }
+            
+            .gradient-red .material-icons {
+                font-size: 40px !important;
+            }
+            
+            /* Modal Tablet Optimizations */
+            .donor-modal-container {
+                max-height: 92vh !important;
+            }
+            
+            #donorModal .gradient-red {
+                padding: 1rem !important;
+            }
+            
+            .contact-info-card {
+                padding: 0.65rem !important;
+            }
+            
+            .contact-info-card .w-10 {
+                width: 36px !important;
+                height: 36px !important;
+            }
+            
+            .stat-card {
+                padding: 0.65rem !important;
+            }
+            
+            .stat-card .w-10 {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            
+            .donation-history-card h3 {
+                font-size: 0.9rem !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            main {
+                padding: 0.75rem !important;
+            }
+            
+            .donor-card {
+                padding: 10px;
+                border-left-width: 3px;
+            }
+            
+            .donor-card h3 {
+                font-size: 0.9rem;
+            }
+            
+            .donor-card img {
+                width: 55px !important;
+                height: 55px !important;
+            }
+            
+            .blood-badge {
+                font-size: 0.75rem !important;
+                padding: 0.25rem 0.5rem !important;
+            }
+            
+            .filter-chip {
+                padding: 0.3rem 0.7rem;
+                font-size: 11px;
+            }
+            
+            #map {
+                height: 300px;
+            }
+            
+            .message-btn {
+                padding: 0.5rem 0.6rem !important;
+                font-size: 0.75rem !important;
+            }
+            
+            .message-btn .material-icons {
+                font-size: 14px !important;
+            }
+            
+            /* Keep text visible but smaller */
+            .donor-card button span:not(.material-icons) {
+                display: inline;
+                font-size: 0.7rem;
+            }
+            
+            /* Compact info grid */
+            .donor-card .grid .flex.items-center {
+                padding: 0.4rem;
+            }
+            
+            .donor-card .grid .w-8.h-8 {
+                width: 28px !important;
+                height: 28px !important;
+            }
+            
+            .donor-card .grid .material-icons {
+                font-size: 16px !important;
+            }
+            
+            /* Availability badge smaller */
+            .donor-card .text-xs.px-2 {
+                padding: 0.15rem 0.4rem !important;
+                font-size: 0.65rem !important;
+            }
+            
+            /* AI Score very compact */
+            .donor-card .bg-gradient-to-r {
+                padding: 0.5rem !important;
+            }
+            
+            .donor-card .bg-gradient-to-r .h-2\.5 {
+                height: 6px !important;
+            }
+            
+            /* Hero smaller */
+            .gradient-red h1 {
+                font-size: 1.25rem !important;
+            }
+            
+            .gradient-red .material-icons {
+                font-size: 36px !important;
+            }
+            
+            #listView {
+                gap: 0.75rem;
+            }
+            
+            /* Modal Mobile Optimizations - Very Small */
+            .donor-modal-container {
+                border-radius: 1.5rem 1.5rem 0 0 !important;
+                max-height: 95vh !important;
+            }
+            
+            #donorModal .gradient-red {
+                padding: 0.85rem !important;
+            }
+            
+            #modalPhoto {
+                width: 80px !important;
+                height: 80px !important;
+            }
+            
+            #modalName {
+                font-size: 1.1rem !important;
+            }
+            
+            #modalBloodGroup {
+                font-size: 0.85rem !important;
+                padding: 0.35rem 0.7rem !important;
+            }
+            
+            #modalAvailability {
+                font-size: 0.65rem !important;
+                padding: 0.25rem 0.5rem !important;
+            }
+            
+            .contact-info-card {
+                padding: 0.6rem !important;
+            }
+            
+            .contact-info-card .w-10 {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            
+            .contact-info-card .material-icons {
+                font-size: 16px !important;
+            }
+            
+            .contact-info-card p:first-of-type {
+                font-size: 0.65rem !important;
+            }
+            
+            .contact-info-card p:last-of-type {
+                font-size: 0.75rem !important;
+            }
+            
+            .donation-history-card {
+                padding: 0.85rem !important;
+            }
+            
+            .donation-history-card h3 {
+                font-size: 0.85rem !important;
+                margin-bottom: 0.6rem !important;
+            }
+            
+            .donation-history-card .w-8 {
+                width: 28px !important;
+                height: 28px !important;
+            }
+            
+            .stat-card {
+                padding: 0.6rem !important;
+            }
+            
+            .stat-card .w-10 {
+                width: 28px !important;
+                height: 28px !important;
+            }
+            
+            .stat-card .material-icons {
+                font-size: 16px !important;
+            }
+            
+            .stat-card p:first-of-type {
+                font-size: 1.5rem !important;
+            }
+            
+            .stat-card p:last-of-type {
+                font-size: 0.65rem !important;
+                line-height: 1.2 !important;
+            }
+            
+            .modal-action-btn {
+                padding: 0.7rem !important;
+                font-size: 0.8rem !important;
+            }
+            
+            .modal-action-btn .material-icons {
+                font-size: 18px !important;
+            }
+            
+            /* Hide "Send" and "Now" text on very small screens */
+            .modal-action-btn .xs\:inline {
+                display: none !important;
+            }
+            
+            .modal-action-btn .xs\:hidden {
+                display: inline !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Header -->
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <!-- Left Sidebar -->
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div style="min-height: 100vh;">
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8">
+            <!-- Hero Section -->
+            <div class="gradient-red rounded-2xl p-6 md:p-8 mb-6 md:mb-8 text-white shadow-xl">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="w-full md:w-auto">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-icons" style="font-size: 48px; md:font-size: 56px;">bloodtype</span>
+                            <div>
+                                <h1 class="text-2xl md:text-4xl font-bold">Find Blood Donors</h1>
+                                <p class="text-red-100 mt-1 md:mt-2 text-sm md:text-base">AI-powered matching to find donors near you</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 md:gap-4 mt-4 md:mt-6">
+                            <div class="bg-white/20 backdrop-blur-sm rounded-lg px-4 md:px-6 py-2 md:py-3 flex items-center gap-2">
+                                <span class="material-icons text-white" style="font-size: 20px;">people</span>
+                                <span class="font-semibold" id="totalDonorsCount">Loading...</span>
+                                <span class="text-red-100 text-sm md:text-base">Active Donors</span>
+                            </div>
+                            <div class="bg-white/20 backdrop-blur-sm rounded-lg px-4 md:px-6 py-2 md:py-3 flex items-center gap-2">
+                                <span class="material-icons text-white" style="font-size: 20px;">location_on</span>
+                                <span class="font-semibold" id="nearbyCount">0</span>
+                                <span class="text-red-100 text-sm md:text-base">Nearby</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hidden md:block">
+                        <span class="material-icons" style="font-size: 120px; opacity: 0.2;">emergency</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search Filters -->
+            <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 mb-6 md:mb-8">
+                <div class="flex items-center gap-2 mb-4 md:mb-6">
+                    <span class="material-icons text-red-600" style="font-size: 24px; md:font-size: 28px;">tune</span>
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800">Search Filters</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Blood Group -->
+                    <div>
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <span class="material-icons text-red-600" style="font-size: 20px;">water_drop</span>
+                            Blood Group
+                        </label>
+                        <select id="bloodGroupFilter" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-red-500 focus:outline-none">
+                            <option value="">All Blood Groups</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Location Input with Beautiful UI -->
+                    <div>
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <span class="material-icons text-red-600" style="font-size: 20px;">location_city</span>
+                            Your Location
+                        </label>
+                        <div class="location-search">
+                            <span class="material-icons location-icon">location_on</span>
+                            <input type="text" id="locationInput" placeholder="e.g., Dhaka, Chittagong, Sylhet" 
+                                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-red-500 focus:outline-none">
+                            <button type="button" onclick="detectLocationInline()" class="current-location-btn" title="Use my current location">
+                                <span class="material-icons" style="font-size: 18px;">my_location</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Distance Range -->
+                    <div>
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <span class="material-icons text-red-600" style="font-size: 20px;">social_distance</span>
+                            Max Distance (km)
+                        </label>
+                        <input type="number" id="distanceFilter" placeholder="e.g., 10" min="1" max="100" 
+                               class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-red-500 focus:outline-none">
+                    </div>
+                    
+                    <!-- Availability -->
+                    <div>
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <span class="material-icons text-red-600" style="font-size: 20px;">schedule</span>
+                            Availability
+                        </label>
+                        <select id="availabilityFilter" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-red-500 focus:outline-none">
+                            <option value="">Any Time</option>
+                            <option value="currently_available">Available Now</option>
+                            <option value="within_24h">Within 24 Hours</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-3 md:gap-4 mt-4 md:mt-6">
+                    <!-- Exclude Recent Donors -->
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="excludeRecentDonors" class="w-4 h-4 md:w-5 md:h-5 text-red-600 rounded focus:ring-red-500">
+                        <span class="text-xs md:text-sm text-gray-700">Exclude recent donors (3 months)</span>
+                    </label>
+                    
+                    <!-- AI Mode -->
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="aiSuggestionMode" checked class="w-4 h-4 md:w-5 md:h-5 text-red-600 rounded focus:ring-red-500">
+                        <span class="text-xs md:text-sm font-semibold text-gray-700 flex items-center gap-1">
+                            <span class="material-icons text-red-600" style="font-size: 16px; md:font-size: 18px;">psychology</span>
+                            AI Smart Matching
+                        </span>
+                    </label>
+                    
+                    <!-- Emergency Mode -->
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="emergencyMode" class="w-4 h-4 md:w-5 md:h-5 text-red-600 rounded focus:ring-red-500">
+                        <span class="text-xs md:text-sm font-semibold text-red-600 flex items-center gap-1">
+                            <span class="material-icons" style="font-size: 16px; md:font-size: 18px;">emergency</span>
+                            Emergency Mode
+                        </span>
+                    </label>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3 md:gap-4 mt-4 md:mt-6">
+                    <button onclick="searchDonors()" class="gradient-red text-white px-6 md:px-8 py-2.5 md:py-3 rounded-lg font-semibold flex items-center justify-center gap-2 hover:shadow-lg transition-all">
+                        <span class="material-icons" style="font-size: 20px;">search</span>
+                        Search Donors
+                    </button>
+                    <button onclick="resetFilters()" class="border-2 border-gray-300 text-gray-700 px-6 md:px-8 py-2.5 md:py-3 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-gray-50 transition-all">
+                        <span class="material-icons" style="font-size: 20px;">restart_alt</span>
+                        Reset Filters
+                    </button>
+                </div>
+                <p class="text-xs md:text-sm text-gray-500 mt-2 flex items-center gap-1">
+                    <span class="material-icons text-blue-600" style="font-size: 14px; md:font-size: 16px;">info</span>
+                    Use the location button <span class="material-icons text-red-600" style="font-size: 14px; md:font-size: 16px;">my_location</span> above to auto-detect your GPS coordinates
+                </p>
+            </div>
+            
+            <!-- View Toggle -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-2">
+                    <span class="material-icons text-gray-600">visibility</span>
+                    <span class="font-semibold text-gray-700">View Mode:</span>
+                </div>
+                <div class="flex gap-2 bg-white rounded-lg shadow p-1">
+                    <button onclick="switchView('list')" id="listViewBtn" class="view-toggle active rounded-lg flex items-center gap-2">
+                        <span class="material-icons" style="font-size: 20px;">view_list</span>
+                        List View
+                    </button>
+                    <button onclick="switchView('map')" id="mapViewBtn" class="view-toggle rounded-lg flex items-center gap-2">
+                        <span class="material-icons" style="font-size: 20px;">map</span>
+                        Map View
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div id="resultsSection" class="hidden">
+                <div class="bg-white rounded-lg shadow p-4 mb-6">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <span class="material-icons text-green-600" style="font-size: 28px;">check_circle</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">
+                                    Found <span id="resultsCount" class="text-red-600">0</span> Donors
+                                </h3>
+                                <p class="text-sm text-gray-600" id="searchSummary">Loading results...</p>
+                            </div>
+                        </div>
+                        <div id="aiModeIndicator" class="hidden">
+                            <span class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-2">
+                                <span class="material-icons" style="font-size: 18px;">auto_awesome</span>
+                                AI Ranked
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- List View -->
+                <div id="listView" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Donor cards will be inserted here -->
+                </div>
+                
+                <!-- Map View -->
+                <div id="mapView" class="hidden">
+                    <div id="map"></div>
+                    <div id="mapSidebar" class="mt-6 bg-white rounded-lg shadow-lg p-4 max-h-96 overflow-y-auto">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <span class="material-icons text-red-600">location_on</span>
+                            Donors on Map
+                        </h3>
+                        <div id="mapDonorsList">
+                            <!-- Donor list for map view -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-20">
+                <span class="material-icons text-gray-300" style="font-size: 120px;">search</span>
+                <h3 class="text-2xl font-bold text-gray-600 mt-4">Search for Blood Donors</h3>
+                <p class="text-gray-500 mt-2">Use the filters above to find donors matching your requirements</p>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Donor Detail Modal -->
+    <div id="donorModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-0 md:p-4">
+        <div class="donor-modal-container bg-white rounded-t-3xl md:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[95vh] md:max-h-[90vh] overflow-y-auto">
+            <!-- Header with Red Gradient -->
+            <div class="gradient-red p-4 md:p-6 text-white relative">
+                <button onclick="closeModal()" class="absolute top-3 right-3 md:top-4 md:right-4 text-white hover:bg-white/20 rounded-full p-2 transition-all z-10">
+                    <span class="material-icons text-2xl md:text-3xl">close</span>
+                </button>
+                
+                <div class="flex flex-col items-center text-center pt-2">
+                    <!-- Profile Photo with Availability Indicator -->
+                    <div class="relative mb-3">
+                        <img id="modalPhoto" src="/uploads/profiles/default-avatar.png" alt="Donor" 
+                             class="w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white object-cover shadow-lg">
+                        <div class="absolute bottom-1 right-1 w-6 h-6 bg-green-500 rounded-full border-3 border-white pulse-dot"></div>
+                    </div>
+                    
+                    <!-- Donor Name & Blood Group -->
+                    <h2 id="modalName" class="text-xl md:text-2xl font-bold mb-2">Donor Name</h2>
+                    <div class="flex items-center justify-center gap-2 flex-wrap">
+                        <span id="modalBloodGroup" class="blood-badge text-base md:text-lg px-4 py-1">A+</span>
+                        <span id="modalVerified" class="hidden bg-green-500 px-3 py-1 rounded-full text-xs flex items-center gap-1 shadow-md">
+                            <span class="material-icons" style="font-size: 14px;">verified</span>
+                            Verified
+                        </span>
+                        <span id="modalAvailability" class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold">
+                            Available to Donate
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 md:p-6">
+                <!-- Contact Info Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                    <div class="contact-info-card bg-gradient-to-br from-red-50 to-red-100 p-3 rounded-xl flex items-center gap-3 border border-red-200">
+                        <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center shadow-md">
+                            <span class="material-icons text-white text-xl">phone</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-red-700 font-semibold mb-0.5">Phone</p>
+                            <p id="modalPhone" class="font-bold text-gray-900 text-sm truncate">+880123456789</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-card bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded-xl flex items-center gap-3 border border-blue-200">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                            <span class="material-icons text-white text-xl">email</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-blue-700 font-semibold mb-0.5">Email</p>
+                            <p id="modalEmail" class="font-bold text-gray-900 text-xs truncate">donor@example.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-card bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-xl flex items-center gap-3 border border-green-200">
+                        <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center shadow-md">
+                            <span class="material-icons text-white text-xl">location_on</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-green-700 font-semibold mb-0.5">Location</p>
+                            <p id="modalLocation" class="font-bold text-gray-900 text-sm truncate">Dhaka</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-info-card bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-xl flex items-center gap-3 border border-purple-200">
+                        <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center shadow-md">
+                            <span class="material-icons text-white text-xl">near_me</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-purple-700 font-semibold mb-0.5">Distance</p>
+                            <p id="modalDistance" class="font-bold text-gray-900 text-sm truncate">2.5 km away</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Donation History -->
+                <div class="donation-history-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 mb-5 border border-gray-200">
+                    <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2 text-base">
+                        <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                            <span class="material-icons text-white text-lg">history</span>
+                        </div>
+                        Donation History
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="stat-card bg-white rounded-lg p-3 text-center shadow-sm border border-gray-200">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                <span class="material-icons text-red-600 text-xl">favorite</span>
+                            </div>
+                            <p id="modalDonationCount" class="text-2xl md:text-3xl font-bold text-red-600 mb-1">1</p>
+                            <p class="text-xs text-gray-600 font-semibold">Total<br/>Donations</p>
+                        </div>
+                        <div class="stat-card bg-white rounded-lg p-3 text-center shadow-sm border border-gray-200">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                <span class="material-icons text-green-600 text-xl">health_and_safety</span>
+                            </div>
+                            <p id="modalLivesSaved" class="text-2xl md:text-3xl font-bold text-green-600 mb-1">3</p>
+                            <p class="text-xs text-gray-600 font-semibold">Lives<br/>Saved</p>
+                        </div>
+                        <div class="stat-card bg-white rounded-lg p-3 text-center shadow-sm border border-gray-200">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                                <span class="material-icons text-blue-600 text-xl">speed</span>
+                            </div>
+                            <p id="modalResponseRate" class="text-2xl md:text-3xl font-bold text-blue-600 mb-1">100%</p>
+                            <p class="text-xs text-gray-600 font-semibold">Response<br/>Rate</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="flex gap-2 md:gap-3">
+                    <button onclick="openMessengerModal()" class="modal-action-btn flex-1 gradient-red text-white py-3 md:py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:shadow-lg transition-all active:scale-95">
+                        <span class="material-icons text-xl">chat_bubble</span>
+                        <span class="hidden xs:inline">Send Message</span>
+                        <span class="xs:hidden">Message</span>
+                    </button>
+                    <button onclick="callDonor()" class="modal-action-btn flex-1 bg-gradient-to-r from-green-600 to-green-700 text-white py-3 md:py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:shadow-lg transition-all active:scale-95">
+                        <span class="material-icons text-xl">call</span>
+                        <span class="hidden xs:inline">Call Now</span>
+                        <span class="xs:hidden">Call</span>
+                    </button>
+                    <button onclick="saveDonor()" class="modal-action-btn bg-gradient-to-br from-gray-200 to-gray-300 text-gray-700 py-3 md:py-3.5 px-4 md:px-6 rounded-xl font-bold flex items-center justify-center hover:from-gray-300 hover:to-gray-400 transition-all active:scale-95 shadow-sm">
+                        <span class="material-icons text-xl">favorite_border</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let userLatitude = null;
+        let userLongitude = null;
+        let map = null;
+        let markers = [];
+        let currentDonors = [];
+        let selectedDonor = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Don't auto-detect on load to avoid permission popup
+            // User can click "Auto-Detect GPS" button when ready
+            
+            // Load initial donor count
+            loadDonorCount();
+        });
+        
+        // Load initial donor count
+        async function loadDonorCount() {
+            try {
+                const response = await fetch('/user/api/find-blood/search?');
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('totalDonorsCount').textContent = data.total || 0;
+                }
+            } catch (error) {
+                console.error('Error loading donor count:', error);
+                document.getElementById('totalDonorsCount').textContent = '0';
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-4 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-600' : 'bg-red-600'
+            } text-white font-semibold`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+        
+        // Search donors
+        async function searchDonors() {
+            const bloodGroup = document.getElementById('bloodGroupFilter').value;
+            const maxDistance = document.getElementById('distanceFilter').value;
+            const availability = document.getElementById('availabilityFilter').value;
+            const excludeRecentDonors = document.getElementById('excludeRecentDonors').checked;
+            const aiSuggestionMode = document.getElementById('aiSuggestionMode').checked;
+            const isUrgent = document.getElementById('emergencyMode').checked;
+            
+            let url = '/user/api/find-blood/search?';
+            if (bloodGroup) url += `bloodGroup=${bloodGroup}&`;
+            if (userLatitude) url += `latitude=${userLatitude}&`;
+            if (userLongitude) url += `longitude=${userLongitude}&`;
+            if (maxDistance) url += `maxDistance=${maxDistance}&`;
+            if (availability) url += `availability=${availability}&`;
+            if (excludeRecentDonors) url += `excludeRecentDonors=true&`;
+            if (aiSuggestionMode) url += `aiSuggestionMode=true&`;
+            if (isUrgent) url += `isUrgent=true&`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentDonors = data.donors;
+                    displayResults(data.donors, aiSuggestionMode);
+                    
+                    document.getElementById('resultsCount').textContent = data.total;
+                    document.getElementById('totalDonorsCount').textContent = data.total;
+                    document.getElementById('nearbyCount').textContent = data.donors.filter(d => d.distance && d.distance < 10).length;
+                    
+                    if (aiSuggestionMode) {
+                        document.getElementById('aiModeIndicator').classList.remove('hidden');
+                    } else {
+                        document.getElementById('aiModeIndicator').classList.add('hidden');
+                    }
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                alert('Failed to search donors. Please try again.');
+            }
+        }
+        
+        // Display results
+        function displayResults(donors, aiMode) {
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('resultsSection').classList.remove('hidden');
+            
+            const listView = document.getElementById('listView');
+            listView.innerHTML = '';
+            
+            if (donors.length === 0) {
+                listView.innerHTML = `
+                    <div class="col-span-2 text-center py-20">
+                        <span class="material-icons text-gray-300" style="font-size: 80px;">search_off</span>
+                        <h3 class="text-xl font-bold text-gray-600 mt-4">No Donors Found</h3>
+                        <p class="text-gray-500 mt-2">Try adjusting your filters</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            donors.forEach(donor => {
+                const card = createDonorCard(donor, aiMode);
+                listView.appendChild(card);
+            });
+        }
+        
+        // Create donor card
+        function createDonorCard(donor, aiMode) {
+            const div = document.createElement('div');
+            div.className = 'donor-card bg-white rounded-xl shadow-lg hover:shadow-2xl p-5 relative transition-all duration-300';
+            div.onclick = () => showDonorDetails(donor.id);
+            
+            let matchRankHTML = '';
+            if (aiMode && donor.matchRank) {
+                const rankClass = donor.matchRank.toLowerCase().replace(' ', '-');
+                matchRankHTML = `<div class="match-rank ${rankClass}">${donor.matchRank}</div>`;
+            }
+            
+            const availabilityClass = donor.availabilityStatus === 'available' ? 'availability-online' : 
+                                     donor.availabilityStatus === 'unavailable' ? 'availability-offline' : 'availability-busy';
+            
+            const availabilityText = donor.availabilityStatus === 'available' ? 'Available Now' : 
+                                    donor.availabilityStatus === 'unavailable' ? 'Not Available' : 'Busy';
+            
+            div.innerHTML = `
+                ${matchRankHTML}
+                
+                <!-- Card Header with Avatar & Basic Info -->
+                <div class="flex items-start gap-4 mb-4">
+                    <div class="relative">
+                        <img src="${donor.photoUrl || '/uploads/profiles/default-avatar.png'}" 
+                             alt="${donor.name}" 
+                             class="w-20 h-20 rounded-full object-cover border-4 border-red-100 shadow-md">
+                        <div class="absolute -bottom-1 -right-1 bg-white rounded-full p-1 shadow">
+                            <span class="pulse-dot ${availabilityClass}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-lg font-bold text-gray-800 truncate">${donor.name}</h3>
+                                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                    <span class="blood-badge text-sm">${donor.bloodGroup}</span>
+                                    ${donor.verified ? '<span class="material-icons text-green-600" style="font-size: 18px;" title="Verified Donor">verified</span>' : ''}
+                                    <span class="text-xs px-2 py-1 rounded-full ${availabilityClass} font-medium">${availabilityText}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${donor.lastDonation ? `
+                        <div class="flex items-center gap-1 mt-2 text-xs text-gray-500">
+                            <span class="material-icons" style="font-size: 14px;">schedule</span>
+                            Last donated: ${donor.lastDonation}
+                        </div>` : ''}
+                    </div>
+                </div>
+                
+                <!-- Divider -->
+                <div class="border-t border-gray-100 my-3"></div>
+                
+                <!-- Info Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                            <span class="material-icons text-red-600" style="font-size: 18px;">location_on</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-gray-500">Location</p>
+                            <p class="font-semibold text-gray-800 truncate">${donor.location}</p>
+                        </div>
+                    </div>
+                    
+                    ${donor.distance ? `
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
+                            <span class="material-icons text-blue-600" style="font-size: 18px;">social_distance</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-gray-500">Distance</p>
+                            <p class="font-semibold text-gray-800">${donor.distance} km</p>
+                        </div>
+                    </div>` : ''}
+                    
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
+                            <span class="material-icons text-green-600" style="font-size: 18px;">volunteer_activism</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-gray-500">Donations</p>
+                            <p class="font-semibold text-gray-800">${donor.donationCount || 0} times</p>
+                        </div>
+                    </div>
+                    
+                    ${donor.bloodType ? `
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center flex-shrink-0">
+                            <span class="material-icons text-purple-600" style="font-size: 18px;">bloodtype</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-gray-500">Blood Type</p>
+                            <p class="font-semibold text-gray-800">${donor.bloodType}</p>
+                        </div>
+                    </div>` : ''}
+                </div>
+                
+                <!-- AI Score (if AI mode enabled) -->
+                ${aiMode && donor.aiScore ? `
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-3 mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons text-purple-600" style="font-size: 18px;">psychology</span>
+                            <span class="text-sm font-semibold text-gray-800">AI Match Score</span>
+                        </div>
+                        <span class="text-lg font-bold text-purple-600">${donor.aiScore}<span class="text-sm">/100</span></span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-gradient-to-r from-purple-600 to-pink-600 h-2.5 rounded-full transition-all duration-500" style="width: ${donor.aiScore}%"></div>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-2">Based on compatibility, location & availability</p>
+                </div>` : ''}
+                
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="event.stopPropagation(); openMessengerWithDonor(${donor.id})" 
+                            class="message-btn w-full justify-center">
+                        <span class="material-icons" style="font-size: 18px;">chat_bubble</span>
+                        <span class="font-semibold">Message</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); callDonorQuick('${donor.phone}')" 
+                            class="w-full bg-gradient-to-r from-green-600 to-green-700 text-white py-2.5 px-4 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 hover:from-green-700 hover:to-green-800 transition-all shadow-md hover:shadow-lg">
+                        <span class="material-icons" style="font-size: 18px;">call</span>
+                        <span>Call</span>
+                    </button>
+                </div>
+                
+                <!-- View Details Link -->
+                <div class="text-center mt-3 pt-3 border-t border-gray-100">
+                    <span class="text-xs text-gray-500 hover:text-red-600 cursor-pointer flex items-center justify-center gap-1">
+                        <span>View Full Profile</span>
+                        <span class="material-icons" style="font-size: 14px;">arrow_forward</span>
+                    </span>
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        // Show donor details
+        async function showDonorDetails(donorId) {
+            try {
+                const response = await fetch(`/user/api/find-blood/donor/${donorId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    selectedDonor = data.donor;
+                    populateModal(data.donor);
+                    document.getElementById('donorModal').classList.remove('hidden');
+                } else {
+                    alert('Error loading donor details');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load donor details');
+            }
+        }
+        
+        // Populate modal
+        function populateModal(donor) {
+            document.getElementById('modalPhoto').src = donor.photoUrl || '/uploads/profiles/default-avatar.png';
+            document.getElementById('modalName').textContent = donor.name;
+            document.getElementById('modalBloodGroup').textContent = donor.bloodGroup;
+            document.getElementById('modalPhone').textContent = donor.phone || 'Not available';
+            document.getElementById('modalEmail').textContent = donor.email || 'Not available';
+            document.getElementById('modalLocation').textContent = donor.location || 'Not specified';
+            document.getElementById('modalDonationCount').textContent = donor.donationCount || 0;
+            document.getElementById('modalLivesSaved').textContent = (donor.donationCount || 0) * 3;
+            document.getElementById('modalResponseRate').textContent = (donor.responseRate || 100) + '%';
+            
+            if (donor.distance) {
+                document.getElementById('modalDistance').textContent = donor.distance + ' km away';
+            } else {
+                document.getElementById('modalDistance').textContent = 'Distance unknown';
+            }
+            
+            if (donor.verified) {
+                document.getElementById('modalVerified').classList.remove('hidden');
+            } else {
+                document.getElementById('modalVerified').classList.add('hidden');
+            }
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('donorModal').classList.add('hidden');
+            selectedDonor = null;
+        }
+        
+        // Switch view
+        function switchView(view) {
+            if (view === 'list') {
+                document.getElementById('listView').classList.remove('hidden');
+                document.getElementById('mapView').classList.add('hidden');
+                document.getElementById('listViewBtn').classList.add('active');
+                document.getElementById('mapViewBtn').classList.remove('active');
+            } else {
+                document.getElementById('listView').classList.add('hidden');
+                document.getElementById('mapView').classList.remove('hidden');
+                document.getElementById('listViewBtn').classList.remove('active');
+                document.getElementById('mapViewBtn').classList.add('active');
+                initializeMap();
+            }
+        }
+        
+        // Initialize map
+        function initializeMap() {
+            if (!map) {
+                const defaultCenter = userLatitude && userLongitude ? 
+                    {lat: userLatitude, lng: userLongitude} : 
+                    {lat: 23.8103, lng: 90.4125}; // Dhaka
+                
+                map = new google.maps.Map(document.getElementById('map'), {
+                    center: defaultCenter,
+                    zoom: 12,
+                    styles: [
+                        {
+                            "featureType": "poi.medical",
+                            "stylers": [{"visibility": "on"}]
+                        }
+                    ]
+                });
+                
+                // Add user location marker
+                if (userLatitude && userLongitude) {
+                    new google.maps.Marker({
+                        position: {lat: userLatitude, lng: userLongitude},
+                        map: map,
+                        icon: {
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: 10,
+                            fillColor: "#4285F4",
+                            fillOpacity: 1,
+                            strokeColor: "#ffffff",
+                            strokeWeight: 2
+                        },
+                        title: "Your Location"
+                    });
+                }
+            }
+            
+            // Clear existing markers
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+            
+            // Add donor markers
+            currentDonors.forEach(donor => {
+                if (donor.latitude && donor.longitude) {
+                    const marker = new google.maps.Marker({
+                        position: {lat: donor.latitude, lng: donor.longitude},
+                        map: map,
+                        title: donor.name,
+                        icon: {
+                            url: "http://maps.google.com/mapfiles/ms/icons/red-dot.png"
+                        }
+                    });
+                    
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: `
+                            <div class="p-2">
+                                <h3 class="font-bold">${donor.name}</h3>
+                                <p class="text-sm">${donor.bloodGroup}</p>
+                                <p class="text-xs text-gray-600">${donor.location}</p>
+                                <button onclick="showDonorDetails(${donor.id})" class="mt-2 bg-red-600 text-white px-3 py-1 rounded text-xs">
+                                    View Details
+                                </button>
+                            </div>
+                        `
+                    });
+                    
+                    marker.addListener('click', () => {
+                        infoWindow.open(map, marker);
+                    });
+                    
+                    markers.push(marker);
+                }
+            });
+        }
+        
+        // Quick contact
+        function contactDonorQuick(donorId, phone) {
+            alert('Initiating chat with donor...\nPhone: ' + phone);
+            // Implement Messenger integration here
+        }
+        
+        // Quick call
+        function callDonorQuick(phone) {
+            window.location.href = 'tel:' + phone;
+        }
+        
+        // Open messenger with specific donor (from card button)
+        function openMessengerWithDonor(donorId) {
+            // Show loading notification
+            showNotification('💬 Opening messenger...', 'success');
+            
+            // Redirect to messenger with contact parameter
+            setTimeout(() => {
+                window.location.href = '/user/messenger?contactId=' + donorId;
+            }, 500);
+        }
+        
+        // Modal actions
+        function openMessengerModal() {
+            if (selectedDonor) {
+                // Show loading notification
+                showNotification('💬 Opening messenger...', 'success');
+                
+                // Redirect to messenger with contact parameter
+                setTimeout(() => {
+                    window.location.href = '/user/messenger?contactId=' + selectedDonor.id;
+                }, 500);
+            }
+        }
+        
+        function callDonor() {
+            if (selectedDonor && selectedDonor.phone) {
+                window.location.href = 'tel:' + selectedDonor.phone;
+            }
+        }
+        
+        function saveDonor() {
+            if (selectedDonor) {
+                showNotification('✅ Donor saved to favorites!', 'success');
+                // Implement save functionality
+            }
+        }
+        
+        // Inline location detection (from search input)
+        function detectLocationInline() {
+            if (navigator.geolocation) {
+                const btn = event.target.closest('button');
+                const icon = btn.querySelector('.material-icons');
+                icon.classList.add('animate-spin');
+                btn.disabled = true;
+                
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        userLatitude = position.coords.latitude;
+                        userLongitude = position.coords.longitude;
+                        
+                        // Update location input
+                        document.getElementById('locationInput').value = `📍 ${userLatitude.toFixed(4)}, ${userLongitude.toFixed(4)}`;
+                        
+                        // Restore button
+                        icon.classList.remove('animate-spin');
+                        btn.disabled = false;
+                        
+                        showNotification('✅ Location detected! Click Search to find nearby donors.', 'success');
+                    },
+                    error => {
+                        console.error('Location error:', error);
+                        icon.classList.remove('animate-spin');
+                        btn.disabled = false;
+                        
+                        let errorMsg = 'Could not detect location. ';
+                        if (error.code === 1) {
+                            errorMsg += 'Please allow location access.';
+                        } else {
+                            errorMsg += 'Please try again.';
+                        }
+                        
+                        showNotification('⚠️ ' + errorMsg, 'error');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                showNotification('❌ Geolocation not supported by browser.', 'error');
+            }
+        }
+        
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('bloodGroupFilter').value = '';
+            document.getElementById('locationInput').value = '';
+            document.getElementById('distanceFilter').value = '';
+            document.getElementById('availabilityFilter').value = '';
+            document.getElementById('excludeRecentDonors').checked = false;
+            document.getElementById('aiSuggestionMode').checked = true;
+            document.getElementById('emergencyMode').checked = false;
+            userLatitude = null;
+            userLongitude = null;
+            
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

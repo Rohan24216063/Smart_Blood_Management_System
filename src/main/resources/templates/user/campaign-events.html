@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Events - Life Saver BD</title>
+    <link rel="stylesheet" th:href="@{/css/user-layout.css}">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        }
+        
+        .event-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border-left: 5px solid #dc2626;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(220, 38, 38, 0.15);
+        }
+        
+        .event-card.featured {
+            border-color: #f59e0b;
+            background: linear-gradient(to right, #fffbeb, white);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-upcoming {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-ongoing {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-completed {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+        
+        .event-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .type-blood {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .type-awareness {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .type-health {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border-radius: 24px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            margin: 4px;
+        }
+        
+        .filter-btn:hover {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #dc2626;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        
+        .event-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-right: 20px;
+        }
+        
+        .icon-blood {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+        }
+        
+        .icon-awareness {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+        }
+        
+        .icon-health {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #dc2626;
+        }
+        
+        .search-box .material-icons {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+        
+        .view-toggle {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .view-toggle button {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .view-toggle button.active {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 16px;
+        }
+        
+        .empty-icon {
+            font-size: 80px;
+            color: #d1d5db;
+            margin-bottom: 16px;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px;
+            }
+            
+            .event-card {
+                padding: 16px;
+                margin-bottom: 12px;
+                border-radius: 12px;
+            }
+            
+            .event-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+                margin-right: 12px;
+            }
+            
+            .filter-btn {
+                padding: 8px 14px;
+                font-size: 13px;
+                margin: 2px;
+            }
+            
+            .stat-card {
+                padding: 14px;
+            }
+            
+            .stat-number {
+                font-size: 24px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+            
+            .view-toggle {
+                width: 100%;
+                margin-top: 12px;
+            }
+            
+            .view-toggle button {
+                flex: 1;
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .view-toggle button .material-icons {
+                font-size: 18px;
+            }
+            
+            .search-box input {
+                padding: 10px 14px 10px 40px;
+                font-size: 13px;
+            }
+            
+            .status-badge {
+                font-size: 10px;
+                padding: 4px 10px;
+            }
+            
+            .event-type-badge {
+                font-size: 10px;
+                padding: 3px 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .event-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                margin-right: 10px;
+            }
+            
+            .stat-number {
+                font-size: 20px;
+            }
+            
+            .event-card {
+                padding: 12px;
+            }
+            
+            .view-toggle button {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+            
+            .view-toggle button span {
+                display: block;
+                margin-bottom: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/user_header :: user_header}"></div>
+    
+    <div th:replace="~{fragments/user_left_sidebar :: user_left_sidebar}"></div>
+    
+    <div style="padding-top: 70px;">
+        <div class="px-3 py-4 md:px-6 md:py-6" style="width: 100%; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); min-height: calc(100vh - 70px);">
+            <div style="max-width: 1200px; margin: 0 auto;">
+                
+                <!-- Header Section -->
+                <div class="bg-white rounded-xl p-4 md:p-6 mb-4 md:mb-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-4 md:mb-6 gap-4">
+                        <div class="flex-1">
+                            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 flex items-center">
+                                <span class="material-icons text-3xl md:text-4xl text-red-600 mr-2 md:mr-3">event</span>
+                                <span class="hidden sm:inline">Campaign Events</span>
+                                <span class="sm:hidden">Events</span>
+                            </h1>
+                            <p class="text-sm md:text-base text-gray-600 mt-2">Blood donation camps and awareness programs near you</p>
+                        </div>
+                        
+                        <div class="view-toggle w-full md:w-auto">
+                            <button class="active" onclick="switchView('timeline')">
+                                <span class="material-icons" style="vertical-align: middle;">view_list</span>
+                                <span class="hidden sm:inline">Timeline</span>
+                            </button>
+                            <button onclick="switchView('calendar')">
+                                <span class="material-icons" style="vertical-align: middle;">calendar_month</span>
+                                <span class="hidden sm:inline">Calendar</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Section -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-total">0</div>
+                            <div class="stat-label">Total Events</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-upcoming">0</div>
+                            <div class="stat-label">Upcoming</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-ongoing">0</div>
+                            <div class="stat-label">Ongoing</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="stat-completed">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filters Section -->
+                <div class="bg-white rounded-xl p-4 mb-4 md:mb-6 shadow">
+                    <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-between gap-4">
+                        <div class="flex flex-wrap overflow-x-auto pb-2">
+                            <button class="filter-btn active whitespace-nowrap" onclick="filterEvents('ALL')">
+                                All Events
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" onclick="filterEvents('TYPE', 'BLOOD_DONATION')">
+                                <span class="hidden sm:inline">🩸 Blood Donation</span>
+                                <span class="sm:hidden">🩸</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" onclick="filterEvents('TYPE', 'AWARENESS')">
+                                <span class="hidden sm:inline">📢 Awareness</span>
+                                <span class="sm:hidden">📢</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" onclick="filterEvents('TYPE', 'HEALTH_CAMP')">
+                                <span class="hidden sm:inline">🏥 Health Camp</span>
+                                <span class="sm:hidden">🏥</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" onclick="filterEvents('STATUS', 'UPCOMING')">
+                                <span class="hidden sm:inline">⏰ Upcoming</span>
+                                <span class="sm:hidden">⏰</span>
+                            </button>
+                            <button class="filter-btn whitespace-nowrap" onclick="filterEvents('STATUS', 'ONGOING')">
+                                <span class="hidden sm:inline">⚡ Ongoing</span>
+                                <span class="sm:hidden">⚡</span>
+                            </button>
+                        </div>
+                        
+                        <div class="search-box w-full md:w-auto" style="min-width: 200px; max-width: 100%;">
+                            <span class="material-icons">search</span>
+                            <input type="text" id="searchInput" placeholder="Search events..." onkeyup="searchEvents()">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline View -->
+                <div id="timelineView">
+                    <div id="eventsList">
+                        <!-- Events will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Calendar View (Hidden by default) -->
+                <div id="calendarView" style="display: none;">
+                    <div class="bg-white rounded-xl p-6 shadow">
+                        <h3 class="text-xl font-bold mb-4">Calendar View - Coming Soon</h3>
+                        <p class="text-gray-600">Full calendar integration will be available in the next update.</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allEvents = [];
+        let currentFilter = 'ALL';
+        let currentView = 'timeline';
+        
+        // Load events on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEvents();
+            loadStats();
+        });
+        
+        // Load all events
+        async function loadEvents() {
+            try {
+                const response = await fetch('/user/api/events/upcoming');
+                const result = await response.json();
+                
+                if (result.success && result.events) {
+                    allEvents = result.events;
+                    displayEvents(allEvents);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+                showEmptyState();
+            }
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/user/api/events/stats');
+                const result = await response.json();
+                
+                if (result.success && result.stats) {
+                    document.getElementById('stat-total').textContent = result.stats.totalEvents || 0;
+                    document.getElementById('stat-upcoming').textContent = result.stats.upcomingEvents || 0;
+                    document.getElementById('stat-ongoing').textContent = result.stats.ongoingEvents || 0;
+                    document.getElementById('stat-completed').textContent = result.stats.completedEvents || 0;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Display events
+        function displayEvents(events) {
+            const container = document.getElementById('eventsList');
+            
+            if (events.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            container.innerHTML = events.map(function(event) {
+                const iconClass = getIconClass(event.eventType);
+                const statusClass = 'status-' + (event.status || 'upcoming').toLowerCase();
+                const typeClass = 'type-' + (event.eventType || 'blood').toLowerCase().replace('_', '-');
+                const featuredClass = event.isFeatured ? ' featured' : '';
+                
+                const locationHtml = event.venue || event.location || 'Location TBA';
+                const mapLink = event.hasLocation 
+                    ? '<a href="' + event.mapUrl + '" target="_blank" class="text-blue-600 hover:underline"><span class="material-icons" style="font-size: 16px; vertical-align: middle;">location_on</span> View on Map</a>' 
+                    : '';
+                
+                return '<div class="event-card' + featuredClass + '">' +
+                    '<div class="flex">' +
+                        '<div class="event-icon ' + iconClass + '">' +
+                            getEventIcon(event.eventType) +
+                        '</div>' +
+                        '<div class="flex-1">' +
+                            '<div class="flex items-start justify-between mb-3">' +
+                                '<div>' +
+                                    '<h3 class="text-2xl font-bold text-gray-800 mb-2">' + escapeHtml(event.title) + '</h3>' +
+                                    '<div class="flex items-center gap-2 mb-2">' +
+                                        '<span class="event-type-badge ' + typeClass + '">' + (event.eventTypeName || 'Event') + '</span>' +
+                                        '<span class="status-badge ' + statusClass + '">' + (event.status || 'Upcoming') + '</span>' +
+                                        (event.isFeatured ? '<span class="status-badge" style="background: #fef3c7; color: #92400e;">⭐ Featured</span>' : '') +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="text-right">' +
+                                    '<div class="text-sm text-gray-500">' + (event.timeUntilEvent || '') + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            
+                            '<div class="grid grid-cols-2 gap-4 mb-4">' +
+                                '<div>' +
+                                    '<div class="flex items-center text-gray-700 mb-2">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px;">business</span>' +
+                                        '<span class="font-semibold">' + escapeHtml(event.organizerName || 'Organizer') + '</span>' +
+                                    '</div>' +
+                                    '<div class="flex items-center text-gray-700 mb-2">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px;">calendar_today</span>' +
+                                        '<span>' + (event.startDate || 'Date TBA') + '</span>' +
+                                    '</div>' +
+                                    '<div class="flex items-center text-gray-700">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px;">schedule</span>' +
+                                        '<span>' + (event.startTime || '') + (event.endTime ? ' - ' + event.endTime : '') + '</span>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div>' +
+                                    '<div class="flex items-center text-gray-700 mb-2">' +
+                                        '<span class="material-icons mr-2" style="font-size: 20px;">place</span>' +
+                                        '<span>' + escapeHtml(locationHtml) + '</span>' +
+                                    '</div>' +
+                                    (event.district ? '<div class="flex items-center text-gray-700 mb-2"><span class="material-icons mr-2" style="font-size: 20px;">location_city</span><span>' + escapeHtml(event.district) + '</span></div>' : '') +
+                                    '<div>' + mapLink + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            
+                            (event.description ? '<p class="text-gray-600 mb-4">' + escapeHtml(event.description) + '</p>' : '') +
+                            
+                            '<div class="flex items-center justify-between pt-4 border-t border-gray-200">' +
+                                '<div class="flex items-center gap-4 text-sm text-gray-500">' +
+                                    (event.expectedDonors ? '<span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">people</span> ' + event.expectedDonors + ' expected donors</span>' : '') +
+                                    (event.viewsCount ? '<span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">visibility</span> ' + event.viewsCount + ' views</span>' : '') +
+                                '</div>' +
+                                (event.contactPhone ? '<div class="text-sm text-gray-600"><span class="material-icons" style="font-size: 16px; vertical-align: middle;">phone</span> ' + escapeHtml(event.contactPhone) + '</div>' : '') +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+        
+        // Get icon class based on event type
+        function getIconClass(type) {
+            switch (type) {
+                case 'BLOOD_DONATION': return 'icon-blood';
+                case 'AWARENESS': return 'icon-awareness';
+                case 'HEALTH_CAMP': return 'icon-health';
+                default: return 'icon-blood';
+            }
+        }
+        
+        // Get event icon emoji
+        function getEventIcon(type) {
+            switch (type) {
+                case 'BLOOD_DONATION': return '🩸';
+                case 'AWARENESS': return '📢';
+                case 'HEALTH_CAMP': return '🏥';
+                case 'ORIENTATION': return '📚';
+                default: return '🎯';
+            }
+        }
+        
+        // Filter events
+        async function filterEvents(filterType, filterValue) {
+            currentFilter = filterType;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (filterType === 'ALL') {
+                displayEvents(allEvents);
+            } else {
+                try {
+                    const response = await fetch('/user/api/events/filter?type=' + filterType + '&value=' + filterValue);
+                    const result = await response.json();
+                    
+                    if (result.success && result.events) {
+                        displayEvents(result.events);
+                    }
+                } catch (error) {
+                    console.error('Error filtering events:', error);
+                }
+            }
+        }
+        
+        // Search events
+        async function searchEvents() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            
+            if (keyword === '') {
+                displayEvents(allEvents);
+                return;
+            }
+            
+            try {
+                const response = await fetch('/user/api/events/search?keyword=' + encodeURIComponent(keyword));
+                const result = await response.json();
+                
+                if (result.success && result.events) {
+                    displayEvents(result.events);
+                }
+            } catch (error) {
+                console.error('Error searching events:', error);
+            }
+        }
+        
+        // Switch view
+        function switchView(view) {
+            currentView = view;
+            
+            // Update buttons
+            document.querySelectorAll('.view-toggle button').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            event.target.closest('button').classList.add('active');
+            
+            // Toggle views
+            if (view === 'timeline') {
+                document.getElementById('timelineView').style.display = 'block';
+                document.getElementById('calendarView').style.display = 'none';
+            } else {
+                document.getElementById('timelineView').style.display = 'none';
+                document.getElementById('calendarView').style.display = 'block';
+            }
+        }
+        
+        // Show empty state
+        function showEmptyState() {
+            const container = document.getElementById('eventsList');
+            container.innerHTML = '<div class="empty-state">' +
+                '<div class="empty-icon">📅</div>' +
+                '<h3 class="text-xl font-semibold text-gray-700 mb-2">No Events Found</h3>' +
+                '<p class="text-gray-500">Check back later for upcoming blood donation camps and awareness programs.</p>' +
+            '</div>';
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

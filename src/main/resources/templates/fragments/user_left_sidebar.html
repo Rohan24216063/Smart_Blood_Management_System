@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- User Left Sidebar Fragment -->
+<aside th:fragment="user_left_sidebar" class="user-sidebar">
+    <div class="sidebar-content">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <span class="logo-icon">🩸</span>
+            <span class="logo-text">Life Saver BD</span>
+        </div>
+        
+        <!-- Menu Items -->
+        <nav class="sidebar-menu">
+            <a href="/user/profile" class="menu-item" data-page="profile">
+                <span class="material-icons">account_circle</span>
+                <span class="menu-label">Profile</span>
+            </a>
+            
+            <a href="/user/dashboard" class="menu-item" data-page="dashboard">
+                <span class="material-icons">dashboard</span>
+                <span class="menu-label">Dashboard</span>
+            </a>
+            
+            <a href="/user/newsfeed" class="menu-item" data-page="newsfeed">
+                <span class="material-icons">article</span>
+                <span class="menu-label">Newsfeed</span>
+            </a>
+            
+            <a href="/user/friends" class="menu-item" data-page="friends">
+                <span class="material-icons">group</span>
+                <span class="menu-label">Friends</span>
+            </a>
+            
+            <a href="/user/messenger" class="menu-item" data-page="messenger">
+                <span class="material-icons">chat_bubble</span>
+                <span class="menu-label">Messenger</span>
+            </a>
+            
+            <a href="/user/notifications" class="menu-item" data-page="notifications">
+                <span class="material-icons">notifications</span>
+                <span class="menu-label">Notifications</span>
+            </a>
+            
+            <a href="/user/campaign-events" class="menu-item" data-page="campaign-events">
+                <span class="material-icons">event</span>
+                <span class="menu-label">Campaign Events</span>
+                <span class="badge-new">New</span>
+            </a>
+            
+            <div class="menu-divider"></div>
+            
+            <a href="/user/find-blood" class="menu-item" data-page="find-blood">
+                <span class="material-icons">bloodtype</span>
+                <span class="menu-label">Find Blood</span>
+            </a>
+            
+            <a href="/user/donation-history" class="menu-item" data-page="donation-history">
+                <span class="material-icons">history</span>
+                <span class="menu-label">Donation History</span>
+            </a>
+            
+            <a href="/user/blood-requests" class="menu-item" data-page="blood-requests">
+                <span class="material-icons">local_hospital</span>
+                <span class="menu-label">Blood Requests</span>
+            </a>
+            
+            <div class="menu-divider"></div>
+            
+            <a href="/user/make-request" class="menu-item highlight">
+                <span class="material-icons">add_circle</span>
+                <span class="menu-label">Make Blood Request</span>
+            </a>
+            
+            <a href="/user/become-donor" class="menu-item highlight-red">
+                <span class="material-icons">favorite</span>
+                <span class="menu-label">Become a Donor</span>
+            </a>
+            
+            <div class="menu-divider"></div>
+            
+            <a href="/user/organizations" class="menu-item" data-page="organizations">
+                <span class="material-icons">business</span>
+                <span class="menu-label">Organizations</span>
+            </a>
+            
+            <a href="/user/leaderboard" class="menu-item" data-page="leaderboard">
+                <span class="material-icons">emoji_events</span>
+                <span class="menu-label">Leaderboard</span>
+            </a>
+            
+            <a href="/user/ai-assistance" class="menu-item" data-page="ai-assistance">
+                <span class="material-icons">psychology</span>
+                <span class="menu-label">AI Assistance</span>
+                <span class="badge-new">New</span>
+            </a>
+            
+            <a href="/user/help-support" class="menu-item" data-page="help-support">
+                <span class="material-icons">help</span>
+                <span class="menu-label">Help & Support</span>
+            </a>
+            
+            <a href="/user/settings" class="menu-item" data-page="settings">
+                <span class="material-icons">settings</span>
+                <span class="menu-label">Settings</span>
+            </a>
+            
+        </nav>
+        
+        <!-- Footer Quick Links -->
+        <div class="sidebar-footer">
+            <a href="/about" class="footer-link">About</a>
+            <span>•</span>
+            <a href="/privacy-policy" class="footer-link">Privacy</a>
+            <span>•</span>
+            <a href="/terms" class="footer-link">Terms</a>
+        </div>
+        
+        <!-- Mobile Sidebar Toggle Button -->
+        <button class="sidebar-toggle">
+            <span class="material-icons">menu</span>
+        </button>
+    </div>
+    
+    <!-- JavaScript to set active menu item based on current page -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get current page from URL
+            const currentPath = window.location.pathname;
+            
+            // Remove active class from all menu items
+            document.querySelectorAll('.sidebar-menu .menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to current page menu item
+            const currentMenuItem = document.querySelector('.sidebar-menu .menu-item[href="' + currentPath + '"]');
+            if (currentMenuItem && !currentMenuItem.classList.contains('highlight') && !currentMenuItem.classList.contains('highlight-red')) {
+                currentMenuItem.classList.add('active');
+            }
+        });
+    </script>
+</aside>
+
+</body>
+</html>

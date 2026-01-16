@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Requests Management - LifeSaverBD Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin-layout.css}">
+    <style>
+        /* Page Specific Styles */
+        .blood-requests-container {
+            background: #f9fafb;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Statistics Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.total { border-left-color: #7c3aed; }
+        .stat-card.pending { border-left-color: #f59e0b; }
+        .stat-card.fulfilled { border-left-color: #10b981; }
+        .stat-card.urgent { border-left-color: #ef4444; }
+        .stat-card.in-progress { border-left-color: #3b82f6; }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            opacity: 0.2;
+            float: right;
+        }
+
+        /* Search and Filter */
+        .search-container {
+            padding: 0;
+            margin-bottom: 0;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #7c3aed;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+            padding: 0;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6b7280;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            font-size: 15px;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            background: transparent;
+            border: none;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+        }
+
+        .badge-count {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.7rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+        }
+
+        .tab-content {
+            padding: 0.5rem 0;
+        }
+
+        .tab-pane {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Request Cards */
+        .requests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .request-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+            border-left: 4px solid #7c3aed;
+        }
+
+        .request-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+
+        .request-card.urgent {
+            border-left-color: #ef4444;
+            background: linear-gradient(to right, #fef2f2 0%, #f9fafb 100%);
+            border-color: #fecaca;
+        }
+
+        .request-card.urgent:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .patient-info h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .patient-meta {
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .blood-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .units-needed {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .request-details {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-row i {
+            width: 20px;
+            color: #7c3aed;
+            margin-right: 0.5rem;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: #4b5563;
+            margin-right: 0.5rem;
+        }
+
+        .detail-value {
+            color: #1f2937;
+        }
+
+        .status-badges {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.fulfilled {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .urgent-badge {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn.view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-btn.view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn.contact {
+            background: #10b981;
+            color: white;
+        }
+
+        .action-btn.contact:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.status {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .action-btn.status:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 2px dashed #d1d5db;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+        }
+
+        /* Source Badge */
+        .source-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .source-badge.user {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .source-badge.hospital {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .source-badge.organization {
+            background: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <div class="mobile-menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="admin-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="admin-title">
+                <h1>LifeSaverBD Admin</h1>
+                <p>Blood Management System</p>
+            </div>
+        </div>
+
+        <div class="admin-header-center">
+            <div class="admin-search">
+                <input type="text" placeholder="Search anything...">
+                <i class="fas fa-search admin-search-icon"></i>
+            </div>
+        </div>
+
+        <div class="admin-header-right">
+            <div class="admin-header-icon">
+                <i class="fas fa-bell"></i>
+                <span class="admin-notification-badge">3</span>
+            </div>
+            <div class="admin-header-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="admin-profile-menu">
+                <div class="admin-profile-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="admin-profile-info">
+                    <p class="admin-profile-name" th:text="${adminName}">Super Admin</p>
+                    <p class="admin-profile-role">Administrator</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-profile">
+            <div class="admin-sidebar-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="admin-sidebar-name" th:text="${adminName}">Super Admin</div>
+            <div class="admin-sidebar-role">System Administrator</div>
+        </div>
+
+        <nav class="admin-sidebar-menu">
+            <!-- Main Menu -->
+            <div class="menu-section-title">Main Menu</div>
+            
+            <a th:href="@{/admin/newsfeed}" class="admin-menu-item">
+                <i class="fas fa-newspaper"></i>
+                <span>Newsfeed</span>
+            </a>
+
+            <a th:href="@{/admin/dashboard}" class="admin-menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a th:href="@{/admin/analytics}" class="admin-menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+
+            <!-- User Management -->
+            <div class="menu-section-title">User Management</div>
+
+            <a th:href="@{/admin/users}" class="admin-menu-item">
+                <i class="fas fa-users"></i>
+                <span>All Users</span>
+            </a>
+
+            <a th:href="@{/admin/donors}" class="admin-menu-item">
+                <i class="fas fa-hand-holding-heart"></i>
+                <span>Donors</span>
+            </a>
+
+            <a th:href="@{/admin/hospitals}" class="admin-menu-item">
+                <i class="fas fa-hospital"></i>
+                <span>Hospitals</span>
+            </a>
+
+            <a th:href="@{/admin/organizations}" class="admin-menu-item">
+                <i class="fas fa-building"></i>
+                <span>Organizations</span>
+            </a>
+
+            <!-- Content Management -->
+            <div class="menu-section-title">Content Management</div>
+
+            <a th:href="@{/admin/posts}" class="admin-menu-item">
+                <i class="fas fa-file-alt"></i>
+                <span>Posts</span>
+            </a>
+
+            <a th:href="@{/admin/blood-requests}" class="admin-menu-item active">
+                <i class="fas fa-tint"></i>
+                <span>Blood Requests</span>
+                <span class="menu-badge" th:text="${totalRequests}">0</span>
+            </a>
+
+            <a th:href="@{/admin/campaigns}" class="admin-menu-item">
+                <i class="fas fa-bullhorn"></i>
+                <span>Campaigns</span>
+            </a>
+
+            <a th:href="@{/admin/events}" class="admin-menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Events</span>
+            </a>
+
+            <!-- Moderation -->
+            <div class="menu-section-title">Moderation</div>
+
+            <a th:href="@{/admin/reports}" class="admin-menu-item">
+                <i class="fas fa-flag"></i>
+                <span>Reports</span>
+            </a>
+
+            <a th:href="@{/admin/feedback}" class="admin-menu-item">
+                <i class="fas fa-comment-dots"></i>
+                <span>Feedback</span>
+            </a>
+
+            <a th:href="@{/admin/blocked-users}" class="admin-menu-item">
+                <i class="fas fa-user-slash"></i>
+                <span>Blocked Users</span>
+            </a>
+
+            <!-- System -->
+            <div class="menu-section-title">System</div>
+
+            <a th:href="@{/admin/settings}" class="admin-menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+
+            <a th:href="@{/admin/activity-log}" class="admin-menu-item">
+                <i class="fas fa-history"></i>
+                <span>Activity Log</span>
+            </a>
+
+            <a th:href="@{/admin/backups}" class="admin-menu-item">
+                <i class="fas fa-database"></i>
+                <span>Backups</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <button class="admin-logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main-content">
+        <div class="blood-requests-container">
+            <!-- Page Header -->
+            <div class="admin-card">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 16px; color: white; margin-bottom: 30px;">
+                    <h1 style="margin: 0 0 10px 0; font-size: 32px; font-weight: 700; display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-tint"></i>
+                        Blood Requests Management
+                    </h1>
+                    <p style="margin: 0; font-size: 16px; opacity: 0.9;">Manage and monitor all blood requests from Users, Hospitals, and Organizations</p>
+                </div>
+            </div>
+
+        <!-- Statistics Cards -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h2 class="admin-card-title">
+                    <i class="fas fa-chart-line"></i> Overview Statistics
+                </h2>
+            </div>
+            <div class="stats-container">
+            <div class="stat-card total">
+                <i class="fas fa-tint stat-icon"></i>
+                <div class="stat-label">Total Requests</div>
+                <div class="stat-value" th:text="${totalRequests}">0</div>
+            </div>
+            <div class="stat-card pending">
+                <i class="fas fa-clock stat-icon"></i>
+                <div class="stat-label">Pending</div>
+                <div class="stat-value" th:text="${pendingRequests}">0</div>
+            </div>
+            <div class="stat-card in-progress">
+                <i class="fas fa-spinner stat-icon"></i>
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" th:text="${inProgressRequests}">0</div>
+            </div>
+            <div class="stat-card fulfilled">
+                <i class="fas fa-check-circle stat-icon"></i>
+                <div class="stat-label">Fulfilled</div>
+                <div class="stat-value" th:text="${fulfilledRequests}">0</div>
+            </div>
+            <div class="stat-card urgent">
+                <i class="fas fa-exclamation-triangle stat-icon"></i>
+                <div class="stat-label">Urgent</div>
+                <div class="stat-value" th:text="${urgentRequests}">0</div>
+            </div>
+            </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="admin-card">
+            <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by patient name, blood group, hospital, location...">
+            </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-card">
+        <ul class="nav nav-tabs" id="requestTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="user-tab" data-bs-toggle="tab" data-bs-target="#user-requests" type="button" role="tab">
+                    <i class="fas fa-user"></i> User Requests
+                    <span class="badge-count" th:text="${userRequestsCount}">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="hospital-tab" data-bs-toggle="tab" data-bs-target="#hospital-requests" type="button" role="tab">
+                    <i class="fas fa-hospital"></i> Hospital Requests
+                    <span class="badge-count" th:text="${hospitalRequestsCount}">0</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="organization-tab" data-bs-toggle="tab" data-bs-target="#organization-requests" type="button" role="tab">
+                    <i class="fas fa-building"></i> Organization Requests
+                    <span class="badge-count" th:text="${organizationRequestsCount}">0</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="requestTabsContent">
+            <!-- User Requests Tab -->
+            <div class="tab-pane fade show active" id="user-requests" role="tabpanel">
+                <div th:if="${userRequests.empty}" class="empty-state">
+                    <i class="fas fa-tint"></i>
+                    <h3>No User Blood Requests</h3>
+                    <p>There are currently no blood requests from users.</p>
+                </div>
+                <div th:if="${!userRequests.empty}" class="requests-grid">
+                    <div th:each="request : ${userRequests}" 
+                         th:class="${request.isUrgent} ? 'request-card urgent' : 'request-card'" 
+                         class="request-card searchable-item"
+                         th:data-patient="${request.patientName}"
+                         th:data-blood="${request.bloodGroup}"
+                         th:data-hospital="${request.hospitalName}"
+                         th:data-location="${request.location}">
+                        
+                        <div class="request-header">
+                            <div class="patient-info">
+                                <h4 th:text="${request.patientName}">Patient Name</h4>
+                                <div class="patient-meta">
+                                    <span th:text="${request.patientAge} + ' years'">25 years</span> • 
+                                    <span th:text="${request.patientGender}">Male</span>
+                                </div>
+                            </div>
+                            <div class="blood-badge">
+                                <div th:text="${request.bloodGroup}">A+</div>
+                                <div class="units-needed" th:text="${request.unitsRequired} + ' units'">2 units</div>
+                            </div>
+                        </div>
+
+                        <div class="status-badges">
+                            <span class="status-badge" 
+                                  th:classappend="${request.status.name() == 'PENDING'} ? 'pending' : (${request.status.name() == 'IN_PROGRESS'} ? 'in-progress' : (${request.status.name() == 'FULFILLED'} ? 'fulfilled' : 'cancelled'))"
+                                  th:text="${request.status.name()}">PENDING</span>
+                            <span th:if="${request.isUrgent}" class="status-badge urgent-badge">
+                                <i class="fas fa-exclamation-circle"></i> URGENT
+                            </span>
+                            <span class="source-badge user">
+                                <i class="fas fa-user"></i> USER REQUEST
+                            </span>
+                        </div>
+
+                        <div class="request-details">
+                            <div class="detail-row">
+                                <i class="fas fa-calendar"></i>
+                                <span class="detail-label">Required Date:</span>
+                                <span class="detail-value" th:text="${#temporals.format(request.requiredDate, 'dd MMM yyyy')}">01 Jan 2024</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.hospitalName}">
+                                <i class="fas fa-hospital"></i>
+                                <span class="detail-label">Hospital:</span>
+                                <span class="detail-value" th:text="${request.hospitalName}">Hospital Name</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.location}">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span class="detail-label">Location:</span>
+                                <span class="detail-value" th:text="${request.location}">Dhaka</span>
+                            </div>
+                            <div class="detail-row">
+                                <i class="fas fa-phone"></i>
+                                <span class="detail-label">Contact:</span>
+                                <span class="detail-value" th:text="${request.contactNumber}">+880...</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.reason}">
+                                <i class="fas fa-info-circle"></i>
+                                <span class="detail-label">Reason:</span>
+                                <span class="detail-value" th:text="${request.reason}">Emergency surgery</span>
+                            </div>
+                        </div>
+
+                        <div class="request-actions">
+                            <button class="action-btn view" th:onclick="'viewRequest(' + ${request.id} + ')'">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn status" th:onclick="'updateStatus(' + ${request.id} + ')'">
+                                <i class="fas fa-edit"></i> Status
+                            </button>
+                            <a th:href="'tel:' + ${request.contactNumber}" class="action-btn contact">
+                                <i class="fas fa-phone"></i> Call
+                            </a>
+                            <button class="action-btn delete" th:onclick="'deleteRequest(' + ${request.id} + ')'">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hospital Requests Tab -->
+            <div class="tab-pane fade" id="hospital-requests" role="tabpanel">
+                <div th:if="${hospitalRequests.empty}" class="empty-state">
+                    <i class="fas fa-hospital"></i>
+                    <h3>No Hospital Blood Requests</h3>
+                    <p>There are currently no blood requests from hospitals.</p>
+                </div>
+                <div th:if="${!hospitalRequests.empty}" class="requests-grid">
+                    <div th:each="request : ${hospitalRequests}" 
+                         th:class="${request.isUrgent} ? 'request-card urgent' : 'request-card'" 
+                         class="request-card searchable-item"
+                         th:data-patient="${request.patientName}"
+                         th:data-blood="${request.bloodGroup}"
+                         th:data-hospital="${request.hospitalName}"
+                         th:data-location="${request.location}">
+                        
+                        <div class="request-header">
+                            <div class="patient-info">
+                                <h4 th:text="${request.patientName}">Patient Name</h4>
+                                <div class="patient-meta">
+                                    <span th:text="${request.patientAge} + ' years'">25 years</span> • 
+                                    <span th:text="${request.patientGender}">Male</span>
+                                </div>
+                            </div>
+                            <div class="blood-badge">
+                                <div th:text="${request.bloodGroup}">A+</div>
+                                <div class="units-needed" th:text="${request.unitsRequired} + ' units'">2 units</div>
+                            </div>
+                        </div>
+
+                        <div class="status-badges">
+                            <span class="status-badge" 
+                                  th:classappend="${request.status.name() == 'PENDING'} ? 'pending' : (${request.status.name() == 'IN_PROGRESS'} ? 'in-progress' : (${request.status.name() == 'FULFILLED'} ? 'fulfilled' : 'cancelled'))"
+                                  th:text="${request.status.name()}">PENDING</span>
+                            <span th:if="${request.isUrgent}" class="status-badge urgent-badge">
+                                <i class="fas fa-exclamation-circle"></i> URGENT
+                            </span>
+                            <span class="source-badge hospital">
+                                <i class="fas fa-hospital"></i> HOSPITAL REQUEST
+                            </span>
+                        </div>
+
+                        <div class="request-details">
+                            <div class="detail-row">
+                                <i class="fas fa-calendar"></i>
+                                <span class="detail-label">Required Date:</span>
+                                <span class="detail-value" th:text="${#temporals.format(request.requiredDate, 'dd MMM yyyy')}">01 Jan 2024</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.hospitalName}">
+                                <i class="fas fa-hospital"></i>
+                                <span class="detail-label">Hospital:</span>
+                                <span class="detail-value" th:text="${request.hospitalName}">Hospital Name</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.location}">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span class="detail-label">Location:</span>
+                                <span class="detail-value" th:text="${request.location}">Dhaka</span>
+                            </div>
+                            <div class="detail-row">
+                                <i class="fas fa-phone"></i>
+                                <span class="detail-label">Contact:</span>
+                                <span class="detail-value" th:text="${request.contactNumber}">+880...</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.reason}">
+                                <i class="fas fa-info-circle"></i>
+                                <span class="detail-label">Reason:</span>
+                                <span class="detail-value" th:text="${request.reason}">Emergency surgery</span>
+                            </div>
+                        </div>
+
+                        <div class="request-actions">
+                            <button class="action-btn view" th:onclick="'viewRequest(' + ${request.id} + ')'">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn status" th:onclick="'updateStatus(' + ${request.id} + ')'">
+                                <i class="fas fa-edit"></i> Status
+                            </button>
+                            <a th:href="'tel:' + ${request.contactNumber}" class="action-btn contact">
+                                <i class="fas fa-phone"></i> Call
+                            </a>
+                            <button class="action-btn delete" th:onclick="'deleteRequest(' + ${request.id} + ')'">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Organization Requests Tab -->
+            <div class="tab-pane fade" id="organization-requests" role="tabpanel">
+                <div th:if="${organizationRequests.empty}" class="empty-state">
+                    <i class="fas fa-building"></i>
+                    <h3>No Organization Blood Requests</h3>
+                    <p>There are currently no blood requests from organizations.</p>
+                </div>
+                <div th:if="${!organizationRequests.empty}" class="requests-grid">
+                    <div th:each="request : ${organizationRequests}" 
+                         th:class="${request.isUrgent} ? 'request-card urgent' : 'request-card'" 
+                         class="request-card searchable-item"
+                         th:data-patient="${request.patientName}"
+                         th:data-blood="${request.bloodGroup}"
+                         th:data-hospital="${request.hospitalName}"
+                         th:data-location="${request.location}">
+                        
+                        <div class="request-header">
+                            <div class="patient-info">
+                                <h4 th:text="${request.patientName}">Patient Name</h4>
+                                <div class="patient-meta">
+                                    <span th:text="${request.patientAge} + ' years'">25 years</span> • 
+                                    <span th:text="${request.patientGender}">Male</span>
+                                </div>
+                            </div>
+                            <div class="blood-badge">
+                                <div th:text="${request.bloodGroup}">A+</div>
+                                <div class="units-needed" th:text="${request.unitsRequired} + ' units'">2 units</div>
+                            </div>
+                        </div>
+
+                        <div class="status-badges">
+                            <span class="status-badge" 
+                                  th:classappend="${request.status.name() == 'PENDING'} ? 'pending' : (${request.status.name() == 'IN_PROGRESS'} ? 'in-progress' : (${request.status.name() == 'FULFILLED'} ? 'fulfilled' : 'cancelled'))"
+                                  th:text="${request.status.name()}">PENDING</span>
+                            <span th:if="${request.isUrgent}" class="status-badge urgent-badge">
+                                <i class="fas fa-exclamation-circle"></i> URGENT
+                            </span>
+                            <span class="source-badge organization">
+                                <i class="fas fa-building"></i> ORG REQUEST
+                            </span>
+                        </div>
+
+                        <div class="request-details">
+                            <div class="detail-row">
+                                <i class="fas fa-calendar"></i>
+                                <span class="detail-label">Required Date:</span>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+    </script>
+    <script>                    <span class="detail-value" th:text="${request.hospitalName}">Hospital Name</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.location}">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span class="detail-label">Location:</span>
+                                <span class="detail-value" th:text="${request.location}">Dhaka</span>
+                            </div>
+                            <div class="detail-row">
+                                <i class="fas fa-phone"></i>
+                                <span class="detail-label">Contact:</span>
+                                <span class="detail-value" th:text="${request.contactNumber}">+880...</span>
+                            </div>
+                            <div class="detail-row" th:if="${request.reason}">
+                                <i class="fas fa-info-circle"></i>
+                                <span class="detail-label">Reason:</span>
+                                <span class="detail-value" th:text="${request.reason}">Emergency surgery</span>
+                            </div>
+                        </div>
+
+                        <div class="request-actions">
+                            <button class="action-btn view" th:onclick="'viewRequest(' + ${request.id} + ')'">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn status" th:onclick="'updateStatus(' + ${request.id} + ')'">
+                                <i class="fas fa-edit"></i> Status
+                            </button>
+                            <a th:href="'tel:' + ${request.contactNumber}" class="action-btn contact">
+                                <i class="fas fa-phone"></i> Call
+                            </a>
+                            <button class="action-btn delete" th:onclick="'deleteRequest(' + ${request.id} + ')'">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </div>
+    </div>    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.searchable-item');
+            
+            items.forEach(item => {
+                const patient = item.dataset.patient.toLowerCase();
+                const blood = item.dataset.blood.toLowerCase();
+                const hospital = (item.dataset.hospital || '').toLowerCase();
+                const location = (item.dataset.location || '').toLowerCase();
+                
+                const matches = patient.includes(searchTerm) || 
+                               blood.includes(searchTerm) || 
+                               hospital.includes(searchTerm) || 
+                               location.includes(searchTerm);
+                
+                item.style.display = matches ? 'block' : 'none';
+            });
+        });
+
+        // View request details
+        function viewRequest(id) {
+            alert('View request details functionality to be implemented. Request ID: ' + id);
+            // TODO: Open modal with full request details
+        }
+
+        // Update status
+        function updateStatus(id) {
+            const statuses = ['PENDING', 'IN_PROGRESS', 'FULFILLED', 'CANCELLED'];
+            const status = prompt('Enter new status:\n1. PENDING\n2. IN_PROGRESS\n3. FULFILLED\n4. CANCELLED\n\nEnter number (1-4):');
+            
+            if (status && status >= 1 && status <= 4) {
+                alert('Status update functionality to be implemented.\nRequest ID: ' + id + '\nNew Status: ' + statuses[status-1]);
+                // TODO: Send AJAX request to update status
+            }
+        }
+
+        // Delete request
+        function deleteRequest(id) {
+            if (confirm('Are you sure you want to delete this blood request?')) {
+                alert('Delete functionality to be implemented. Request ID: ' + id);
+                // TODO: Send AJAX request to delete request
+            }
+        }
+
+        // Console log for debugging
+        console.log('Blood Requests Management page loaded successfully');
+    </script>
+</body>
+</html>

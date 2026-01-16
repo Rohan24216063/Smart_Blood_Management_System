@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Global Mobile Menu Script -->
+    <script th:src="@{/js/global-mobile-menu.js}" defer></script>
+</head>
+<body>
+<!-- User Header Fragment -->
+<header th:fragment="user_header" class="user-header">
+    <div class="header-container">
+        <!-- Left Section - Hamburger Menu + Logo Text -->
+        <div class="header-left">
+            <!-- Hamburger Menu Button -->
+            <button class="hamburger-menu-btn" id="hamburgerMenuBtn" onclick="toggleSidebar()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <!-- Logo Text -->
+            <a href="/user/dashboard" class="header-logo-text">
+                🩸 Life Saver BD
+            </a>
+        </div>
+        
+        <!-- Middle Section - Search Bar -->
+        <div class="header-middle">
+            <div class="search-box">
+                <span class="material-icons search-icon">search</span>
+                <input type="text" placeholder="Search users, donors, hospitals..." id="headerSearch" autocomplete="off" />
+                <div id="headerSearchResults" class="search-results" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- Right Section - Messenger, Notifications, Profile -->
+        <div class="header-right">
+            <!-- Notifications Dropdown -->
+            <div class="notification-dropdown">
+                <div class="icon-wrapper" id="notificationIcon" onclick="toggleNotifications(event)">
+                    <span class="material-icons">notifications</span>
+                    <span class="badge" id="notificationBadge" style="display: none;">0</span>
+                </div>
+                
+                <!-- Notification Panel -->
+                <div class="notification-panel" id="notificationPanel">
+                    <div class="notification-header">
+                        <h3>Notifications</h3>
+                        <button class="mark-all-read" onclick="markAllAsRead()">
+                            <span class="material-icons">done_all</span>
+                        </button>
+                    </div>
+                    
+                    <div class="notification-tabs">
+                        <button class="notification-tab active" onclick="switchNotificationTab('all', this)">All</button>
+                        <button class="notification-tab" onclick="switchNotificationTab('unread', this)">Unread</button>
+                    </div>
+                    
+                    <div class="notification-list" id="notificationList">
+                        <!-- Loading State -->
+                        <div class="notification-loading">
+                            <div class="spinner"></div>
+                            <p>Loading notifications...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="notification-footer">
+                        <a href="/user/notifications" class="view-all-link">View All Notifications</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Messages -->
+            <div class="icon-wrapper" id="messageIcon" onclick="window.location.href='/user/messenger';" style="cursor: pointer;">
+                <span class="material-icons">chat_bubble</span>
+                <span class="badge" id="messageBadge" style="display: none;">0</span>
+            </div>
+            
+            <!-- Profile Dropdown -->
+            <div class="profile-dropdown">
+                <div class="profile-avatar" id="profileAvatar">
+                    <span class="material-icons">account_circle</span>
+                </div>
+                
+                <!-- Dropdown Menu -->
+                <div class="dropdown-menu" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <div class="user-avatar-large">
+                            <span class="material-icons">account_circle</span>
+                        </div>
+                        <div class="user-info">
+                            <h4 th:text="${session.userName != null ? session.userName : (session.hospitalName != null ? session.hospitalName : session.organizationName)}">User Name</h4>
+                            <p th:text="${session.userEmail != null ? session.userEmail : (session.hospitalEmail != null ? session.hospitalEmail : session.organizationEmail)}">user@email.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown-divider"></div>
+                    
+                    <a href="/user/profile" class="dropdown-item">
+                        <span class="material-icons">person</span>
+                        <span>My Profile</span>
+                    </a>
+                    
+                    <a href="/user/settings" class="dropdown-item">
+                        <span class="material-icons">settings</span>
+                        <span>Settings</span>
+                    </a>
+                    
+                    <a href="/user/help" class="dropdown-item">
+                        <span class="material-icons">help</span>
+                        <span>Help & Support</span>
+                    </a>
+                    
+                    <div class="dropdown-divider"></div>
+                    
+                    <a href="/logout" class="dropdown-item logout-item">
+                        <span class="material-icons">logout</span>
+                        <span>Log Out</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Script to load notification and message counts -->
+    <script>
+        // ===== Header Search (Users) =====
+        (function(){
+            const input = document.getElementById('headerSearch');
+            const resultsBox = document.getElementById('headerSearchResults');
+            let debounceTimer = null;
+
+            const templateItem = (u) => `
+                <div class="result-item" data-id="${u.id}">
+                    <div class="avatar">
+                        ${u.profilePhotoUrl ? `<img src="${u.profilePhotoUrl}" alt="${u.name}"/>` : `<span class="material-icons">account_circle</span>`}
+                    </div>
+                    <div class="info">
+                        <div class="name">${u.name || 'Unnamed User'}</div>
+                        <div class="meta">
+                            ${u.bloodGroup ? `<span class="badge">${u.bloodGroup}</span>` : ''}
+                            ${u.address ? `<span class="addr">${u.address}</span>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+
+            const showResults = (items) => {
+                if (!items || items.length === 0) {
+                    resultsBox.innerHTML = `<div class="no-results">No users found</div>`;
+                } else {
+                    resultsBox.innerHTML = items.map(templateItem).join('');
+                }
+                resultsBox.style.display = 'block';
+            };
+
+            const hideResults = () => {
+                resultsBox.style.display = 'none';
+                resultsBox.innerHTML = '';
+            };
+
+            const search = async (term) => {
+                try {
+                    const res = await fetch(`/api/friends/search?query=${encodeURIComponent(term)}`);
+                    if (!res.ok) { hideResults(); return; }
+                    const data = await res.json();
+                    showResults(data);
+                } catch (e) {
+                    console.error('Search failed', e);
+                    hideResults();
+                }
+            };
+
+            input?.addEventListener('input', (e) => {
+                const term = e.target.value.trim();
+                if (debounceTimer) clearTimeout(debounceTimer);
+                if (term.length < 2) { hideResults(); return; }
+                debounceTimer = setTimeout(() => search(term), 250);
+            });
+
+            // Click navigate
+            resultsBox?.addEventListener('click', (e) => {
+                const item = e.target.closest('.result-item');
+                if (item && item.dataset.id) {
+                    window.location.href = `/user/profile/${item.dataset.id}`;
+                }
+            });
+
+            // Hide on outside click
+            document.addEventListener('click', (e) => {
+                if (!resultsBox.contains(e.target) && !input.contains(e.target)) {
+                    hideResults();
+                }
+            });
+        })();
+
+        // Lightweight styles for search dropdown
+        (function(){
+            const style = document.createElement('style');
+            style.textContent = `
+                .search-box { position: relative; }
+                .search-results {
+                    position: absolute;
+                    top: 100%; left: 0; right: 0;
+                    background: #fff;
+                    border: 1px solid rgba(0,0,0,0.08);
+                    border-radius: 10px;
+                    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+                    margin-top: 8px;
+                    max-height: 360px;
+                    overflow: auto;
+                    z-index: 1200;
+                }
+                .search-results .result-item {
+                    display: flex; align-items: center; gap: 10px;
+                    padding: 10px 12px; cursor: pointer;
+                    transition: background 0.2s ease;
+                }
+                .search-results .result-item:hover { background: #f7f7f9; }
+                .search-results .avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #eef2f7; display:flex; align-items:center; justify-content:center; color:#9aa4b2; }
+                .search-results .avatar img { width:100%; height:100%; object-fit: cover; }
+                .search-results .info .name { font-weight: 600; color: #1f2937; font-size: 14px; }
+                .search-results .info .meta { margin-top: 2px; display:flex; gap:8px; align-items:center; }
+                .search-results .info .badge { background:#fee2e2; color:#b91c1c; font-weight:600; padding:2px 8px; font-size:11px; border-radius:999px; }
+                .search-results .info .addr { color:#6b7280; font-size:12px; white-space: nowrap; overflow:hidden; text-overflow: ellipsis; max-width: 240px; }
+                .search-results .no-results { padding: 12px; color:#6b7280; font-size: 13px; }
+            `;
+            document.head.appendChild(style);
+        })();
+
+        // Load notification count
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch('/user/api/notifications/count');
+                const result = await response.json();
+                
+                if (result.success && result.count > 0) {
+                    const badge = document.getElementById('notificationBadge');
+                    badge.textContent = result.count > 99 ? '99+' : result.count;
+                    badge.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+        
+        // Load message count
+        async function loadMessageCount() {
+            try {
+                const response = await fetch('/user/api/messenger/unread-count');
+                const result = await response.json();
+                
+                if (result.success && result.count > 0) {
+                    const badge = document.getElementById('messageBadge');
+                    badge.textContent = result.count > 99 ? '99+' : result.count;
+                    badge.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading message count:', error);
+            }
+        }
+        
+        // Load counts on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotificationCount();
+            loadMessageCount();
+            
+            // Refresh every 30 seconds
+            setInterval(loadNotificationCount, 30000);
+            setInterval(loadMessageCount, 30000);
+            
+            // Set active navigation item based on current page
+            setActiveNavItem();
+        });
+        
+        // Function to set active nav item
+        function setActiveNavItem() {
+            const currentPath = window.location.pathname;
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.header-middle .nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to current page nav item
+            const currentNavItem = document.querySelector('.header-middle .nav-item[href="' + currentPath + '"]');
+            if (currentNavItem) {
+                currentNavItem.classList.add('active');
+            }
+        }
+        
+        // ===== GLOBAL MOBILE SIDEBAR TOGGLE =====
+        window.toggleGlobalSidebar = function() {
+            const sidebar = document.querySelector('.user-sidebar');
+            const overlay = document.getElementById('globalSidebarOverlay');
+            const menuBtn = document.getElementById('globalMenuBtn');
+            
+            if (sidebar && overlay && menuBtn) {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                
+                // Change icon
+                const icon = menuBtn.querySelector('.material-icons');
+                if (sidebar.classList.contains('active')) {
+                    icon.textContent = 'close';
+                } else {
+                    icon.textContent = 'menu';
+                }
+            }
+        };
+        
+        // Toggle Sidebar Function for Hamburger Menu
+        window.toggleSidebar = function() {
+            const sidebar = document.querySelector('.user-sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const hamburgerBtn = document.getElementById('hamburgerMenuBtn');
+            
+            if (sidebar && hamburgerBtn) {
+                sidebar.classList.toggle('open');
+                hamburgerBtn.classList.toggle('active');
+                
+                // Create overlay if not exists
+                if (!overlay) {
+                    const newOverlay = document.createElement('div');
+                    newOverlay.className = 'sidebar-overlay';
+                    newOverlay.onclick = window.closeSidebar;
+                    document.body.appendChild(newOverlay);
+                    setTimeout(() => newOverlay.classList.add('active'), 10);
+                } else {
+                    overlay.classList.toggle('active');
+                }
+            }
+        };
+        
+        // Close Sidebar Function
+        window.closeSidebar = function() {
+            const sidebar = document.querySelector('.user-sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const hamburgerBtn = document.getElementById('hamburgerMenuBtn');
+            
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+            if (hamburgerBtn) hamburgerBtn.classList.remove('active');
+        };
+        
+        // Initialize - Ensure sidebar is closed on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Force close sidebar on page load
+            const sidebar = document.querySelector('.user-sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const hamburgerBtn = document.getElementById('hamburgerMenuBtn');
+            
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+            if (hamburgerBtn) hamburgerBtn.classList.remove('active');
+            
+            // Remove any existing overlay
+            const existingOverlay = document.querySelector('.sidebar-overlay');
+            if (existingOverlay) {
+                existingOverlay.remove();
+            }
+        });
+        
+        // Close sidebar on ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                window.closeSidebar();
+            }
+        });
+        
+        // Close sidebar when clicking on sidebar links
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.user-sidebar a');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    window.closeSidebar();
+                });
+            });
+        });
+        
+        window.closeGlobalSidebar = function() {
+            const sidebar = document.querySelector('.user-sidebar');
+            const overlay = document.getElementById('globalSidebarOverlay');
+            const menuBtn = document.getElementById('globalMenuBtn');
+            
+            if (sidebar && overlay && menuBtn) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                
+                // Reset icon
+                const icon = menuBtn.querySelector('.material-icons');
+                icon.textContent = 'menu';
+            }
+        };
+        
+        // Close sidebar on link click (mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.innerWidth <= 768) {
+                const sidebarLinks = document.querySelectorAll('.user-sidebar a');
+                sidebarLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        if (window.closeGlobalSidebar) {
+                            window.closeGlobalSidebar();
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+    
+    <!-- Notification Panel Scripts -->
+    <script>
+        // Toggle notification panel
+        function toggleNotifications(event) {
+            event.stopPropagation();
+            const panel = document.getElementById('notificationPanel');
+            const isVisible = panel.classList.contains('show');
+            
+            // Close profile dropdown if open
+            document.getElementById('profileDropdown')?.classList.remove('show');
+            
+            if (!isVisible) {
+                panel.classList.add('show');
+                loadNotifications();
+            } else {
+                panel.classList.remove('show');
+            }
+        }
+        
+        // Load notifications from API
+        async function loadNotifications() {
+            const listContainer = document.getElementById('notificationList');
+            
+            try {
+                const response = await fetch('/user/api/notifications/all');
+                const data = await response.json();
+                
+                if (data.success && data.notifications && data.notifications.length > 0) {
+                    displayNotifications(data.notifications);
+                } else {
+                    listContainer.innerHTML = `
+                        <div class="notification-empty">
+                            <span class="material-icons">notifications_none</span>
+                            <p>No notifications yet</p>
+                        </div>`;
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                listContainer.innerHTML = `
+                    <div class="notification-empty">
+                        <span class="material-icons">error_outline</span>
+                        <p>Failed to load notifications</p>
+                    </div>`;
+            }
+        }
+        
+        // Display notifications
+        function displayNotifications(notifications) {
+            const listContainer = document.getElementById('notificationList');
+            
+            const html = notifications.map(notif => {
+                const unreadClass = notif.isRead ? '' : 'unread';
+                const iconType = notif.type || 'donation';
+                const icon = getNotificationIcon(notif.type);
+                
+                return `
+                    <div class="notification-item ${unreadClass}" onclick="handleNotificationClick(${notif.id}, '${notif.link || '#'}')">
+                        <div class="notification-icon ${iconType}">
+                            <span class="material-icons">${icon}</span>
+                        </div>
+                        <div class="notification-content">
+                            <p class="notification-title">${notif.title || 'Notification'}</p>
+                            <p class="notification-text">${notif.message || ''}</p>
+                            <span class="notification-time">${formatNotificationTime(notif.createdAt)}</span>
+                        </div>
+                    </div>`;
+            }).join('');
+            
+            listContainer.innerHTML = html;
+        }
+        
+        // Get icon based on notification type
+        function getNotificationIcon(type) {
+            const icons = {
+                'donation': 'favorite',
+                'request': 'bloodtype',
+                'friend': 'person_add',
+                'message': 'chat',
+                'achievement': 'emoji_events',
+                'campaign': 'campaign',
+                'event': 'event'
+            };
+            return icons[type] || 'notifications';
+        }
+        
+        // Format notification time
+        function formatNotificationTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000); // seconds
+            
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago';
+            if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago';
+            if (diff < 604800) return Math.floor(diff / 86400) + ' days ago';
+            
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+        
+        // Handle notification click
+        async function handleNotificationClick(notificationId, link) {
+            // Mark as read
+            try {
+                await fetch(`/user/api/notifications/mark-read/${notificationId}`, {
+                    method: 'POST'
+                });
+                
+                // Update badge count
+                loadNotificationCount();
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+            
+            // Navigate to link
+            if (link && link !== '#') {
+                window.location.href = link;
+            }
+        }
+        
+        // Mark all as read
+        async function markAllAsRead() {
+            try {
+                await fetch('/user/api/notifications/mark-all-read', {
+                    method: 'POST'
+                });
+                
+                // Reload notifications
+                loadNotifications();
+                loadNotificationCount();
+            } catch (error) {
+                console.error('Error marking all as read:', error);
+            }
+        }
+        
+        // Switch notification tabs
+        function switchNotificationTab(tab, element) {
+            // Update active tab
+            document.querySelectorAll('.notification-tab').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+            
+            // Filter notifications (you can implement filtering logic here)
+            loadNotifications();
+        }
+        
+        // Load notification count
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch('/user/api/notifications/count');
+                const data = await response.json();
+                
+                const badge = document.getElementById('notificationBadge');
+                if (data.success && data.count > 0) {
+                    badge.textContent = data.count > 99 ? '99+' : data.count;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+        
+        // Close notification panel when clicking outside
+        document.addEventListener('click', function(event) {
+            const panel = document.getElementById('notificationPanel');
+            const icon = document.getElementById('notificationIcon');
+            
+            if (panel && icon && !panel.contains(event.target) && !icon.contains(event.target)) {
+                panel.classList.remove('show');
+            }
+        });
+        
+        // Load notification count on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotificationCount();
+            // Refresh count every 30 seconds
+            setInterval(loadNotificationCount, 30000);
+        });
+    </script>
+</header>
+</body>
+</html>

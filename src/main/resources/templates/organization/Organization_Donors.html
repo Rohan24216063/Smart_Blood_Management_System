@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Donors - LifeSaverBD</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Organization Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/organization-layout.css}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+        }
+
+        .donors-wrapper {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-header-left h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 0 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header-left p {
+            font-size: 1rem;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        .register-donor-btn {
+            background: white;
+            color: #16a34a;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .register-donor-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            background: #f0fdf4;
+        }
+
+        .register-donor-btn i {
+            font-size: 1.5rem;
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: rgba(22, 163, 74, 0.1);
+            color: #16a34a;
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: rgba(236, 72, 153, 0.1);
+            color: #ec4899;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f2937;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        /* Search & Filter Bar */
+        .search-filter-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #16a34a;
+            font-size: 1.25rem;
+        }
+
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .search-input-wrapper input:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #374151;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .clear-filters-btn {
+            padding: 0.75rem 1.25rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .clear-filters-btn:hover {
+            border-color: #16a34a;
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        /* Donors Table */
+        .donors-table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .donors-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .donors-table thead {
+            background: #f9fafb;
+        }
+
+        .donors-table th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .donors-table tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: all 0.2s;
+        }
+
+        .donors-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .donors-table td {
+            padding: 1.25rem 1.5rem;
+            color: #4b5563;
+            font-size: 0.9rem;
+        }
+
+        .donor-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .donor-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .donor-details {
+            flex: 1;
+        }
+
+        .donor-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.125rem;
+        }
+
+        .donor-id {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .blood-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.875rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            background: rgba(22, 163, 74, 0.1);
+            color: #16a34a;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .status-badge.available {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+
+        .status-badge.unavailable {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .status-badge.after-date {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .verified-badge i {
+            font-size: 0.875rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .action-btn.view {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .action-btn.view:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .action-btn.edit {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+
+        .action-btn.edit:hover {
+            background: #d97706;
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .action-btn.delete:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .close-modal {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: #16a34a;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .form-group label .required {
+            color: #dc2626;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            background: #f9fafb;
+            border-radius: 0 0 20px 20px;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+            color: #374151;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #9ca3af;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f4f6;
+            border-top-color: #16a34a;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .donors-table-container {
+                overflow-x: auto;
+            }
+
+            .donors-table {
+                min-width: 1000px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .donors-wrapper {
+                padding: 1rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .search-row {
+                flex-direction: column;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Organization Header -->
+<div th:replace="~{fragments/organization/organization_header :: organization_header}"></div>
+
+<!-- Organization Sidebar -->
+<div th:replace="~{fragments/organization/organization_sidebar :: organization_sidebar}"></div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="donors-wrapper">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-left">
+                <h1>
+                    <i class="material-icons">group</i>
+                    Donor Registry
+                </h1>
+                <p>Manage and track all registered donors in your organization</p>
+            </div>
+            <button class="register-donor-btn" onclick="openRegisterModal()">
+                <i class="material-icons">person_add</i>
+                Register New Donor
+            </button>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalDonorsCount">0</div>
+                    <div class="stat-label">Total Donors</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="activeDonorsCount">0</div>
+                    <div class="stat-label">Active Donors</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="verifiedDonorsCount">0</div>
+                    <div class="stat-label">Verified</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-tint"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalDonationsCount">0</div>
+                    <div class="stat-label">Total Donations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="search-filter-bar">
+            <div class="search-row">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search by name, phone, email, or donor ID..." 
+                           onkeyup="handleSearch()">
+                </div>
+            </div>
+            <div class="filter-row">
+                <select class="filter-select" id="bloodGroupFilter" onchange="applyFilters()">
+                    <option value="">All Blood Groups</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+                <select class="filter-select" id="districtFilter" onchange="applyFilters()">
+                    <option value="">All Districts</option>
+                    <option value="Dhaka">Dhaka</option>
+                    <option value="Chittagong">Chittagong</option>
+                    <option value="Rajshahi">Rajshahi</option>
+                    <option value="Khulna">Khulna</option>
+                    <option value="Barishal">Barishal</option>
+                    <option value="Sylhet">Sylhet</option>
+                    <option value="Rangpur">Rangpur</option>
+                    <option value="Mymensingh">Mymensingh</option>
+                </select>
+                <select class="filter-select" id="availabilityFilter" onchange="applyFilters()">
+                    <option value="">All Availability</option>
+                    <option value="available">Available</option>
+                    <option value="unavailable">Unavailable</option>
+                    <option value="after_date">Available After Date</option>
+                </select>
+                <select class="filter-select" id="verifiedFilter" onchange="applyFilters()">
+                    <option value="">Verification Status</option>
+                    <option value="true">Verified</option>
+                    <option value="false">Not Verified</option>
+                </select>
+                <button class="clear-filters-btn" onclick="clearFilters()">
+                    <i class="fas fa-times"></i>
+                    Clear Filters
+                </button>
+            </div>
+        </div>
+
+        <!-- Donors Table -->
+        <div class="donors-table-container">
+            <div class="table-header">
+                <h3>
+                    <i class="fas fa-users"></i>
+                    Donor Cards
+                </h3>
+            </div>
+            <div id="donorsGridWrapper"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Register Donor Modal -->
+<div class="modal" id="registerDonorModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>
+                <i class="material-icons">person_add</i>
+                Register New Donor
+            </h2>
+            <button class="close-modal" onclick="closeRegisterModal()">
+                <i class="material-icons">close</i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="registerDonorForm">
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-user"></i>
+                        Personal Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Full Name <span class="required">*</span></label>
+                            <input type="text" name="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number <span class="required">*</span></label>
+                            <input type="tel" name="phoneNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" name="dateOfBirth">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Occupation</label>
+                            <input type="text" name="occupation">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blood Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-tint"></i>
+                        Blood Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Blood Group <span class="required">*</span></label>
+                            <select name="bloodGroup" required>
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Weight (kg)</label>
+                            <input type="number" name="weight" min="45" max="150">
+                        </div>
+                        <div class="form-group">
+                            <label>Last Donation Date</label>
+                            <input type="date" name="lastDonationDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Donations</label>
+                            <input type="number" name="totalDonations" value="0" min="0">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Health Conditions</label>
+                            <textarea name="healthConditions" placeholder="Any health conditions or medications..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Location Details
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>District <span class="required">*</span></label>
+                            <select name="district" required>
+                                <option value="">Select District</option>
+                                <option value="Dhaka">Dhaka</option>
+                                <option value="Chittagong">Chittagong</option>
+                                <option value="Rajshahi">Rajshahi</option>
+                                <option value="Khulna">Khulna</option>
+                                <option value="Barishal">Barishal</option>
+                                <option value="Sylhet">Sylhet</option>
+                                <option value="Rangpur">Rangpur</option>
+                                <option value="Mymensingh">Mymensingh</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Thana/Upazila <span class="required">*</span></label>
+                            <input type="text" name="thana" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Address</label>
+                            <textarea name="address" placeholder="Full address..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Preferred Donation Area</label>
+                            <textarea name="preferredDonationArea" placeholder="Areas where donor prefers to donate..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Availability -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-calendar-check"></i>
+                        Availability
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Availability Status</label>
+                            <select name="availabilityStatus" id="availabilityStatus" onchange="toggleAvailableDate()">
+                                <option value="available">Available</option>
+                                <option value="unavailable">Unavailable</option>
+                                <option value="after_date">Available After Date</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="availableDateGroup" style="display: none;">
+                            <label>Available From Date</label>
+                            <input type="date" name="availableFromDate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-phone-alt"></i>
+                        Emergency Contact
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Contact Name</label>
+                            <input type="text" name="emergencyContactName">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Phone</label>
+                            <input type="tel" name="emergencyContactPhone">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        Additional Information
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Endorsement/Notes</label>
+                            <textarea name="endorsement" placeholder="Any special notes or endorsements..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeRegisterModal()">
+                <i class="fas fa-times"></i>
+                Cancel
+            </button>
+            <button class="btn btn-primary" onclick="submitDonorRegistration()">
+                <i class="fas fa-check"></i>
+                Register Donor
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    let allDonors = [];
+    let filteredDonors = [];
+
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadStatistics();
+        loadDonors();
+    });
+
+    // Load statistics
+    async function loadStatistics() {
+        try {
+            const response = await fetch('/organization/api/donors/statistics');
+            if (response.ok) {
+                const stats = await response.json();
+                document.getElementById('totalDonorsCount').textContent = stats.totalDonors || 0;
+                document.getElementById('activeDonorsCount').textContent = stats.activeDonors || 0;
+                document.getElementById('verifiedDonorsCount').textContent = stats.verifiedDonors || 0;
+                document.getElementById('totalDonationsCount').textContent = stats.totalDonations || 0;
+            }
+        } catch (error) {
+            console.error('Error loading statistics:', error);
+        }
+    }
+
+    // Load donors
+    async function loadDonors() {
+        const wrapper = document.getElementById('donorsGridWrapper');
+        wrapper.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading donors...</p></div>';
+
+        try {
+            const response = await fetch('/organization/api/donors');
+            if (response.ok) {
+                allDonors = await response.json();
+                filteredDonors = allDonors;
+                displayDonors(filteredDonors);
+            } else {
+                wrapper.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-exclamation-circle"></i></div><h3>Failed to load donors</h3><p>Please try again later</p></div>';
+            }
+        } catch (error) {
+            console.error('Error loading donors:', error);
+            wrapper.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-exclamation-circle"></i></div><h3>Error loading donors</h3><p>Please check your connection</p></div>';
+        }
+    }
+
+    // Display donors in card grid
+    function displayDonors(donors) {
+        const wrapper = document.getElementById('donorsGridWrapper');
+
+        if (donors.length === 0) {
+            wrapper.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>No donors found</h3>
+                    <p>Start by registering your first donor</p>
+                    <button class="btn btn-primary" onclick="openRegisterModal()">
+                        <i class="fas fa-plus"></i>
+                        Register First Donor
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        let tableHTML = `
+            <table class="donors-table">
+                <thead>
+                    <tr>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>Contact</th>
+                        <th>Location</th>
+                        <th>Availability</th>
+                        <th>Donations</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        donors.forEach(donor => {
+            const initial = donor.fullName.charAt(0).toUpperCase();
+            const availabilityClass = donor.availabilityStatus === 'available' ? 'available' : 
+                                     donor.availabilityStatus === 'unavailable' ? 'unavailable' : 'after-date';
+            const availabilityText = donor.availabilityStatus === 'available' ? 'Available' : 
+                                    donor.availabilityStatus === 'unavailable' ? 'Unavailable' : 'After Date';
+
+            tableHTML += `
+                <tr>
+                    <td>
+                        <div class="donor-info">
+                            <div class="donor-avatar">${initial}</div>
+                            <div class="donor-details">
+                                <div class="donor-name">${donor.fullName}</div>
+                                <div class="donor-id">${donor.donorId}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="blood-badge">${donor.bloodGroup}</span>
+                    </td>
+                    <td>
+                        <div>${donor.phoneNumber}</div>
+                        ${donor.email ? `<div style="font-size: 0.8rem; color: #9ca3af;">${donor.email}</div>` : ''}
+                    </td>
+                    <td>${donor.district}, ${donor.thana}</td>
+                    <td>
+                        <span class="status-badge ${availabilityClass}">
+                            <span class="status-indicator"></span>
+                            ${availabilityText}
+                        </span>
+                    </td>
+                    <td style="text-align: center; font-weight: 700; color: #16a34a;">${donor.totalDonations || 0}</td>
+                    <td>
+                        ${donor.isVerified ? '<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified</span>' : '<span style="color: #9ca3af; font-size: 0.8rem;">Not Verified</span>'}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" onclick="viewDonor(${donor.id})" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn edit" onclick="editDonor(${donor.id})" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteDonor(${donor.id})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableHTML += '</tbody></table>';
+        wrapper.innerHTML = tableHTML;
+    }
+
+    // Search functionality
+    let searchTimeout;
+    function handleSearch() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            const searchValue = document.getElementById('searchInput').value.trim();
+            
+            if (searchValue) {
+                fetch(`/organization/api/donors?search=${encodeURIComponent(searchValue)}`)
+                    .then(response => response.json())
+                    .then(donors => {
+                        filteredDonors = donors;
+                        displayDonors(filteredDonors);
+                    })
+                    .catch(error => console.error('Error searching donors:', error));
+            } else {
+                applyFilters();
+            }
+        }, 500);
+    }
+
+    // Apply filters
+    function applyFilters() {
+        const bloodGroup = document.getElementById('bloodGroupFilter').value;
+        const district = document.getElementById('districtFilter').value;
+        const availability = document.getElementById('availabilityFilter').value;
+        const verified = document.getElementById('verifiedFilter').value;
+
+        const params = new URLSearchParams();
+        if (bloodGroup) params.append('bloodGroup', bloodGroup);
+        if (district) params.append('district', district);
+        if (availability) params.append('availabilityStatus', availability);
+        if (verified) params.append('isVerified', verified);
+
+        fetch(`/organization/api/donors?${params.toString()}`)
+            .then(response => response.json())
+            .then(donors => {
+                filteredDonors = donors;
+                displayDonors(filteredDonors);
+            })
+            .catch(error => console.error('Error applying filters:', error));
+    }
+
+    // Clear filters
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('bloodGroupFilter').value = '';
+        document.getElementById('districtFilter').value = '';
+        document.getElementById('availabilityFilter').value = '';
+        document.getElementById('verifiedFilter').value = '';
+        loadDonors();
+    }
+
+    // Modal functions
+    function openRegisterModal() {
+        document.getElementById('registerDonorModal').classList.add('show');
+        document.getElementById('registerDonorForm').reset();
+    }
+
+    function closeRegisterModal() {
+        document.getElementById('registerDonorModal').classList.remove('show');
+    }
+
+    function toggleAvailableDate() {
+        const status = document.getElementById('availabilityStatus').value;
+        const dateGroup = document.getElementById('availableDateGroup');
+        dateGroup.style.display = status === 'after_date' ? 'block' : 'none';
+    }
+
+    // Submit donor registration
+    async function submitDonorRegistration() {
+        const form = document.getElementById('registerDonorForm');
+        
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const formData = new FormData(form);
+        const donorData = {};
+        
+        formData.forEach((value, key) => {
+            if (value) {
+                if (key === 'totalDonations' || key === 'weight') {
+                    donorData[key] = parseInt(value) || 0;
+                } else if (key === 'isActive' || key === 'isVerified') {
+                    donorData[key] = value === 'true';
+                } else {
+                    donorData[key] = value;
+                }
+            }
+        });
+
+        // Set defaults
+        donorData.isActive = true;
+        donorData.isVerified = false;
+        donorData.totalDonations = donorData.totalDonations || 0;
+
+        try {
+            const response = await fetch('/organization/api/donors', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(donorData)
+            });
+
+            if (response.ok) {
+                alert('Donor registered successfully!');
+                closeRegisterModal();
+                loadStatistics();
+                loadDonors();
+            } else {
+                const error = await response.json();
+                alert(error.error || 'Failed to register donor');
+            }
+        } catch (error) {
+            console.error('Error registering donor:', error);
+            alert('Failed to register donor. Please try again.');
+        }
+    }
+
+    // View donor details
+    function viewDonor(id) {
+        const donor = allDonors.find(d => d.id === id);
+        if (!donor) return;
+
+        // Populate view modal
+        document.getElementById('viewDonorId').textContent = donor.donorId || 'N/A';
+        document.getElementById('viewFullName').textContent = donor.fullName || 'N/A';
+        document.getElementById('viewPhoneNumber').textContent = donor.phoneNumber || 'N/A';
+        document.getElementById('viewEmail').textContent = donor.email || 'N/A';
+        document.getElementById('viewDateOfBirth').textContent = donor.dateOfBirth || 'N/A';
+        document.getElementById('viewGender').textContent = donor.gender || 'N/A';
+        document.getElementById('viewOccupation').textContent = donor.occupation || 'N/A';
+        
+        document.getElementById('viewBloodGroup').textContent = donor.bloodGroup || 'N/A';
+        document.getElementById('viewWeight').textContent = donor.weight ? `${donor.weight} kg` : 'N/A';
+        document.getElementById('viewLastDonationDate').textContent = donor.lastDonationDate || 'N/A';
+        document.getElementById('viewTotalDonations').textContent = donor.totalDonations || 0;
+        document.getElementById('viewHealthConditions').textContent = donor.healthConditions || 'N/A';
+        
+        document.getElementById('viewDistrict').textContent = donor.district || 'N/A';
+        document.getElementById('viewThana').textContent = donor.thana || 'N/A';
+        document.getElementById('viewAddress').textContent = donor.address || 'N/A';
+        document.getElementById('viewPreferredDonationArea').textContent = donor.preferredDonationArea || 'N/A';
+        
+        document.getElementById('viewAvailabilityStatus').textContent = donor.availabilityStatus || 'N/A';
+        document.getElementById('viewAvailableFromDate').textContent = donor.availableFromDate || 'N/A';
+        
+        document.getElementById('viewEmergencyContactName').textContent = donor.emergencyContactName || 'N/A';
+        document.getElementById('viewEmergencyContactPhone').textContent = donor.emergencyContactPhone || 'N/A';
+        
+        document.getElementById('viewEndorsement').textContent = donor.endorsement || 'N/A';
+        document.getElementById('viewIsVerified').textContent = donor.isVerified ? 'Yes' : 'No';
+        document.getElementById('viewIsActive').textContent = donor.isActive ? 'Yes' : 'No';
+        document.getElementById('viewRegisteredAt').textContent = donor.registeredAt ? new Date(donor.registeredAt).toLocaleString() : 'N/A';
+
+        // Show modal
+        document.getElementById('viewDonorModal').classList.add('show');
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewDonorModal').classList.remove('show');
+    }
+
+    // Edit donor
+    function editDonor(id) {
+        const donor = allDonors.find(d => d.id === id);
+        if (!donor) return;
+
+        // Populate edit form
+        document.getElementById('editDonorId').value = donor.id;
+        document.getElementById('editFullName').value = donor.fullName || '';
+        document.getElementById('editPhoneNumber').value = donor.phoneNumber || '';
+        document.getElementById('editEmail').value = donor.email || '';
+        document.getElementById('editDateOfBirth').value = donor.dateOfBirth || '';
+        document.getElementById('editGender').value = donor.gender || '';
+        document.getElementById('editOccupation').value = donor.occupation || '';
+        
+        document.getElementById('editBloodGroup').value = donor.bloodGroup || '';
+        document.getElementById('editWeight').value = donor.weight || '';
+        document.getElementById('editLastDonationDate').value = donor.lastDonationDate || '';
+        document.getElementById('editTotalDonations').value = donor.totalDonations || 0;
+        document.getElementById('editHealthConditions').value = donor.healthConditions || '';
+        
+        document.getElementById('editDistrict').value = donor.district || '';
+        document.getElementById('editThana').value = donor.thana || '';
+        document.getElementById('editAddress').value = donor.address || '';
+        document.getElementById('editPreferredDonationArea').value = donor.preferredDonationArea || '';
+        
+        document.getElementById('editAvailabilityStatus').value = donor.availabilityStatus || 'available';
+        document.getElementById('editAvailableFromDate').value = donor.availableFromDate || '';
+        
+        // Toggle available date field based on status
+        const dateGroup = document.getElementById('editAvailableDateGroup');
+        dateGroup.style.display = donor.availabilityStatus === 'after_date' ? 'block' : 'none';
+        
+        document.getElementById('editEmergencyContactName').value = donor.emergencyContactName || '';
+        document.getElementById('editEmergencyContactPhone').value = donor.emergencyContactPhone || '';
+        
+        document.getElementById('editEndorsement').value = donor.endorsement || '';
+        document.getElementById('editIsActive').checked = donor.isActive || false;
+        document.getElementById('editIsVerified').checked = donor.isVerified || false;
+
+        // Show modal
+        document.getElementById('editDonorModal').classList.add('show');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editDonorModal').classList.remove('show');
+    }
+
+    function toggleEditAvailableDate() {
+        const status = document.getElementById('editAvailabilityStatus').value;
+        const dateGroup = document.getElementById('editAvailableDateGroup');
+        dateGroup.style.display = status === 'after_date' ? 'block' : 'none';
+    }
+
+    async function saveEditedDonor() {
+        const form = document.getElementById('editDonorForm');
+        
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const id = document.getElementById('editDonorId').value;
+        const formData = new FormData(form);
+        const donorData = {};
+        
+        formData.forEach((value, key) => {
+            if (value) {
+                if (key === 'totalDonations' || key === 'weight') {
+                    donorData[key] = parseInt(value) || 0;
+                } else {
+                    donorData[key] = value;
+                }
+            }
+        });
+
+        // Handle checkboxes
+        donorData.isActive = document.getElementById('editIsActive').checked;
+        donorData.isVerified = document.getElementById('editIsVerified').checked;
+
+        try {
+            const response = await fetch(`/organization/api/donors/${id}/update`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(donorData)
+            });
+
+            if (response.ok) {
+                alert('Donor updated successfully!');
+                closeEditModal();
+                loadStatistics();
+                loadDonors();
+            } else {
+                const error = await response.json();
+                alert(error.error || 'Failed to update donor');
+            }
+        } catch (error) {
+            console.error('Error updating donor:', error);
+            alert('Failed to update donor. Please try again.');
+        }
+    }
+
+    // Delete donor
+    async function deleteDonor(id) {
+        if (!confirm('Are you sure you want to delete this donor?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/organization/api/donors/${id}/delete`, {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                alert('Donor deleted successfully!');
+                loadStatistics();
+                loadDonors();
+            } else {
+                alert('Failed to delete donor');
+            }
+        } catch (error) {
+            console.error('Error deleting donor:', error);
+            alert('Failed to delete donor. Please try again.');
+        }
+    }
+</script>
+
+</body>
+</html>
